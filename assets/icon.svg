@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>PDF Notes</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0d1b31"/>
+      <stop offset="1" stop-color="#070e1c"/>
+    </linearGradient>
+    <radialGradient id="glowBlue" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#0a84ff" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#0a84ff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowPurple" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#8c3cdc" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#8c3cdc" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowTeal" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#14aa78" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#14aa78" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#000000" flood-opacity="0.5"/>
+    </filter>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <ellipse cx="70" cy="40" rx="230" ry="230" fill="url(#glowBlue)"/>
+  <ellipse cx="480" cy="30" rx="200" ry="200" fill="url(#glowPurple)"/>
+  <ellipse cx="490" cy="520" rx="190" ry="190" fill="url(#glowTeal)"/>
+  <g filter="url(#shadow)">
+    <path d="M170 92 h138 l58 58 v246 a24 24 0 0 1 -24 24 H170 a24 24 0 0 1 -24 -24 V116 a24 24 0 0 1 24 -24 z" fill="#f7faff"/>
+  </g>
+  <path d="M308 92 v46 a12 12 0 0 0 12 12 h46 z" fill="#cbdcf2"/>
+  <path d="M308 92 l58 58" stroke="#a8c0e0" stroke-width="3"/>
+  <rect x="178" y="176" width="118" height="13" rx="6.5" fill="#b9c8dd"/>
+  <rect x="178" y="206" width="156" height="13" rx="6.5" fill="#b9c8dd"/>
+  <rect x="170" y="230" width="172" height="27" rx="8" fill="#ffd60a"/>
+  <rect x="178" y="237" width="140" height="13" rx="6.5" fill="#788ca8"/>
+  <rect x="178" y="272" width="96" height="13" rx="6.5" fill="#b9c8dd"/>
+  <path d="M178 330 q19 -26 38 0 t38 0 t38 0 t36 -4" fill="none" stroke="#0a84ff" stroke-width="11" stroke-linecap="round"/>
+  <path d="M182 362 q59 -8 118 0" fill="none" stroke="#ff9500" stroke-width="8" stroke-linecap="round"/>
+</svg>

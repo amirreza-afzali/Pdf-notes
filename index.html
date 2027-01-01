@@ -18,13 +18,16 @@
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#dde6f2" />
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0f1a" />
+<meta name="description" content="PDF Notes — روی PDF بنویس و هایلایت کن؛ روی آیپد، آیفون، اندروید و کامپیوتر، آفلاین و فقط روی دستگاه خودت." />
+<meta name="application-name" content="PDF Notes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="PDF Notes" />
 <link rel="manifest" href="manifest.webmanifest" />
 <link rel="apple-touch-icon" href="assets/icon-180.png" />
-<link rel="icon" href="assets/icon-192.png" />
+<link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png" />
 <title>PDF Notes</title>
 
 <style>
@@ -122,6 +125,14 @@
     margin:0 0 22px;max-width:760px;line-height:1.9;
   }
   .offline-chip .dot{margin-top:9px}
+  .offline-chip #offlineText{flex:1;min-width:0}
+  .offline-chip .install-btn{
+    flex:none;align-self:center;border:0;cursor:pointer;font:inherit;
+    font-size:13px;font-weight:800;color:#fff;background:var(--accent);
+    border-radius:999px;padding:9px 16px;box-shadow:0 6px 18px rgba(10,132,255,.35);
+  }
+  .offline-chip .install-btn:active{transform:scale(.96)}
+  .offline-chip .install-btn[hidden]{display:none}
   .offline-chip[hidden]{display:none}
   .offline-chip .dot{width:8px;height:8px;border-radius:50%;background:var(--ink3);flex:none;transition:background .2s}
   .offline-chip.ready .dot{background:#30d158}
@@ -516,7 +527,7 @@
       </button>
     </div>
     <p class="lib-note" id="libNote"></p>
-    <div class="offline-chip glass" id="offlineChip" hidden><i class="dot"></i><span id="offlineText"></span></div>
+    <div class="offline-chip glass" id="offlineChip" hidden><i class="dot"></i><span id="offlineText"></span><button class="install-btn" id="installBtn" type="button" hidden>نصب برنامه</button></div>
     <div class="lib-actions">
       <button class="btn-soft glass" id="backupBtn" type="button">پشتیبان‌گیری از کتابخانه</button>
       <button class="btn-soft glass" id="restoreBtn" type="button">بازیابی پشتیبان</button>
@@ -560,7 +571,7 @@
     <button class="icon-btn zoom-ctl" id="zoomInBtn" aria-label="بزرگ‌نمایی" title="بزرگ‌نمایی">
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M11 8v6M8 11h6"/></svg>
     </button>
-    <button class="icon-btn zoom-ctl" id="fitBtn" aria-label="جا شدن در صفحه" title="جا شدن در صفحه">
+    <button class="icon-btn zoom-ctl" id="fitBtn" aria-label="جا شدن در عرض نمایشگر" title="جا شدن در عرض نمایشگر">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
     </button>
     <button class="export-btn" id="exportBtn" aria-label="خروجی PDF" title="خروجی PDF با حاشیه‌نویسی">
@@ -1840,6 +1851,7 @@ function applyAnchor(a){
 }
 function zoomToAnchor(z,a,sx,sy){
   const cur=S.cur;if(!cur)return;
+  cur.fitWidth=false; /* زوم دستی یعنی خروج از حالت جا شدن در عرض */
   cur.zoom=clamp(z,0.5,5);
   computeMetrics();positionPages();
   applyAnchor({page:a.page,fx:a.fx,fy:a.fy,
@@ -1852,9 +1864,22 @@ function setZoom(z,clientX,clientY){
   const cur=S.cur;if(!cur)return;
   zoomToAnchor(z,captureAnchor(clientX,clientY));
 }
+/* جا شدن در عرض: زوم از عرض واقعی همین نمایشگر/پنجره حساب می‌شود،
+   نه از عرض ثابت؛ روی لپ‌تاپ و مانیتور بزرگ صفحه تا نزدیک لبه‌های
+   دو طرف بزرگ می‌شود. حاشیه فقط چند پیکسل است تا سایهٔ صفحه دیده
+   شود. تا وقتی کاربر دستی زوم نکرده، با تغییر اندازهٔ پنجره یا
+   چرخش دستگاه دوباره در عرض جا می‌شود (هندلر resize). */
+function fitZoomValue(){
+  const cur=S.cur,{W}=stageSize();
+  const margin=W<640?16:24;
+  return clamp((W-margin)/cur.pageW0,0.5,5);
+}
 function fitPage(){
   const cur=S.cur;if(!cur)return;
-  setZoom(1);
+  const a=captureAnchor();
+  computeMetrics();positionPages();
+  zoomToAnchor(fitZoomValue(),a);
+  cur.fitWidth=true;
   cur.panX=0;applyTransform();
 }
 $("#zoomInBtn").addEventListener("click",()=>S.cur&&setZoom(S.cur.zoom*1.3));
@@ -2052,9 +2077,15 @@ window.addEventListener("resize",()=>{
   resizeTimer=setTimeout(()=>{
     if(!S.cur)return;
     const a=captureAnchor();
-    computeMetrics();positionPages();
+    computeMetrics();
+    /* در حالت جا شدن در عرض، زوم با عرض تازهٔ پنجره دوباره حساب
+       می‌شود تا صفحه همچنان به دو طرف بچسبد؛ بعد متریک‌ها با زوم
+       تازه دوباره ساخته می‌شوند. */
+    if(S.cur.fitWidth){S.cur.zoom=fitZoomValue();computeMetrics();}
+    positionPages();
     const{W,H}=stageSize();a.sx=W/2;a.sy=H/2;
     applyAnchor(a);
+    if(S.cur.fitWidth)S.cur.panX=0;
     ensureVisiblePages();applyTransform();updateCurrentPage();
     scheduleRenderSettle(140);
   },140);
@@ -2425,7 +2456,7 @@ $("#moreBtn").addEventListener("click",()=>{
   const cur=S.cur;if(!cur)return;
   const has=pageStrokes(cur.page).length>0;
   openModal(`<h2>${esc(cur.meta.name)}</h2><div class="sheet-actions">
-    <button id="moreFit">${ICONS.fit}جا شدن صفحه در نمایشگر</button>
+    <button id="moreFit">${ICONS.fit}جا شدن در عرض نمایشگر</button>
     <button id="moreExport">${ICONS.export}خروجی PDF با حاشیه‌نویسی</button>
     <button id="morePalm">${ICONS.fit}رد کف دست: ${toolState.palmGuard?"روشن":"خاموش"}</button>
     <button id="moreClear" class="${has?"danger":""}" ${has?"":"disabled style=opacity:.4"}>${ICONS.clear}پاک کردن حاشیه‌های این صفحه</button>
@@ -2886,7 +2917,9 @@ function endPointer(e){
       if(g.moved<9&&tNow-g.downTime<320){
         if(lastTap&&tNow-lastTap.time<380&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<44){
           lastTap=null;
-          if(cur.zoom>1.15)fitPage();else setZoom(2.1,e.clientX,e.clientY);
+          const fz=fitZoomValue();
+          if(cur.zoom>fz*1.15)fitPage();
+          else setZoom(Math.max(2.1,fz*1.5),e.clientX,e.clientY);
         }else lastTap={time:tNow,x:e.clientX,y:e.clientY};
       }
     }
@@ -3074,24 +3107,56 @@ window.addEventListener("keyup",e=>{
 /* ================= آفلاین و ماندگاری =================
    برنامه روی هاست مستقیم منتشر می‌شود (index.html و sw.js در ریشه،
    مثلاً GitHub Pages در /Pdf-notes/)؛ سرویس‌ورکر کنار index است تا
-   scope‌اش کل برنامه باشد و همهٔ مسیرها نسبی‌اند.
-   سه حالتی که روی آیپد فایل‌ها را «پاک‌شده» نشان می‌دهد و آفلاین
-   را خراب می‌کند، و راهنمای زیر هر سه را صریح می‌گوید:
+   scope‌اش کل برنامه باشد و همهٔ مسیرها نسبی‌اند. روی همهٔ دستگاه‌ها
+   کار می‌کند (آیپد/آیفون، اندروید، کامپیوتر) و راهنمای نصب بر اساس
+   دستگاه کاربر گفته می‌شود، نه یک مرورگر خاص.
+   سه حالتی که فایل‌ها را «پاک‌شده» نشان می‌دهد و آفلاین را خراب
+   می‌کند، و راهنمای زیر هر سه را صریح می‌گوید:
    ۱) برنامه داخل قابِ یک صفحهٔ دیگر باز شده باشد (مثلاً نمای
       اشتراکی Muse): حافظه‌اش موقت است و سرویس‌ورکر هم آنجا
       فعال نمی‌شود؛ فقط لینک مستقیم هاست ملاک است.
-   ۲) آیکن قدیمی صفحهٔ اصلی به آدرس قبلی اشاره کند: هر بار حافظهٔ
-      جدا می‌سازد. آیکن باید حذف و از همین صفحه دوباره ساخته شود.
-   ۳) کتابخانهٔ تب سافاری و آیکن صفحهٔ اصلی دو حافظهٔ جدا هستند. */
-const SHELL_CACHE="pdf-notes-shell-v9";
-/* فقط فایل‌های متنی‌ای که واقعاً روی هاست هستند؛ فونت‌ها و آیکن داخل
-   pdf-fonts-data.js جاسازی شده‌اند و فایل باینری جدا لازم نیست. */
+   ۲) میان‌بر قدیمی به آدرس قبلی اشاره کند: هر بار حافظهٔ جدا
+      می‌سازد. میان‌بر باید حذف و از همین صفحه دوباره ساخته شود.
+   ۳) روی آیفون/آیپد کتابخانهٔ تب مرورگر و آیکن صفحهٔ اصلی دو
+      حافظهٔ جدا هستند؛ روی اندروید و کامپیوتر برنامهٔ نصب‌شده
+      همان حافظهٔ مرورگر را دارد. */
+const SHELL_CACHE="pdf-notes-shell-v10";
+/* فقط فایل‌های متنی‌ای که واقعاً روی هاست هستند؛ فونت‌ها و آیکن
+   داخل pdf-fonts-data.js جاسازی شده‌اند و آیکن مانیفست/تب مرورگر
+   فایل متنی assets/icon.svg است؛ فایل باینری جدا لازم نیست. */
 const SHELL_URLS=[
-  "./","index.html","manifest.webmanifest",
+  "./","index.html","manifest.webmanifest","assets/icon.svg",
   "assets/pdf.min.js","assets/pdf.worker.min.js","assets/pdf-lib.min.js",
   "assets/pdf-fonts-data.js"
 ];
 let offlineReady=false,storagePersisted=null,swState="unknown";
+/* نصب برنامه: کروم/اج (اندروید و کامپیوتر) رویداد نصب می‌دهند و
+   دکمهٔ «نصب برنامه» همان را اجرا می‌کند؛ آیفون/آیپد چنین رویدادی
+   ندارند و راهنما مسیر Share ← Add to Home Screen را می‌گوید. */
+let deferredInstall=null;
+window.addEventListener("beforeinstallprompt",e=>{
+  e.preventDefault();deferredInstall=e;updateOfflineUI();
+});
+window.addEventListener("appinstalled",()=>{
+  deferredInstall=null;updateOfflineUI();
+  toast("PDF Notes نصب شد؛ از آیکن خودش بازش کن",4200);
+});
+function deviceKind(){
+  const ua=navigator.userAgent||"";
+  if(/iPad|iPhone|iPod/.test(ua)||
+     (navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))return "ios";
+  if(/Android/.test(ua))return "android";
+  return "desktop";
+}
+function installHint(){
+  if(deferredInstall)return "دکمهٔ «نصب برنامه» رو بزن تا با آیکن خودش نصب بشه";
+  const kind=deviceKind();
+  if(kind==="ios")
+    return "از دکمهٔ اشتراک‌گذاری (Share) گزینهٔ Add to Home Screen رو بزن";
+  if(kind==="android")
+    return "از منوی مرورگر (⋮) گزینهٔ «نصب برنامه» یا «افزودن به صفحهٔ اصلی» رو بزن";
+  return "از آیکن نصب توی نوار آدرس مرورگر، یا از منوی مرورگر گزینهٔ «نصب PDF Notes» رو بزن";
+}
 function isStandalone(){
   return (window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches)||
     window.navigator.standalone===true;
@@ -3108,18 +3173,22 @@ function updateOfflineUI(){
   chip.classList.toggle("offline",!online);
   chip.classList.toggle("ready",offlineReady&&!embedded&&!storageWiped);
   chip.classList.toggle("warn",embedded||storageWiped||swState==="failed");
+  const installBtn=$("#installBtn");
+  if(installBtn)installBtn.hidden=!(deferredInstall&&!standalone&&!embedded);
   $("#offlineText").textContent=storageWiped
-    ?"فایل‌هایی که قبلاً اینجا بودن از حافظهٔ مرورگر پاک شدن. اگه فایل پشتیبان داری از «بازیابی پشتیبان» برگردونشون؛ و برای اینکه دوباره پیش نیاد، برنامه رو از لینک مستقیمش باز کن، آیکن قدیمی صفحهٔ اصلی رو حذف کن و از همین صفحه دوباره Add to Home Screen بزن."
+    ?"فایل‌هایی که قبلاً اینجا بودن از حافظهٔ مرورگر پاک شدن. اگه فایل پشتیبان داری از «بازیابی پشتیبان» برگردونشون؛ و برای اینکه دوباره پیش نیاد، برنامه رو از لینک مستقیمش باز کن، میان‌بر قدیمی رو حذف کن و از همین صفحه دوباره نصبش کن: "+installHint()+"."
     :embedded
-      ?"این نما داخل یه صفحهٔ دیگه باز شده؛ اینجا فایل‌ها بعد از بستن پاک می‌شن و آفلاین هم کار نمی‌کنه. برنامه رو از لینک مستقیمش توی سافاری باز کن و از همون‌جا به صفحهٔ اصلی اضافه‌اش کن."
+      ?"این نما داخل یه صفحهٔ دیگه باز شده؛ اینجا فایل‌ها بعد از بستن پاک می‌شن و آفلاین هم کار نمی‌کنه. برنامه رو از لینک مستقیمش توی مرورگر دستگاهت باز کن و از همون‌جا نصبش کن یا به صفحهٔ اصلی اضافه‌اش کن."
       :!online
-        ?"آفلاین هستی و برنامه باز شده — نوشتن، ذخیره و خروجی روی همین دستگاه کار می‌کنه؛ فیلترشکن لازم نیست."
+        ?"آفلاین هستی و برنامه باز شده — نوشتن، ذخیره و خروجی روی همین دستگاه کار می‌کنه."
         :swState==="failed"
-          ?"آفلاین روی این آدرس فعال نشد. برنامه رو از لینک مستقیمش توی سافاری باز کن، آیکن قدیمی صفحهٔ اصلی رو حذف کن و از همین صفحه دوباره Add to Home Screen بزن؛ بعد یه بار با اینترنت از آیکن تازه بازش کن."
+          ?"آفلاین روی این آدرس فعال نشد. برنامه رو از لینک مستقیمش توی مرورگر دستگاهت (مثل کروم، سافاری یا اج) باز کن، میان‌بر قدیمی رو حذف کن و از همین صفحه دوباره نصبش کن: "+installHint()+"؛ بعد یه بار با اینترنت از آیکن تازه بازش کن."
           :offlineReady&&standalone
-            ?"آفلاین آماده‌ست و از آیکن صفحهٔ اصلی باز شدی. فایل‌ها و نوشته‌ها همین‌جا می‌مونن؛ همیشه از همین آیکن باز کن، نه از سافاری. هر چند وقت یه بار هم از کتابخانه پشتیبان بگیر."
+            ?"آفلاین آماده‌ست و از برنامهٔ نصب‌شده باز شدی. فایل‌ها و نوشته‌ها همین‌جا می‌مونن؛ همیشه از همین آیکن باز کن. هر چند وقت یه بار هم از کتابخانه پشتیبان بگیر."
             :offlineReady
-              ?"آفلاین آماده‌ست، ولی الان داخل سافاری هستی، نه از آیکن. آیکن قدیمی صفحهٔ اصلی رو حذف کن، از Share همین صفحه Add to Home Screen رو بزن و بعدش همیشه از آیکن تازه باز کن؛ کتابخانهٔ سافاری و آیکن جدا هستن."
+              ?(deviceKind()==="ios"
+                ?"آفلاین آماده‌ست، ولی الان داخل مرورگری، نه از آیکن برنامه. اگه آیکن قدیمی داری اول حذفش کن، بعد "+installHint()+" و بعدش همیشه از آیکن تازه باز کن؛ کتابخانهٔ مرورگر و آیکن جدا هستن."
+                :"آفلاین آماده‌ست و الان داخل مرورگری. برای اینکه مثل یه برنامهٔ جدا با آیکن خودش باز بشه، "+installHint()+"؛ فایل‌ها و نوشته‌هات همین‌جا می‌مونن.")
               :"در حال آماده‌سازی برای آفلاین… یه بار با اینترنت همین صفحه رو باز نگه دار تا آماده بشه؛ بعدش برای باز شدن و نوشتن اینترنت لازم نیست.";
 }
 async function refreshOfflineReady(){
@@ -3137,6 +3206,17 @@ async function refreshOfflineReady(){
   updateOfflineUI();
 }
 async function setupOffline(){
+  const installBtn=$("#installBtn");
+  if(installBtn)installBtn.addEventListener("click",async()=>{
+    if(!deferredInstall)return;
+    const promptEvent=deferredInstall;deferredInstall=null;
+    updateOfflineUI();
+    try{
+      await promptEvent.prompt();
+      const choice=await promptEvent.userChoice.catch(()=>null);
+      if(choice&&choice.outcome!=="accepted")updateOfflineUI();
+    }catch(e){updateOfflineUI();}
+  });
   updateOfflineUI();
   window.addEventListener("offline",()=>{
     updateOfflineUI();

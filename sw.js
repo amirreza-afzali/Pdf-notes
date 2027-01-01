@@ -8,9 +8,10 @@
    Muse نگه داشته شده؛ اگر پوسته عوض شد، شمارهٔ نسخهٔ کش را بالا
    ببر (و SHELL_CACHE در index.html را هم).
    پوسته فقط فایل‌های متنی است: فونت‌های استاندارد PDF، CMapها، فونت
-   رابط و آیکن داخل assets/pdf-fonts-data.js جاسازی شده‌اند، پس فایل
+   رابط و آیکن داخل assets/pdf-fonts-data.js جاسازی شده و آیکن مانیفست
+   فایل متنی assets/icon.svg است، پس فایل
    باینری جدا (standard_fonts/cmaps/woff2/png) برای آفلاین لازم نیست. */
-const CACHE = "pdf-notes-shell-v9";
+const CACHE = "pdf-notes-shell-v10";
 /* ریشهٔ برنامه: پوشهٔ خود سرویس‌ورکر، مگر وقتی نسخهٔ داخل assets
    ثبت شده باشد که ریشه یک پوشه بالاتر است. */
 const ROOT = new URL(
@@ -21,6 +22,7 @@ const SHELL = [
   "./",
   "index.html",
   "manifest.webmanifest",
+  "assets/icon.svg",
   "assets/pdf.min.js",
   "assets/pdf.worker.min.js",
   "assets/pdf-lib.min.js",

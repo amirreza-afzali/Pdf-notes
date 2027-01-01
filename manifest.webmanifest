@@ -1,1 +1,21 @@
-{"background_color":"#dde6f2","dir":"rtl","display":"standalone","icons":[{"purpose":"any","sizes":"192x192","src":"assets/icon-192.png","type":"image/png"},{"purpose":"any","sizes":"512x512","src":"assets/icon-512.png","type":"image/png"}],"lang":"fa","name":"PDF Notes","scope":"./","short_name":"PDF Notes","start_url":"./","theme_color":"#0a84ff","id":"./"}
+{
+  "name": "PDF Notes",
+  "short_name": "PDF Notes",
+  "description": "روی PDF بنویس و هایلایت کن؛ روی آیپد، آیفون، اندروید و کامپیوتر، آفلاین و فقط روی دستگاه خودت.",
+  "lang": "fa",
+  "dir": "rtl",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0a1220",
+  "theme_color": "#0d1b31",
+  "categories": ["productivity", "education"],
+  "icons": [
+    { "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" },
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
