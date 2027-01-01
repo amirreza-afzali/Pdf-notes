@@ -54,6 +54,8 @@
     --accent-soft:rgba(10,132,255,.16);
     --mark:#e8890c;
     --danger:#e8321e;
+    --ok:#177245;
+    --warn:#a85b06;
     --blob1:rgba(10,132,255,.38);
     --blob2:rgba(175,82,222,.30);
     --blob3:rgba(48,209,88,.26);
@@ -75,6 +77,8 @@
       --accent:#2f9bff;
       --accent-soft:rgba(47,155,255,.22);
       --danger:#ff6961;
+      --ok:#4cc38a;
+      --warn:#ffb340;
       --blob1:rgba(10,100,230,.34);
       --blob2:rgba(140,60,200,.26);
       --blob3:rgba(30,160,90,.20);
@@ -91,7 +95,7 @@
     --glass:rgba(255,255,255,.52);--glass-strong:rgba(255,255,255,.78);
     --glass-border:rgba(255,255,255,.7);--hi:rgba(255,255,255,.75);
     --shadow:0 14px 44px rgba(18,38,72,.20),0 2px 10px rgba(18,38,72,.10);
-    --accent:#0a84ff;--accent-soft:rgba(10,132,255,.16);--danger:#e8321e;
+    --accent:#0a84ff;--accent-soft:rgba(10,132,255,.16);--danger:#e8321e;--ok:#177245;--warn:#a85b06;
     --blob1:rgba(10,132,255,.38);--blob2:rgba(175,82,222,.30);
     --blob3:rgba(48,209,88,.26);--blob4:rgba(255,159,10,.24);
     --track:rgba(21,34,51,.18);
@@ -102,7 +106,7 @@
     --glass:rgba(30,40,60,.52);--glass-strong:rgba(26,35,54,.86);
     --glass-border:rgba(255,255,255,.16);--hi:rgba(255,255,255,.14);
     --shadow:0 14px 44px rgba(0,0,0,.5),0 2px 10px rgba(0,0,0,.35);
-    --accent:#2f9bff;--accent-soft:rgba(47,155,255,.22);--danger:#ff6961;
+    --accent:#2f9bff;--accent-soft:rgba(47,155,255,.22);--danger:#ff6961;--ok:#4cc38a;--warn:#ffb340;
     --blob1:rgba(10,100,230,.34);--blob2:rgba(140,60,200,.26);
     --blob3:rgba(30,160,90,.20);--blob4:rgba(230,120,10,.16);
     --track:rgba(238,244,252,.22);
@@ -289,6 +293,27 @@
   .menu-btn:active{transform:scale(.98)}
   @media (hover:hover){.menu-btn:hover{background:var(--accent-soft)}}
   .menu-version{font-size:12.5px;font-weight:600;color:var(--ink3);margin:10px 2px 0}
+  /* پنل وضعیت ذخیره‌سازی داخل بخش پشتیبان‌گیری پاپ‌آپ منو؛ همان
+     ظاهر شیشه‌ای بقیهٔ منو را دارد و رنگ وضعیتش از پالت روز/شب
+     می‌آید تا در هر دو حالت خوانا باشد. */
+  .storage-panel{
+    margin-top:12px;padding:13px 14px;border-radius:15px;
+    background:var(--glass);border:1px solid var(--glass-border);
+  }
+  .storage-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .storage-title{font-weight:800;font-size:14px;color:var(--ink)}
+  .storage-badge{
+    display:inline-flex;align-items:center;gap:6px;flex:none;
+    padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800;
+    color:var(--ink2);background:var(--glass);border:1px solid var(--glass-border);
+    white-space:nowrap;
+  }
+  .storage-badge::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+  .storage-badge.is-ok{color:var(--ok)}
+  .storage-badge.is-warn{color:var(--warn)}
+  .storage-line{margin:9px 0 0;font-size:13.5px;line-height:1.9;color:var(--ink2)}
+  .storage-panel .menu-btn{margin-top:11px;margin-bottom:0}
+  .storage-panel .menu-btn[hidden]{display:none}
   .lang-switch,.seg-switch{display:inline-flex;gap:3px;padding:3px;border-radius:999px;max-width:100%}
   .lang-switch button,.seg-switch button{
     min-height:38px;padding:0 15px;border-radius:999px;font-weight:800;font-size:13px;
@@ -1105,6 +1130,22 @@
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14V3m0 0 4 4m-4-4L8 7"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
         <span id="restoreBtnText">بازیابی پشتیبان</span>
       </button>
+      <!-- پنل وضعیت ذخیره‌سازی: فقط هنگام باز شدن منو خوانده می‌شود و
+           فقط وضعیت را نشان می‌دهد؛ چیزی ذخیره یا آپلود نمی‌کند.
+           حالت آغازین «در حال بررسی» است تا پیش از پاسخ مرورگر هیچ
+           ادعایی دربارهٔ محافظت کتابخانه دیده نشود. -->
+      <div class="storage-panel" id="storagePanel">
+        <div class="storage-head">
+          <span class="storage-title" id="storageTitle">وضعیت ذخیره‌سازی</span>
+          <span class="storage-badge" id="storageBadge">در حال بررسی</span>
+        </div>
+        <p class="storage-line" id="storagePersistLine" aria-live="polite">در حال بررسی وضعیت ذخیره‌سازی…</p>
+        <p class="storage-line" id="storageUsageLine" hidden></p>
+        <button class="menu-btn" id="storageBackupBtn" type="button" hidden>
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+          <span id="storageBackupText">پشتیبان‌گیری از کل کتابخانه</span>
+        </button>
+      </div>
     </div>
     <div class="menu-group">
       <h3 id="menuApp">برنامه</h3>
@@ -1166,7 +1207,7 @@ fa:{
   pages:"صفحه‌ها",close:"بستن",pageNumber:"شمارهٔ صفحه",go:"برو",showPages:"نمایش صفحه‌ها",
   allPages:"همهٔ صفحه‌ها",markedPages:"مارک‌شده‌ها",addBlankPageBtn:"+ افزودن صفحهٔ خالی",
   dropPdf:"PDF رو اینجا رها کن",preparing:"در حال آماده‌سازی…",
-  bytes:"بایت",kb:"کیلوبایت",mb:"مگابایت",today:"امروز",yesterday:"دیروز",
+  bytes:"بایت",kb:"کیلوبایت",mb:"مگابایت",gb:"گیگابایت",today:"امروز",yesterday:"دیروز",
   storageUnavailable:"حافظهٔ دستگاه در دسترس نیست",
   allNotes:"همهٔ یادداشت‌ها",notebooks:"جزوه‌ها",pdfFiles:"فایل‌های PDF",  myGroups:"دسته‌های من",newGroup:"دستهٔ جدید",groupNamePlaceholder:"اسم دسته، مثلاً ریاضی",
   cancel:"انصراف",createGroup:"ساختن دسته",groupCreated:"دستهٔ «{name}» ساخته شد",
@@ -1222,6 +1263,18 @@ fa:{
   notBackup:"این فایل پشتیبان PDF Notes نیست",restoringBackup:"در حال بازیابی پشتیبان…",
   restoredSuffix:" (بازیابی)",restoredCount:"{n} فایل از پشتیبان برگشت",
   restoreNone:"چیزی از پشتیبان برنگشت؛ فایل رو چک کن",
+  storageTitle:"وضعیت ذخیره‌سازی",storageCheckingBadge:"در حال بررسی",
+  storageChecking:"در حال بررسی وضعیت ذخیره‌سازی…",
+  storageConfirmedBadge:"ماندگار تأیید شده",
+  storageNotConfirmedBadge:"ماندگار تأیید نشده",
+  storageUnknownBadge:"وضعیت نامشخص",
+  storageConfirmedText:"مرورگر تأیید کرده ذخیره‌سازی ماندگار است؛ کتابخانه از پاک‌سازی خودکار مرورگر محافظت می‌شود. باز هم هر چند وقت یک بار پشتیبان بگیر.",
+  storageNotConfirmedText:"ذخیره‌سازی ماندگار توسط مرورگر تأیید نشده است؛ ممکن است مرورگر هنگام کمبود فضا کتابخانه را خودکار پاک کند. برای امنیت، همین حالا از کل کتابخانه پشتیبان بگیر.",
+  storageUnknownText:"مرورگر وضعیت ذخیره‌سازی ماندگار را گزارش نمی‌کند؛ پس نمی‌شود تأیید کرد که کتابخانه از پاک‌سازی خودکار محافظت می‌شود. برای امنیت، همین حالا از کل کتابخانه پشتیبان بگیر.",
+  storageUsage:"فضای استفاده‌شدهٔ برنامه روی این دستگاه: {size}",
+  storageUsageQuota:"فضای استفاده‌شدهٔ برنامه روی این دستگاه: {size} از {quota} سهمیه‌ای که مرورگر داده است",
+  storageUsageUnknown:"مرورگر حجم فضای استفاده‌شده را گزارش نمی‌کند.",
+  storageBackupNow:"پشتیبان‌گیری از کل کتابخانه",
   opening:"در حال باز کردن…",pdfLibFailedOpen:"کتابخانهٔ PDF لود نشد؛ صفحه رو تازه کن",
   blobLost:"این فایل در نسخهٔ قبلی ناقص ذخیره شده و دیگه خونده نمی‌شه؛ حذفش کن و دوباره اضافه‌اش کن",
   fileMissing:"فایل این کارت روی دستگاه نیست؛ حذفش کن و دوباره اضافه‌اش کن",
@@ -1305,7 +1358,7 @@ en:{
   pages:"Pages",close:"Close",pageNumber:"Page number",go:"Go",showPages:"Show pages",
   allPages:"All pages",markedPages:"Bookmarked",addBlankPageBtn:"+ Add blank page",
   dropPdf:"Drop the PDF here",preparing:"Preparing…",
-  bytes:"bytes",kb:"KB",mb:"MB",today:"Today",yesterday:"Yesterday",
+  bytes:"bytes",kb:"KB",mb:"MB",gb:"GB",today:"Today",yesterday:"Yesterday",
   storageUnavailable:"Device storage is unavailable",
   allNotes:"All notes",notebooks:"Notebooks",pdfFiles:"PDF files",  myGroups:"My groups",newGroup:"New group",groupNamePlaceholder:"Group name, e.g. Math",
   cancel:"Cancel",createGroup:"Create group",groupCreated:"Group \u201C{name}\u201D created",
@@ -1363,6 +1416,18 @@ en:{
   notBackup:"This is not a PDF Notes backup file",restoringBackup:"Restoring backup…",
   restoredSuffix:" (restored)",restoredCount:"{n} files restored from backup",
   restoreNone:"Nothing was restored; check the file",
+  storageTitle:"Storage status",storageCheckingBadge:"Checking",
+  storageChecking:"Checking storage status…",
+  storageConfirmedBadge:"Persistent — confirmed",
+  storageNotConfirmedBadge:"Persistent — not confirmed",
+  storageUnknownBadge:"Status unknown",
+  storageConfirmedText:"The browser has confirmed persistent storage, so the library is protected from automatic browser clean-up. Still take a backup every so often.",
+  storageNotConfirmedText:"The browser has not confirmed persistent storage; it may clear the library automatically when space runs low. To be safe, back up the whole library now.",
+  storageUnknownText:"The browser doesn't report persistent-storage status, so it can't be confirmed that the library is protected from automatic clean-up. To be safe, back up the whole library now.",
+  storageUsage:"Space used by the app on this device: {size}",
+  storageUsageQuota:"Space used by the app on this device: {size} of the {quota} the browser allows",
+  storageUsageUnknown:"The browser doesn't report how much space is used.",
+  storageBackupNow:"Back up the whole library",
   opening:"Opening…",pdfLibFailedOpen:"The PDF library didn't load; refresh the page",
   blobLost:"This file was saved incompletely in an older version and can't be read; delete it and add it again",
   fileMissing:"This card's file isn't on the device; delete it and add it again",
@@ -1489,6 +1554,7 @@ function applyLanguage(lang,opts){
   setAttr("homeMenuClose","aria-label","close");
   const mv=document.getElementById("menuVersion");
   if(mv)mv.textContent=t("version",{v:faVer(APP_VERSION)});
+  if(typeof renderStoragePanel==="function")renderStoragePanel();
   updateThemeUI();
   setHtml("creditMain","creditMainHtml");setHtml("creditText","creditTextHtml");
   setAttr("catBar","aria-label","categories");
@@ -1556,7 +1622,8 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,9);
 function fmtSize(b){
   if(b<1024)return faNum(b)+" "+t("bytes");
   if(b<1024*1024)return faNum(Math.round(b/1024))+" "+t("kb");
-  return (b/1048576).toLocaleString(LANG==="en"?"en-US":"fa-IR",{maximumFractionDigits:1})+" "+t("mb");
+  if(b<1073741824)return (b/1048576).toLocaleString(LANG==="en"?"en-US":"fa-IR",{maximumFractionDigits:1})+" "+t("mb");
+  return (b/1073741824).toLocaleString(LANG==="en"?"en-US":"fa-IR",{maximumFractionDigits:1})+" "+t("gb");
 }
 function fmtWhen(ts){
   const d=new Date(ts),now=new Date();
@@ -1586,6 +1653,9 @@ function openHomeMenu(){
   $("#homeMenuWrap").classList.add("on");
   $("#homeMenuBtn").setAttribute("aria-expanded","true");
   const c=$("#homeMenuClose");if(c)c.focus({preventScroll:true});
+  /* وضعیت ذخیره‌سازی فقط همین‌جا، هنگام باز شدن منو، سبک و
+     فقط‌خواندنی بررسی می‌شود تا روان بودن برنامه دست نخورد. */
+  refreshStoragePanel();
 }
 function closeHomeMenu(){
   $("#homeMenuWrap").classList.remove("on");
@@ -2249,8 +2319,19 @@ function docMenu(d){
    CHANGELOG.md ریپازیتوری هم هست و با هر نسخه به‌روز می‌شود. شمارهٔ
    کش آفلاین (SHELL_CACHE) جدا از شمارهٔ نسخه است و فقط برای تازه‌شدن
    کش بالا می‌رود. */
-const APP_VERSION="1.12";
+const APP_VERSION="1.14";
 const CHANGELOG=[
+  {v:"1.14",title:"بهینه‌سازی سرعت و بازبینی آفلاین",items:[
+    "آماده‌سازی آفلاین سبک‌تر شد: صفحهٔ اصلی برنامه دیگر دوبار دانلود نمی‌شود؛ یک بار گرفته و برای هر دو نشانی ریشه و index.html در کش گذاشته می‌شود. فایل‌های حیاتی آفلاین هم زودتر و با رقابت کمتر گرفته می‌شوند تا «آفلاین آماده‌ست» سریع‌تر و مطمئن‌تر برسد.",
+    "باز شدن آفلاین از آیکن، کامل بودن کش پوسته، بازیابی بعد از قطع و وصل اینترنت و به‌روزرسانی نسخه بدون دست خوردن داده‌ها دوباره بررسی و تست شدند.",
+    "شروع برنامه سبک‌تر شد: آماده‌سازی کتابخانهٔ PDF و فونت‌ها فقط وقتی انجام می‌شود که برنامه دیده می‌شود و دستگاه بیکار است، تا با لمس و اسکرول اول رقابت نکند.",
+    "هیچ قابلیت، ابزار نوشتن، ذخیره‌سازی یا داده‌ای عوض نشد؛ فقط سرعت و آفلاین."
+  ]},
+  {v:"1.13",title:"پنل وضعیت ذخیره‌سازی",items:[
+    "داخل پاپ‌آپ «منو» در بخش پشتیبان‌گیری، پنل «وضعیت ذخیره‌سازی» اضافه شد: روشن می‌گوید ذخیره‌سازی ماندگار توسط مرورگر تأیید شده یا نه و برنامه روی دستگاه چقدر فضا گرفته است؛ اگر مرورگر این‌ها را گزارش نکند، صریحاً همین را می‌گوید.",
+    "اگر ماندگاری تأیید نشده باشد یا مرورگر نتواند تأییدش کند، کتابخانه «محافظت‌شده» نشان داده نمی‌شود و همان‌جا دکمهٔ پشتیبان‌گیری از کل کتابخانه هست؛ پشتیبان فقط با ضربهٔ خودت ساخته و دانلود/اشتراک‌گذاری می‌شود و چیزی آپلود نمی‌شود.",
+    "بررسی وضعیت فقط هنگام باز شدن منو و سبک انجام می‌شود؛ ابزارهای نوشتن، ذخیره‌سازی، داده‌ها و آفلاین هیچ تغییری نکرده‌اند."
+  ]},
   {v:"1.12",title:"رفع گیر کردن آماده‌سازی آفلاین",items:[
     "وضعیت «در حال آماده‌سازی برای آفلاین» دیگر روی آیپد گیر نمی‌کند: اگر گرفتن یک فایل پوسته طول بکشد یا گیر کند، آماده‌سازی متوقف نمی‌شود و بقیهٔ فایل‌ها ادامه پیدا می‌کنند.",
     "اگر آماده‌سازی بیشتر از معمول طول بکشد یا کامل نشود، به‌جای ماندن روی «در حال آماده‌سازی» پیام روشن نشان داده می‌شود و دکمهٔ «تلاش دوباره» هست؛ برنامه در تمام این مدت قابل استفاده است و با برگشت اینترنت خودکار دوباره تلاش می‌شود.",
@@ -2345,6 +2426,17 @@ const CHANGELOG=[
   ]}
 ];
 const CHANGELOG_EN=[
+  {v:"1.14",title:"Speed optimisation and offline review",items:[
+    "Offline preparation is lighter: the app page is no longer downloaded twice; it is fetched once and cached under both the root address and index.html. The critical offline files are also fetched earlier and with less contention, so \u201COffline ready\u201D arrives sooner and more reliably.",
+    "Opening offline from the icon, shell-cache completeness, recovery after internet drops and returns, and updating the version without touching your data were re-checked and tested.",
+    "Startup is lighter: the PDF library and fonts are warmed up only while the app is visible and the device is idle, so they never compete with your first touches and scrolling.",
+    "No feature, writing tool, saving, or data changed; only speed and offline."
+  ]},
+  {v:"1.13",title:"Storage status panel",items:[
+    "A \u201CStorage status\u201D panel was added inside the Menu popup\u2019s Backup section: it clearly says whether the browser has confirmed persistent storage and how much space the app uses on this device; if the browser doesn\u2019t report these, it says so plainly.",
+    "If persistence isn\u2019t confirmed, or the browser can\u2019t confirm it, the library is never shown as protected, and a one-tap backup of the whole library sits right there; the backup is made and downloaded/shared only when you tap, and nothing is uploaded.",
+    "The status check is light and runs only when the menu opens; writing tools, saving, your data, and offline use are unchanged."
+  ]},
   {v:"1.12",title:"Offline preparation no longer gets stuck",items:[
     "The \u201CPreparing for offline\u201D status no longer gets stuck on iPad: if fetching one app file takes too long or hangs, preparation doesn\u2019t stall and the remaining files continue.",
     "If preparation takes longer than usual or doesn\u2019t finish, a clear message with a \u201CTry again\u201D button replaces the endless preparing status; the app stays usable throughout, and it retries automatically when internet returns.",
@@ -2949,6 +3041,71 @@ async function importBackup(file){
   if(typeof updateOfflineUI==="function")updateOfflineUI();
   toast(ok?t("restoredCount",{n:faNum(ok)}):t("restoreNone"),4200);
 }
+/* ================= پنل وضعیت ذخیره‌سازی =================
+   داخل پاپ‌آپ «منو» در بخش پشتیبان‌گیری است و فقط هنگام باز شدن
+   منو، سبک و فقط‌خواندنی بررسی می‌شود: persisted() می‌گوید
+   ذخیره‌سازی ماندگار توسط مرورگر تأیید شده یا نه و estimate()
+   حجم فضای استفاده‌شده را می‌دهد. پنل هیچ‌چیز ذخیره، درخواست یا
+   آپلود نمی‌کند (درخواست ماندگاری همان مسیر قبلی شروع برنامه
+   است) و به ابزار نوشتن و هستهٔ ذخیره‌سازی و قالب داده‌ها دست
+   نمی‌زند. اگر ماندگاری تأیید نشده باشد یا مرورگر گزارشش نکند،
+   کتابخانه «محافظت‌شده» نشان داده نمی‌شود و دکمهٔ پشتیبان‌گیری
+   از کل کتابخانه همان‌جا هست؛ آن دکمه همان exportBackup موجود
+   است و فقط با ضربهٔ کاربر فایل پشتیبان (PDFها، جزوه‌های بلنک،
+   نوشته‌ها، مارک‌ها، برگه‌های چرک‌نویس و دسته‌ها) را برای
+   دانلود/اشتراک می‌دهد. */
+let storagePanelState={status:"checking",usage:null,quota:null,usageKnown:false};
+let storageCheckSeq=0;
+function renderStoragePanel(){
+  const badge=$("#storageBadge"),line=$("#storagePersistLine"),
+    usageLine=$("#storageUsageLine"),btn=$("#storageBackupBtn");
+  if(!badge||!line||!usageLine||!btn)return;
+  $("#storageTitle").textContent=t("storageTitle");
+  $("#storageBackupText").textContent=t("storageBackupNow");
+  const st=storagePanelState;
+  badge.className="storage-badge"+(st.status==="confirmed"?" is-ok":
+    st.status==="checking"?"":" is-warn");
+  badge.textContent=t(st.status==="confirmed"?"storageConfirmedBadge":
+    st.status==="not-confirmed"?"storageNotConfirmedBadge":
+    st.status==="unknown"?"storageUnknownBadge":"storageCheckingBadge");
+  line.textContent=t(st.status==="confirmed"?"storageConfirmedText":
+    st.status==="not-confirmed"?"storageNotConfirmedText":
+    st.status==="unknown"?"storageUnknownText":"storageChecking");
+  if(st.status==="checking"){usageLine.hidden=true;usageLine.textContent="";}
+  else{
+    usageLine.hidden=false;
+    usageLine.textContent=st.usageKnown
+      ?(st.quota?t("storageUsageQuota",{size:fmtSize(st.usage),quota:fmtSize(st.quota)})
+        :t("storageUsage",{size:fmtSize(st.usage)}))
+      :t("storageUsageUnknown");
+  }
+  btn.hidden=!(st.status==="not-confirmed"||st.status==="unknown");
+}
+async function refreshStoragePanel(){
+  const seq=++storageCheckSeq;
+  storagePanelState={status:"checking",usage:null,quota:null,usageKnown:false};
+  renderStoragePanel();
+  const store=navigator.storage;
+  const call=fn=>{try{return fn();}catch(e){return Promise.reject(e);}};
+  let status="unknown",usage=null,quota=null,usageKnown=false;
+  const jobs=[];
+  if(store&&typeof store.persisted==="function")
+    jobs.push(raceTimeout(call(()=>store.persisted()),2500,null).then(v=>{
+      status=v===true?"confirmed":v===false?"not-confirmed":"unknown";
+    }));
+  if(store&&typeof store.estimate==="function")
+    jobs.push(raceTimeout(call(()=>store.estimate()),2500,null).then(est=>{
+      if(est&&Number.isFinite(est.usage)){
+        usage=est.usage;usageKnown=true;
+        if(Number.isFinite(est.quota)&&est.quota>0)quota=est.quota;
+      }
+    }));
+  await Promise.all(jobs);
+  if(seq!==storageCheckSeq)return;
+  storagePanelState={status,usage,quota,usageKnown};
+  renderStoragePanel();
+}
+$("#storageBackupBtn").addEventListener("click",exportBackup);
 $("#backupBtn").addEventListener("click",exportBackup);
 $("#restoreBtn").addEventListener("click",()=>$("#backupInput").click());
 $("#backupInput").addEventListener("change",e=>{
@@ -5975,13 +6132,13 @@ window.addEventListener("keyup",e=>{
       حافظهٔ جدا هستند؛ روی اندروید و کامپیوتر برنامهٔ نصب‌شده
       همان حافظهٔ مرورگر را دارد. */
 /* شمارهٔ کش جدا از شمارهٔ نسخهٔ برنامه است و با هر انتشار بالا
-   می‌رود تا پوستهٔ تازه کش شود؛ نسخهٔ فعلی برنامه ۱٫۱۲ است. */
-const SHELL_CACHE="pdf-notes-shell-v19";
+   می‌رود تا پوستهٔ تازه کش شود؛ نسخهٔ فعلی برنامه ۱٫۱۴ است. */
+const SHELL_CACHE="pdf-notes-shell-v21";
 /* فقط فایل‌های متنی‌ای که واقعاً روی هاست هستند؛ فونت‌ها و آیکن
    داخل pdf-fonts-data.js جاسازی شده‌اند و آیکن مانیفست/تب مرورگر
    فایل متنی assets/icon.svg است؛ فایل باینری جدا لازم نیست. */
 const SHELL_URLS=[
-  "./","index.html","manifest.webmanifest","assets/icon.svg",
+  "index.html","manifest.webmanifest","assets/icon.svg",
   "assets/pdf.min.js","assets/pdf.worker.min.js","assets/pdf-lib.min.js",
   "assets/pdf-fonts-data.js"
 ];
@@ -6048,7 +6205,7 @@ function updateOfflineUI(){
   const retryBtn=$("#offlineRetryBtn");
   if(retryBtn)retryBtn.hidden=!(!offlineReady&&online&&!embedded&&
     !storageWiped&&(swState==="slow"||swState==="failed"));
-  $("#offlineText").textContent=storageWiped
+  const offlineMsg=storageWiped
     ?t("offlineWiped",{hint:installHint()})
     :embedded
       ?t("offlineEmbedded")
@@ -6065,6 +6222,8 @@ function updateOfflineUI(){
               :swState==="slow"
                 ?t("offlineSlow")
                 :t("offlinePreparing");
+  const offlineTextEl=$("#offlineText");
+  if(offlineTextEl.textContent!==offlineMsg)offlineTextEl.textContent=offlineMsg;
 }
 async function refreshOfflineReady(){
   if(!("caches" in window)){offlineReady=false;updateOfflineUI();return false;}
@@ -6127,7 +6286,26 @@ async function fillShellCache(){
   offlineFillRunning=true;
   try{
     const cache=await raceTimeout(caches.open(SHELL_CACHE),3000,null);
-    if(cache)await Promise.all(SHELL_URLS.map(u=>cacheShellFile(cache,u)));
+    if(cache){
+      /* فایل‌های حیاتی اول و حداکثر سه‌تا هم‌زمان: دانلود موازی همهٔ
+         فایل‌های بزرگ روی اینترنت کند آیپد با هم و با کار کاربر
+         رقابت می‌کرد و رسیدن به «آفلاین آماده‌ست» را عقب می‌انداخت. */
+      const ordered=[...SHELL_CRITICAL,
+        ...SHELL_URLS.filter(u=>!SHELL_CRITICAL.includes(u))];
+      let next=0;
+      const worker=async()=>{
+        while(next<ordered.length)
+          await cacheShellFile(cache,ordered[next++]);
+      };
+      await Promise.all([worker(),worker(),worker()]);
+      /* نشانی ریشه همان صفحهٔ اصلی است؛ از روی نسخهٔ کش‌شدهٔ
+         index.html گذاشته می‌شود تا صفحه دوبار دانلود نشود و باز
+         شدن آفلاین از آیکن (نشانی ریشه) هم از کش جواب بگیرد. */
+      const idx=await raceTimeout(cache.match(
+        new URL("index.html",document.baseURI).href,{ignoreSearch:true}),3000,null);
+      if(idx)await raceTimeout(cache.put(
+        new URL("./",document.baseURI).href,idx.clone()).then(()=>true),3000,false);
+    }
   }catch(e){}
   offlineFillRunning=false;
   if(await refreshOfflineReady())return;
@@ -6319,7 +6497,7 @@ window.addEventListener("orientationchange",()=>{
 });
 
 /* ================= Init ================= */
-window.__pdfNotes={importFiles,openDoc,closeDoc,exportDoc,exportBackup,importBackup,goPage,redrawInk,setTool,addScratch,deleteScratch,cleanScratchData,applyLanguage,copySelection,deleteSelection,clearSelection,toggleBookmark,openAbout,openChangelog,openHomeMenu,closeHomeMenu,openBlankModal,createBlankNotebook,openAddPageModal,addBlankPage,renderLibrary,cleanBookmarks,applyTheme,effectiveTheme,findScratch,CHANGELOG,APP_VERSION,state:S,toolState,palmStats,isLargeContact,shouldRescue,shouldConvertPinch,shouldDiscardSuspect,bytesToBase64,base64ToBytes,parsePaper,paperId,isValidPaper,paperName,drawPaper,recognizeShape,shapePointsFromSpec,syncAppHeight,retryOffline,refreshOfflineReady};
+window.__pdfNotes={importFiles,openDoc,closeDoc,exportDoc,exportBackup,importBackup,goPage,redrawInk,setTool,addScratch,deleteScratch,cleanScratchData,applyLanguage,copySelection,deleteSelection,clearSelection,toggleBookmark,openAbout,openChangelog,openHomeMenu,closeHomeMenu,openBlankModal,createBlankNotebook,openAddPageModal,addBlankPage,renderLibrary,cleanBookmarks,applyTheme,effectiveTheme,findScratch,CHANGELOG,APP_VERSION,state:S,toolState,palmStats,isLargeContact,shouldRescue,shouldConvertPinch,shouldDiscardSuspect,bytesToBase64,base64ToBytes,parsePaper,paperId,isValidPaper,paperName,drawPaper,recognizeShape,shapePointsFromSpec,syncAppHeight,retryOffline,refreshOfflineReady,refreshStoragePanel,renderStoragePanel};
 syncAppHeight();
 $("#langFaBtn").addEventListener("click",()=>applyLanguage("fa"));
 $("#langEnBtn").addEventListener("click",()=>applyLanguage("en"));
@@ -6334,8 +6512,20 @@ setupOffline();
    باز کند، openPdfDocument روی همان Promise صبر می‌کند. */
 setTimeout(()=>{
   const warm=()=>{loadFontData().catch(()=>{});loadPdfJs().catch(()=>{});};
-  if(window.requestIdleCallback)requestIdleCallback(warm,{timeout:4000});
-  else warm();
+  const idle=()=>{
+    if(window.requestIdleCallback)requestIdleCallback(warm,{timeout:4000});
+    else warm();
+  };
+  /* اگر برنامه در پس‌زمینه است گرم‌کردن عقب می‌افتد تا CPU و باتری
+     بی‌دلیل مصرف نشود و با برگشتن به برنامه انجام می‌شود؛ بازکردن
+     سند در هر حال روی همان Promise صبر می‌کند. */
+  if(document.hidden)
+    document.addEventListener("visibilitychange",function onceVisible(){
+      if(document.hidden)return;
+      document.removeEventListener("visibilitychange",onceVisible);
+      idle();
+    });
+  else idle();
 },1200);
 </script>
 </body>

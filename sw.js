@@ -11,8 +11,8 @@
    رابط و آیکن داخل assets/pdf-fonts-data.js جاسازی شده و آیکن مانیفست
    فایل متنی assets/icon.svg است، پس فایل
    باینری جدا (standard_fonts/cmaps/woff2/png) برای آفلاین لازم نیست. */
-/* شمارهٔ کش جدا از شمارهٔ نسخهٔ برنامه (۱٫۱۲) است و با هر انتشار بالا می‌رود. */
-const CACHE = "pdf-notes-shell-v19";
+/* شمارهٔ کش جدا از شمارهٔ نسخهٔ برنامه (۱٫۱۴) است و با هر انتشار بالا می‌رود. */
+const CACHE = "pdf-notes-shell-v21";
 /* ریشهٔ برنامه: پوشهٔ خود سرویس‌ورکر، مگر وقتی نسخهٔ داخل assets
    ثبت شده باشد که ریشه یک پوشه بالاتر است. */
 const ROOT = new URL(
@@ -20,7 +20,6 @@ const ROOT = new URL(
   self.location.href
 );
 const SHELL = [
-  "./",
   "index.html",
   "manifest.webmanifest",
   "assets/icon.svg",
@@ -68,8 +67,14 @@ function withDeadline(promise, ms) {
 self.addEventListener("install", (e) => {
   e.waitUntil(
     withDeadline(
-      caches.open(CACHE)
-        .then((cache) => Promise.all(SHELL.map((u) => cacheShellFile(cache, u)))),
+      caches.open(CACHE).then(async (cache) => {
+        await Promise.all(SHELL.map((u) => cacheShellFile(cache, u)));
+        /* نشانی ریشه همان صفحهٔ اصلی است؛ از روی نسخهٔ کش‌شدهٔ
+           index.html گذاشته می‌شود تا صفحه دوبار دانلود نشود و باز
+           شدن آفلاین از آیکن (نشانی ریشه) هم از کش جواب بگیرد. */
+        const idx = await cache.match(APP_URL, { ignoreSearch: true }).catch(() => null);
+        if (idx) await cache.put(ROOT.href, idx.clone()).catch(() => {});
+      }),
       20000
     ).then(() => withDeadline(self.skipWaiting(), 3000))
   );
