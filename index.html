@@ -1,0 +1,2902 @@
+<!doctype html>
+<!-- PDF Notes — برنامهٔ اصلی همین index.html در ریشه است.
+     ساختار انتشار مستقیم (مثلاً GitHub Pages در زیرمسیر /Pdf-notes/):
+       index.html            خود برنامه (همین فایل)
+       sw.js                 سرویس‌ورکر، کنار index.html تا scope کل برنامه باشد
+       manifest.webmanifest  مانیفست، کنار index.html
+       assets/               کتابخانه‌ها، فونت، آیکن‌ها، cmaps و standard_fonts
+     همهٔ مسیرها نسبی‌اند؛ هیچ مسیری با / شروع نمی‌شود تا زیرمسیر کار کند.
+     نسخه‌های داخل assets/ از sw.js و manifest فقط برای خروجی‌گرفتن از
+     Muse نگه داشته شده‌اند؛ هنگام انتشار روی هاست مستقیم، نسخه‌های
+     ریشه ملاک‌اند. ویرایش برنامه را همین‌جا انجام بده. -->
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#dde6f2" />
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0f1a" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="PDF Notes" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="apple-touch-icon" href="assets/icon-180.png" />
+<link rel="icon" href="assets/icon-192.png" />
+<title>PDF Notes</title>
+
+<style>
+  @font-face{
+    font-family:"Vazirmatn";src:url("assets/Vazirmatn.woff2") format("woff2-variations");
+    font-weight:100 900;font-style:normal;font-display:swap;
+  }
+  :root{
+    color-scheme: light dark;
+    --bg:#dde6f2;
+    --ink:#152233;
+    --ink2:rgba(21,34,51,.62);
+    --ink3:rgba(21,34,51,.42);
+    --glass:rgba(255,255,255,.52);
+    --glass-strong:rgba(255,255,255,.78);
+    --glass-border:rgba(255,255,255,.7);
+    --hi:rgba(255,255,255,.75);
+    --shadow:0 14px 44px rgba(18,38,72,.20),0 2px 10px rgba(18,38,72,.10);
+    --accent:#0a84ff;
+    --accent-soft:rgba(10,132,255,.16);
+    --danger:#e8321e;
+    --blob1:rgba(10,132,255,.38);
+    --blob2:rgba(175,82,222,.30);
+    --blob3:rgba(48,209,88,.26);
+    --blob4:rgba(255,159,10,.24);
+    --track:rgba(21,34,51,.18);
+    --dock-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#0a0f1a;
+      --ink:#eef4fc;
+      --ink2:rgba(238,244,252,.64);
+      --ink3:rgba(238,244,252,.42);
+      --glass:rgba(30,40,60,.52);
+      --glass-strong:rgba(26,35,54,.86);
+      --glass-border:rgba(255,255,255,.16);
+      --hi:rgba(255,255,255,.14);
+      --shadow:0 14px 44px rgba(0,0,0,.5),0 2px 10px rgba(0,0,0,.35);
+      --accent:#2f9bff;
+      --accent-soft:rgba(47,155,255,.22);
+      --danger:#ff6961;
+      --blob1:rgba(10,100,230,.34);
+      --blob2:rgba(140,60,200,.26);
+      --blob3:rgba(30,160,90,.20);
+      --blob4:rgba(230,120,10,.16);
+      --track:rgba(238,244,252,.22);
+    }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    margin:0;overflow:hidden;background:var(--bg);color:var(--ink);
+    font-family:"Vazirmatn",-apple-system,"SF Arabic",Tahoma,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;
+    background:
+      radial-gradient(58vw 58vw at 12% 4%,var(--blob1),transparent 62%),
+      radial-gradient(52vw 52vw at 92% 12%,var(--blob2),transparent 62%),
+      radial-gradient(55vw 55vw at 88% 96%,var(--blob3),transparent 62%),
+      radial-gradient(48vw 48vw at 6% 92%,var(--blob4),transparent 62%),
+      linear-gradient(160deg,transparent,rgba(120,150,200,.14));
+  }
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+  button:disabled{opacity:.32;cursor:default}
+  svg{display:block}
+  .glass{
+    background:var(--glass);
+    -webkit-backdrop-filter:blur(24px) saturate(185%);
+    backdrop-filter:blur(24px) saturate(185%);
+    border:1px solid var(--glass-border);
+    box-shadow:var(--shadow),inset 0 1px 0 var(--hi);
+  }
+  .view{position:fixed;inset:0;display:none}
+  .view.on{display:block}
+
+  /* ---------- Library ---------- */
+  #library{overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .lib-wrap{max-width:1120px;margin:0 auto;padding:calc(30px + env(safe-area-inset-top,0px)) 22px calc(120px + var(--dock-bottom))}
+  .lib-head{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+  .lib-head h1{font-size:30px;font-weight:800;margin:0;letter-spacing:-.2px}
+  .lib-count{color:var(--ink2);font-size:14px;font-weight:500;margin-top:4px}
+  .lib-head .spacer{flex:1}
+  .btn-primary{
+    display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px;
+    border-radius:999px;background:var(--accent);color:#fff;font-weight:700;font-size:15px;
+    box-shadow:0 10px 26px rgba(10,132,255,.38),inset 0 1px 0 rgba(255,255,255,.45);
+    transition:transform .15s ease,filter .15s ease;
+  }
+  .btn-primary:active{transform:scale(.96);filter:brightness(1.08)}
+  .lib-note{color:var(--ink2);font-size:13px;margin:2px 2px 12px}
+  .offline-chip{
+    display:flex;align-items:flex-start;gap:8px;border-radius:18px;
+    padding:10px 15px;font-size:13px;font-weight:600;color:var(--ink2);
+    margin:0 0 22px;max-width:760px;line-height:1.9;
+  }
+  .offline-chip .dot{margin-top:9px}
+  .offline-chip[hidden]{display:none}
+  .offline-chip .dot{width:8px;height:8px;border-radius:50%;background:var(--ink3);flex:none;transition:background .2s}
+  .offline-chip.ready .dot{background:#30d158}
+  .offline-chip.warn .dot{background:#e8321e}
+  .lib-actions{display:flex;flex-wrap:wrap;gap:10px;margin:-8px 0 22px}
+  .btn-soft{
+    display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:0 16px;
+    border-radius:999px;font-weight:700;font-size:13.5px;color:var(--ink2);
+  }
+  .btn-soft:active{transform:scale(.97)}
+  .offline-chip.offline .dot{background:#ff9f0a}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(208px,1fr));gap:18px}
+  .card{
+    position:relative;border-radius:24px;padding:12px 12px 14px;text-align:right;width:100%;
+    transition:transform .18s ease;
+  }
+  .card:active{transform:scale(.98)}
+  @media (hover:hover){.card:hover{transform:translateY(-3px)}}
+  .thumb{
+    aspect-ratio:1/1.28;border-radius:14px;overflow:hidden;background:#fff;
+    box-shadow:0 4px 16px rgba(15,30,55,.18);display:flex;align-items:center;justify-content:center;
+  }
+  .thumb img{width:100%;height:100%;object-fit:contain}
+  .thumb .ph{color:#b9c4d4}
+  .card-name{
+    font-weight:700;font-size:15px;line-height:1.5;margin-top:11px;min-height:45px;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+    word-break:break-word;
+  }
+  .card-meta{color:var(--ink2);font-size:12.5px;margin-top:3px;display:flex;gap:6px;flex-wrap:wrap;text-align:start}
+  .card-menu{
+    position:absolute;top:18px;inset-inline-end:18px;width:38px;height:38px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;z-index:2;
+  }
+  .empty{
+    max-width:520px;margin:9vh auto 0;border-radius:30px;padding:44px 30px 38px;text-align:center;
+  }
+  .empty .e-icon{
+    width:76px;height:76px;margin:0 auto 18px;border-radius:24px;display:flex;align-items:center;justify-content:center;
+    background:var(--accent-soft);color:var(--accent);
+  }
+  .empty h2{margin:0 0 8px;font-size:21px;font-weight:800}
+  .empty p{margin:0 0 24px;color:var(--ink2);font-size:14.5px;line-height:1.9}
+  .drop-hint{
+    position:fixed;inset:14px;border-radius:30px;border:2px dashed var(--accent);
+    background:var(--accent-soft);display:none;align-items:center;justify-content:center;
+    font-size:19px;font-weight:800;color:var(--accent);z-index:60;pointer-events:none;
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  }
+  .drop-hint.on{display:flex}
+
+  /* ---------- Editor ---------- */
+  #stage{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:crosshair}
+  #stage.hand{cursor:grab}
+  #stage.hand:active{cursor:grabbing}
+  #column{
+    position:absolute;left:50%;top:0;transform-origin:0 0;will-change:transform;
+  }
+  .page-el{
+    position:absolute;left:0;width:100%;background:#fff;border-radius:3px;overflow:hidden;
+    box-shadow:0 18px 54px rgba(8,20,42,.30),0 3px 14px rgba(8,20,42,.20);
+  }
+  .page-el::after{
+    content:attr(data-page);position:absolute;inset:0;z-index:0;
+    display:flex;align-items:center;justify-content:center;
+    font-size:44px;font-weight:800;color:#d7dee9;
+  }
+  .page-el canvas{position:absolute;inset:0;width:100%;height:100%}
+  .page-el .cv-pdf{z-index:1}
+  .page-el .cv-ink{z-index:2}
+  .page-el .cv-live{z-index:3}
+  .topbar{
+    position:absolute;top:calc(12px + env(safe-area-inset-top,0px));inset-inline:12px;z-index:20;
+    border-radius:999px;padding:6px;display:flex;align-items:center;gap:4px;
+    max-width:980px;margin-inline:auto;
+  }
+  .icon-btn{
+    width:44px;height:44px;min-width:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    color:var(--ink);transition:background .15s ease,transform .12s ease;
+  }
+  .icon-btn:active{transform:scale(.92)}
+  @media (hover:hover){.icon-btn:hover{background:var(--accent-soft)}}
+  .doc-title{
+    font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    max-width:34vw;padding-inline:2px;unicode-bidi:plaintext;
+  }
+  .save-state{display:flex;align-items:center;gap:5px;color:var(--ink2);font-size:12px;white-space:nowrap;padding-inline:4px}
+  .save-state .dot{width:7px;height:7px;border-radius:50%;background:#30d158;transition:background .2s}
+  .save-state.saving .dot{background:#ff9f0a}
+  .topbar .spacer{flex:1}
+  .page-label{
+    min-height:44px;padding:0 14px;border-radius:999px;font-weight:700;font-size:14px;white-space:nowrap;
+    display:flex;align-items:center;gap:7px;
+  }
+  @media (hover:hover){.page-label:hover{background:var(--accent-soft)}}
+  .zoom-label{min-width:52px;text-align:center;font-weight:700;font-size:13.5px;color:var(--ink2)}
+  .export-btn{
+    display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 18px;border-radius:999px;
+    background:var(--accent);color:#fff;font-weight:700;font-size:14.5px;
+    box-shadow:0 8px 22px rgba(10,132,255,.36),inset 0 1px 0 rgba(255,255,255,.45);
+    transition:transform .15s ease;
+  }
+  .export-btn:active{transform:scale(.95)}
+  .side-nav{
+    position:absolute;top:50%;transform:translateY(-50%);z-index:15;
+    width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    transition:transform .15s ease,opacity .2s ease;
+  }
+  .side-nav:active{transform:translateY(-50%) scale(.9)}
+  .side-nav.prev{inset-inline-start:14px}
+  .side-nav.next{inset-inline-end:14px}
+  .side-nav:disabled{opacity:.35;pointer-events:none}
+
+  .dock{
+    position:absolute;bottom:calc(14px + var(--dock-bottom));left:50%;transform:translateX(-50%);
+    z-index:20;border-radius:999px;padding:6px;display:flex;align-items:center;gap:2px;
+    max-width:calc(100vw - 16px);
+  }
+  .tool-btn{
+    width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    color:var(--ink);transition:background .16s ease,color .16s ease,transform .12s ease;position:relative;
+  }
+  .tool-btn:active{transform:scale(.9)}
+  .tool-btn.sel{background:var(--accent);color:#fff;box-shadow:0 8px 20px rgba(10,132,255,.4),inset 0 1px 0 rgba(255,255,255,.45)}
+  .dock .sep{width:1px;height:30px;background:var(--track);margin:0 5px;flex:none}
+  .dock .icon-btn{width:48px;height:48px;min-width:48px}
+
+  .context-bar{
+    position:absolute;bottom:calc(84px + var(--dock-bottom));left:50%;z-index:19;
+    transform:translateX(-50%);display:none;flex-direction:column;
+    border-radius:999px;padding:6px 10px;align-items:center;gap:2px;
+    max-width:calc(100vw - 16px);
+  }
+  .context-bar.on{display:flex;animation:ctxIn .24s cubic-bezier(.3,1.4,.5,1)}
+  @keyframes ctxIn{from{opacity:0;transform:translate(-50%,10px)}}
+  .ctx-row{display:flex;align-items:center;justify-content:center;gap:10px;min-height:42px;flex-wrap:wrap}
+  .ctx-label{font-weight:600;font-size:13px;color:var(--ink2);text-align:center;line-height:1.7;max-width:330px;padding:2px 8px}
+  /* فقط ۵ خانهٔ رنگ؛ رنگ هر خانه با نگه‌داشتن یا زدنِ دوباره عوض و ذخیره می‌شود */
+  .slots{display:flex;align-items:center;gap:2px}
+  .slot-dot{
+    width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;
+    touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  }
+  .slot-dot i{
+    width:30px;height:30px;border-radius:50%;display:block;pointer-events:none;
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.16),0 2px 6px rgba(10,20,40,.22);
+    transition:transform .15s ease;
+  }
+  .slot-dot.sel i{transform:scale(1.14);box-shadow:0 0 0 2.5px var(--glass-strong),0 0 0 5px var(--accent)}
+  .slot-edit{
+    width:38px;height:38px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;
+    color:var(--ink2);background:var(--glass);border:1px solid var(--glass-border);
+    transition:transform .12s ease,color .15s ease;
+  }
+  .slot-edit:active{transform:scale(.9);color:var(--accent)}
+  .palette-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:4px 0 6px}
+  .palette-dot{
+    aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  }
+  .palette-dot i{
+    width:82%;height:82%;border-radius:50%;display:block;pointer-events:none;
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.16),0 2px 6px rgba(10,20,40,.2);
+  }
+  .palette-dot.sel i{box-shadow:0 0 0 2.5px var(--glass-strong),0 0 0 5px var(--accent)}
+  .pill-toggle{
+    display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 15px;border-radius:999px;
+    font-weight:700;font-size:13.5px;color:var(--ink2);white-space:nowrap;
+    background:var(--glass);border:1px solid var(--glass-border);
+    transition:background .16s ease,color .16s ease,transform .12s ease;
+  }
+  .pill-toggle:active{transform:scale(.95)}
+  .pill-toggle.on{background:var(--accent);color:#fff;border-color:transparent;box-shadow:0 6px 16px rgba(10,132,255,.35)}
+  #lassoSvg{position:absolute;inset:0;width:100%;height:100%;z-index:16;pointer-events:none}
+  #selBox{
+    position:absolute;z-index:16;display:none;pointer-events:none;border-radius:14px;
+    border:2px dashed var(--accent);background:rgba(10,132,255,.08);
+  }
+  #selActions{
+    position:absolute;z-index:21;display:none;align-items:center;gap:2px;
+    border-radius:999px;padding:5px;white-space:nowrap;
+  }
+  #selActions .sel-count{font-weight:700;font-size:12.5px;color:var(--ink2);padding:0 9px}
+  #selActions button{
+    display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 13px;border-radius:999px;
+    font-weight:700;font-size:13.5px;transition:background .15s ease,transform .12s ease;
+  }
+  #selActions button:active{transform:scale(.94)}
+  @media (hover:hover){#selActions button:hover{background:var(--accent-soft)}}
+  #selActions button.danger{color:var(--danger)}
+  .size-wrap{display:flex;align-items:center;gap:10px;direction:ltr}
+  .size-preview{
+    width:30px;height:30px;border-radius:50%;background:var(--glass-strong);flex:none;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:inset 0 0 0 1px var(--track);
+  }
+  .size-preview i{border-radius:50%;display:block;background:var(--ink)}
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;width:118px;height:38px;background:transparent;cursor:pointer;margin:0;
+  }
+  input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:99px;background:var(--track)}
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;margin-top:-9.5px;
+    box-shadow:0 2px 8px rgba(10,20,40,.3),inset 0 0 0 .5px rgba(0,0,0,.08);
+  }
+  input[type=range]::-moz-range-track{height:5px;border-radius:99px;background:var(--track)}
+  input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(10,20,40,.3)}
+
+  .hint-chip{
+    position:absolute;top:calc(76px + env(safe-area-inset-top,0px));left:50%;transform:translate(-50%,-8px);
+    z-index:18;border-radius:999px;padding:9px 18px;font-size:13.5px;font-weight:600;color:var(--ink2);
+    opacity:0;pointer-events:none;transition:opacity .35s ease,transform .35s ease;white-space:nowrap;
+    max-width:calc(100vw - 24px);overflow:hidden;text-overflow:ellipsis;
+  }
+  .hint-chip.on{opacity:1;transform:translate(-50%,0)}
+
+  /* ---------- Pages drawer ---------- */
+  .scrim{
+    position:fixed;inset:0;background:rgba(8,16,30,.28);z-index:30;opacity:0;pointer-events:none;
+    transition:opacity .25s ease;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+  }
+  .scrim.on{opacity:1;pointer-events:auto}
+  .drawer{
+    position:fixed;top:0;bottom:0;inset-inline-start:0;width:min(348px,88vw);z-index:31;
+    background:var(--glass-strong);
+    -webkit-backdrop-filter:blur(30px) saturate(185%);backdrop-filter:blur(30px) saturate(185%);
+    border-inline-end:1px solid var(--glass-border);
+    box-shadow:var(--shadow);
+    display:none;flex-direction:column;
+  }
+  .drawer.on{display:flex;animation:drawerIn .34s cubic-bezier(.32,.9,.3,1)}
+  @keyframes drawerIn{from{transform:translateX(106%)}}
+  .drawer-head{
+    display:flex;align-items:center;gap:8px;padding:calc(16px + env(safe-area-inset-top,0px)) 18px 12px;
+  }
+  .drawer-head h2{margin:0;font-size:18px;font-weight:800;flex:1}
+  .drawer-grid{
+    overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 18px calc(24px + var(--dock-bottom));
+    display:grid;grid-template-columns:repeat(3,1fr);gap:14px 12px;align-content:start;
+  }
+  .page-thumb{position:relative;text-align:center}
+  .page-thumb .pt-img{
+    aspect-ratio:1/1.32;border-radius:10px;overflow:hidden;background:#fff;
+    box-shadow:0 3px 12px rgba(15,30,55,.2);display:flex;align-items:center;justify-content:center;
+    outline:2.5px solid transparent;outline-offset:2px;transition:outline-color .15s ease;
+  }
+  .page-thumb img{width:100%;height:100%;object-fit:contain}
+  .page-thumb.cur .pt-img{outline-color:var(--accent)}
+  .page-thumb .pt-num{font-size:12.5px;font-weight:600;color:var(--ink2);margin-top:6px}
+  .page-thumb .pt-dot{
+    position:absolute;top:7px;inset-inline-end:7px;width:9px;height:9px;border-radius:50%;
+    background:var(--accent);box-shadow:0 0 0 2px #fff;
+  }
+
+  /* ---------- Modal / toast / busy ---------- */
+  .modal-wrap{
+    position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;padding:20px;
+    background:rgba(8,16,30,.32);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);
+  }
+  .modal-wrap.on{display:flex}
+  .modal{
+    width:min(430px,100%);border-radius:28px;padding:24px;background:var(--glass-strong);
+    -webkit-backdrop-filter:blur(30px) saturate(185%);backdrop-filter:blur(30px) saturate(185%);
+    border:1px solid var(--glass-border);box-shadow:var(--shadow),inset 0 1px 0 var(--hi);
+    animation:pop .26s cubic-bezier(.3,1.35,.5,1);
+  }
+  @keyframes pop{from{transform:scale(.92) translateY(10px);opacity:0}}
+  .modal h2{margin:0 0 8px;font-size:18px;font-weight:800}
+  .modal p{margin:0 0 20px;color:var(--ink2);font-size:14.5px;line-height:1.9}
+  .modal input[type=text]{
+    width:100%;min-height:50px;border-radius:15px;border:1px solid var(--track);
+    background:var(--glass);color:var(--ink);font:inherit;font-size:15px;padding:0 15px;margin-bottom:18px;
+    outline:none;
+  }
+  .modal input[type=text]:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .modal-actions{display:flex;gap:10px}
+  .btn-ghost,.btn-danger{
+    flex:1;min-height:50px;border-radius:999px;font-weight:700;font-size:15px;
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .14s ease;
+  }
+  .btn-ghost{background:var(--glass);border:1px solid var(--glass-border)}
+  .btn-danger{background:var(--danger);color:#fff;box-shadow:0 8px 22px rgba(232,50,30,.32)}
+  .btn-ghost:active,.btn-danger:active{transform:scale(.96)}
+  .sheet-actions{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+  .sheet-actions button{
+    display:flex;align-items:center;gap:12px;min-height:54px;padding:0 14px;border-radius:16px;
+    font-size:15.5px;font-weight:600;text-align:right;width:100%;
+  }
+  @media (hover:hover){.sheet-actions button:hover{background:var(--accent-soft)}}
+  .sheet-actions button.danger{color:var(--danger)}
+  .toast{
+    position:fixed;bottom:calc(222px + var(--dock-bottom));left:50%;transform:translate(-50%,14px);
+    z-index:70;border-radius:999px;padding:12px 22px;font-size:14px;font-weight:600;
+    background:rgba(20,30,48,.88);color:#fff;opacity:0;pointer-events:none;max-width:calc(100vw - 32px);
+    text-align:center;transition:opacity .25s ease,transform .25s ease;
+    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+    box-shadow:0 14px 36px rgba(0,0,0,.32);
+  }
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+  .busy{
+    position:fixed;inset:0;z-index:65;display:none;align-items:center;justify-content:center;
+    background:rgba(8,16,30,.3);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);
+  }
+  .busy.on{display:flex}
+  .busy-box{
+    border-radius:26px;padding:28px 36px;text-align:center;background:var(--glass-strong);
+    border:1px solid var(--glass-border);box-shadow:var(--shadow);font-weight:700;font-size:15px;
+  }
+  .spinner{
+    width:38px;height:38px;margin:0 auto 14px;border-radius:50%;
+    border:3.5px solid var(--track);border-top-color:var(--accent);
+    animation:spin .8s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){
+    *{animation-duration:.01ms!important;transition-duration:.01ms!important}
+  }
+
+  /* ---------- Small screens ---------- */
+  @media (max-width:640px){
+    .lib-wrap{padding:22px 16px calc(110px + var(--dock-bottom))}
+    .lib-head h1{font-size:25px}
+    .grid{grid-template-columns:repeat(2,1fr);gap:13px}
+    .btn-primary{padding:0 15px;min-height:46px}
+    .doc-title{flex:1;min-width:0;max-width:none}
+    .topbar .spacer{display:none}
+    .save-state span{display:none}
+    .zoom-label{display:none}
+    #zoomInBtn,#zoomOutBtn{display:none}
+    .export-btn{padding:0 13px}
+    .export-btn span{display:none}
+    .tool-btn{width:40px;height:40px}
+    .dock .icon-btn{width:38px;height:38px;min-width:38px}
+    .dock{gap:1px;padding:5px}
+    .dock .sep{margin:0 2px}
+    .side-nav{width:44px;height:44px}
+    .side-nav.prev{inset-inline-start:8px}
+    .side-nav.next{inset-inline-end:8px}
+    input[type=range]{width:82px}
+    .context-bar{gap:2px;padding:5px 8px;border-radius:26px}
+    .ctx-row{gap:7px;min-height:40px}
+    .slot-dot{width:38px;height:38px}
+    .slot-dot i{width:27px;height:27px}
+    .slot-edit{width:35px;height:35px}
+    .pill-toggle{min-height:38px;padding:0 12px;font-size:13px}
+    #selActions button{padding:0 10px;font-size:13px}
+    #selActions .sel-count{padding:0 6px}
+    .size-preview{width:26px;height:26px}
+    .size-wrap{gap:7px}
+    .page-label{padding:0 9px;font-size:13px}
+  }
+</style>
+</head>
+<body>
+<input type="file" id="fileInput" accept="application/pdf,.pdf" multiple hidden />
+<input type="file" id="backupInput" accept="application/json,.json" hidden />
+
+<!-- ============ Library ============ -->
+<section id="library" class="view on">
+  <div class="lib-wrap">
+    <div class="lib-head">
+      <div>
+        <h1>کتابخانه</h1>
+        <div class="lib-count" id="libCount"></div>
+      </div>
+      <div class="spacer"></div>
+      <button class="btn-primary" id="addBtn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        افزودن PDF
+      </button>
+    </div>
+    <p class="lib-note" id="libNote"></p>
+    <div class="offline-chip glass" id="offlineChip" hidden><i class="dot"></i><span id="offlineText"></span></div>
+    <div class="lib-actions">
+      <button class="btn-soft glass" id="backupBtn" type="button">پشتیبان‌گیری از کتابخانه</button>
+      <button class="btn-soft glass" id="restoreBtn" type="button">بازیابی پشتیبان</button>
+    </div>
+    <div class="grid" id="docGrid"></div>
+    <div class="empty glass" id="emptyState" hidden>
+      <div class="e-icon">
+        <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="m9 15 2 2 4-4"/></svg>
+      </div>
+      <h2>هنوز فایلی اضافه نکردی</h2>
+      <p>یه PDF انتخاب کن تا روش بنویسی و هایلایت کنی.<br/>فایل‌ها و نوشته‌هات فقط روی همین دستگاه می‌مونن.</p>
+      <button class="btn-primary" id="emptyAddBtn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        انتخاب PDF
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Editor ============ -->
+<section id="editor" class="view">
+  <div id="stage">
+    <div id="column"></div>
+  </div>
+
+  <div class="topbar glass">
+    <button class="icon-btn" id="backBtn" aria-label="برگشت به کتابخانه" title="کتابخانه">
+      <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+    </button>
+    <div class="doc-title" id="docTitle"></div>
+    <div class="save-state" id="saveState"><i class="dot"></i><span id="saveText">ذخیره شد</span></div>
+    <div class="spacer"></div>
+    <button class="page-label" id="pageLabel" aria-label="همهٔ صفحه‌ها" title="همهٔ صفحه‌ها">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></svg>
+      <span id="pageLabelText"></span>
+    </button>
+    <button class="icon-btn zoom-ctl" id="zoomOutBtn" aria-label="کوچک‌نمایی" title="کوچک‌نمایی">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M8 11h6"/></svg>
+    </button>
+    <div class="zoom-label" id="zoomLabel">۱۰۰٪</div>
+    <button class="icon-btn zoom-ctl" id="zoomInBtn" aria-label="بزرگ‌نمایی" title="بزرگ‌نمایی">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M11 8v6M8 11h6"/></svg>
+    </button>
+    <button class="icon-btn zoom-ctl" id="fitBtn" aria-label="جا شدن در صفحه" title="جا شدن در صفحه">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+    </button>
+    <button class="export-btn" id="exportBtn" aria-label="خروجی PDF" title="خروجی PDF با حاشیه‌نویسی">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+      <span>خروجی</span>
+    </button>
+  </div>
+
+  <div class="hint-chip glass" id="hintChip">با قلم بنویس؛ کف دست نادیده گرفته می‌شه؛ با دو انگشت اسکرول و زوم کن</div>
+
+  <svg id="lassoSvg" aria-hidden="true"><path id="lassoPath" fill="rgba(10,132,255,.08)" stroke="#0a84ff" stroke-width="2.5" stroke-dasharray="7 6" stroke-linecap="round" stroke-linejoin="round" d=""/></svg>
+  <div id="selBox" aria-hidden="true"></div>
+  <div id="selActions" class="glass" role="toolbar" aria-label="کارهای انتخاب">
+    <span class="sel-count" id="selCount"></span>
+    <button type="button" id="selCopy">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      کپی
+    </button>
+    <button type="button" id="selDelete" class="danger">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m3 0-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+      حذف
+    </button>
+    <button type="button" id="selClose" aria-label="لغو انتخاب">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+
+  <button class="side-nav prev glass" id="prevPageBtn" aria-label="صفحهٔ قبل">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+  </button>
+  <button class="side-nav next glass" id="nextPageBtn" aria-label="صفحهٔ بعد">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>
+  </button>
+
+  <div class="context-bar glass" id="contextBar"></div>
+
+  <div class="dock glass" id="dock">
+    <button class="tool-btn sel" data-tool="pen" aria-label="قلم" title="قلم">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+    </button>
+    <button class="tool-btn" data-tool="hl" aria-label="هایلایتر" title="هایلایتر">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg>
+    </button>
+    <button class="tool-btn" data-tool="lasso" aria-label="انتخاب نوشته‌ها (Lasso)" title="انتخاب نوشته‌ها">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.8" stroke-dasharray="3.4 2.9"/><path d="M15.6 15.6c1.9 1 3.4 2.9 4.4 5.4"/><circle cx="20.4" cy="21.4" r="1.1" fill="currentColor" stroke="none"/></svg>
+    </button>
+    <button class="tool-btn" data-tool="eraser" aria-label="پاک‌کن" title="پاک‌کن">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
+    </button>
+    <button class="tool-btn" data-tool="hand" aria-label="اسکرول صفحه" title="اسکرول صفحه">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/></svg>
+    </button>
+    <div class="sep"></div>
+    <button class="icon-btn" id="undoBtn" aria-label="برگردان" title="برگردان" disabled>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5A5.5 5.5 0 0 1 20 14.5v.5a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>
+    </button>
+    <button class="icon-btn" id="redoBtn" aria-label="دوباره" title="دوباره" disabled>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5v.5A5.5 5.5 0 0 0 9.5 20H13"/></svg>
+    </button>
+    <div class="sep"></div>
+    <button class="icon-btn" id="moreBtn" aria-label="گزینه‌های بیشتر" title="بیشتر">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>
+    </button>
+  </div>
+</section>
+
+<!-- ============ Pages drawer ============ -->
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="همهٔ صفحه‌ها">
+  <div class="drawer-head">
+    <h2>صفحه‌ها</h2>
+    <button class="icon-btn" id="drawerClose" aria-label="بستن">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div class="drawer-grid" id="drawerGrid"></div>
+</aside>
+
+<div class="modal-wrap" id="modalWrap"><div class="modal" id="modalBox"></div></div>
+<div class="busy" id="busy"><div class="busy-box"><div class="spinner"></div><div id="busyText">در حال آماده‌سازی…</div></div></div>
+<div class="toast" id="toast"></div>
+<div class="drop-hint" id="dropHint">PDF رو اینجا رها کن</div>
+
+<script src="assets/pdf.min.js"></script>
+<script src="assets/pdf-lib.min.js"></script>
+<script>
+"use strict";
+/* ================= Helpers ================= */
+const $=s=>document.querySelector(s);
+const faNum=n=>Number(n).toLocaleString("fa-IR");
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,9);
+function fmtSize(b){
+  if(b<1024)return faNum(b)+" بایت";
+  if(b<1024*1024)return faNum(Math.round(b/1024))+" کیلوبایت";
+  return (b/1048576).toLocaleString("fa-IR",{maximumFractionDigits:1})+" مگابایت";
+}
+function fmtWhen(ts){
+  const d=new Date(ts),now=new Date();
+  const day=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime();
+  const diff=Math.round((day(now)-day(d))/86400000);
+  if(diff===0)return"امروز";
+  if(diff===1)return"دیروز";
+  return new Intl.DateTimeFormat("fa-IR",{day:"numeric",month:"long",year:diff>300?"numeric":undefined}).format(d);
+}
+let toastTimer=null;
+function toast(msg,ms){
+  const t=$("#toast");t.textContent=msg;t.classList.add("on");
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("on"),ms||2600);
+}
+function busy(on,text){
+  if(text)$("#busyText").textContent=text;
+  $("#busy").classList.toggle("on",!!on);
+}
+function openModal(html){$("#modalBox").innerHTML=html;$("#modalWrap").classList.add("on");}
+function closeModal(){$("#modalWrap").classList.remove("on");$("#modalBox").innerHTML="";}
+$("#modalWrap").addEventListener("pointerdown",e=>{if(e.target.id==="modalWrap")closeModal();});
+
+/* ================= IndexedDB (فقط روی همین دستگاه) =================
+   نکته‌های مهم سافاری آیپد که این لایه برایشان نوشته شده:
+   ۱) Blob/File ذخیره‌شده در IndexedDB بعد از بسته‌شدن تب/برنامه ممکن است
+      خوانده نشود (NotFoundError)؛ پس PDF همیشه به‌صورت بایت خام
+      (ArrayBuffer) ذخیره می‌شود، نه Blob.
+   ۲) موفقیتِ request یعنی commit شدن تراکنش نیست؛ نوشتن فقط وقتی
+      tx.oncomplete شد تمام‌شده حساب می‌شود.
+   ۳) اتصال IndexedDB بعد از پس‌زمینه رفتن برنامه ممکن است کهنه شود و
+      تراکنش‌ها گیر کنند؛ با timeout و یک بار تلاش دوباره با اتصال تازه
+      جلوی «باز نشدن دفعهٔ دوم» گرفته می‌شود. همهٔ نوشتن‌ها idempotent‌اند
+      (همان id دوباره نوشته می‌شود) پس تلاش دوباره امن است. */
+let dbPromise=null;
+function openDB(){
+  if(dbPromise)return dbPromise;
+  dbPromise=new Promise((res,rej)=>{
+    let r;
+    try{r=indexedDB.open("pdf-notes",2);}
+    catch(e){dbPromise=null;rej(e);return;}
+    r.onupgradeneeded=()=>{
+      const db=r.result;
+      for(const name of["meta","files","notes","settings"])
+        if(!db.objectStoreNames.contains(name))db.createObjectStore(name,{keyPath:"id"});
+    };
+    r.onsuccess=()=>{
+      const db=r.result;
+      const drop=()=>{if(dbPromise)dbPromise=null;try{db.close();}catch(e){}};
+      db.onclose=drop;
+      db.onversionchange=drop;
+      res(db);
+    };
+    r.onerror=()=>{dbPromise=null;rej(r.error);};
+    r.onblocked=()=>{dbPromise=null;rej(new Error("db-blocked"));};
+  });
+  return dbPromise;
+}
+function resetDB(){
+  const p=dbPromise;dbPromise=null;
+  if(p)p.then(db=>{try{db.close();}catch(e){}}).catch(()=>{});
+}
+/* یک تراکنش روی یک یا چند store؛ resolve فقط بعد از commit. */
+async function idbTx(stores,mode,work,attempt){
+  const db=await openDB();
+  try{
+    return await new Promise((res,rej)=>{
+      let tx,result,settled=false;
+      const timer=setTimeout(()=>{
+        if(settled)return;settled=true;
+        const e=new Error("idb-timeout");e.name="TimeoutError";rej(e);
+      },mode==="readonly"?15000:45000);
+      const done=(fn,v)=>{if(settled)return;settled=true;clearTimeout(timer);fn(v);};
+      try{
+        tx=db.transaction(stores,mode);
+        const req=work(tx);
+        if(req)req.onsuccess=()=>{result=req.result;};
+      }catch(e){done(rej,e);return;}
+      tx.oncomplete=()=>done(res,result);
+      tx.onerror=()=>done(rej,tx.error||new Error("idb-error"));
+      tx.onabort=()=>done(rej,tx.error||new Error("idb-abort"));
+    });
+  }catch(e){
+    const retryable=!attempt&&e&&["TimeoutError","InvalidStateError","UnknownError","AbortError"].includes(e.name);
+    if(retryable){resetDB();return idbTx(stores,mode,work,1);}
+    throw e;
+  }
+}
+const idbGet=(s,k)=>idbTx(s,"readonly",tx=>tx.objectStore(s).get(k));
+const idbAll=s=>idbTx(s,"readonly",tx=>tx.objectStore(s).getAll());
+const idbHas=(s,k)=>idbTx(s,"readonly",tx=>tx.objectStore(s).getKey(k)).then(v=>v!==undefined);
+const idbPut=(s,v)=>idbTx(s,"readwrite",tx=>tx.objectStore(s).put(v));
+const idbDel=(s,k)=>idbTx(s,"readwrite",tx=>tx.objectStore(s).delete(k));
+/* بایت‌های PDF از رکورد فایل؛ رکوردهای قدیمیِ Blob هم خوانده و در صورت
+   امکان همان‌جا به بایت خام تبدیل می‌شوند تا دفعهٔ بعد خراب نشوند. */
+async function fileBytes(fileRec){
+  if(!fileRec)throw new Error("missing");
+  if(fileRec.bytes){
+    const b=fileRec.bytes;
+    if(b instanceof ArrayBuffer)return b;
+    if(ArrayBuffer.isView(b))return b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength);
+  }
+  if(fileRec.blob){
+    let buf;
+    try{buf=await fileRec.blob.arrayBuffer();}
+    catch(e){const err=new Error("blob-lost");err.cause=e;throw err;}
+    if(buf.byteLength){
+      idbPut("files",{id:fileRec.id,bytes:buf,size:buf.byteLength,type:"application/pdf"}).catch(()=>{});
+    }
+    return buf;
+  }
+  throw new Error("missing");
+}
+
+/* ================= State ================= */
+/* ۱۶ رنگ اصلی برای قلم و ۱۶ رنگ روشن برای هایلایتر */
+const PEN_COLORS=[
+  {c:"#1c1c1e",n:"مشکی"},{c:"#8e8e93",n:"خاکستری"},{c:"#ffffff",n:"سفید"},{c:"#e8321e",n:"قرمز"},
+  {c:"#f26d00",n:"نارنجی"},{c:"#f5b800",n:"زرد"},{c:"#34c759",n:"سبز روشن"},{c:"#0a7d4f",n:"سبز"},
+  {c:"#00a8a8",n:"فیروزه‌ای"},{c:"#32ade6",n:"آبی آسمانی"},{c:"#0a5cff",n:"آبی"},{c:"#243b8f",n:"سرمه‌ای"},
+  {c:"#8e2de2",n:"بنفش"},{c:"#ff2d92",n:"صورتی"},{c:"#8b5a2b",n:"قهوه‌ای"},{c:"#9b1b30",n:"زرشکی"}
+];
+const HL_COLORS=[
+  {c:"#ffd60a",n:"زرد"},{c:"#ffcf4d",n:"طلایی"},{c:"#ff9f0a",n:"نارنجی"},{c:"#ffb38a",n:"هلویی"},
+  {c:"#ff6b5e",n:"قرمز روشن"},{c:"#ff7ab8",n:"صورتی"},{c:"#ff5da2",n:"سرخابی"},{c:"#bf8fff",n:"بنفش روشن"},
+  {c:"#5e9bff",n:"آبی"},{c:"#64d2ff",n:"آبی آسمانی"},{c:"#40c8e0",n:"فیروزه‌ای"},{c:"#63e6be",n:"نعنایی"},
+  {c:"#30d158",n:"سبز"},{c:"#c6f542",n:"لیمویی"},{c:"#c7cbd1",n:"خاکستری روشن"},{c:"#d9b48a",n:"کرم"}
+];
+/* فقط ۵ خانهٔ رنگ برای هر ابزار؛ رنگ هر خانه از پالت ۱۶تایی بالا انتخاب
+   و در IndexedDB ذخیره می‌شود تا بعد از بستن برنامه هم بماند. */
+const DEFAULT_SLOTS={
+  pen:["#1c1c1e","#e8321e","#0a5cff","#0a7d4f","#8e2de2"],
+  hl:["#ffd60a","#30d158","#ff7ab8","#64d2ff","#ff9f0a"]
+};
+const toolState={
+  tool:"pen",
+  penSlots:DEFAULT_SLOTS.pen.slice(),penSlot:0,penColor:DEFAULT_SLOTS.pen[0],penWidth:2.4,
+  hlSlots:DEFAULT_SLOTS.hl.slice(),hlSlot:0,hlColor:DEFAULT_SLOTS.hl[0],hlWidth:15,hlStraight:false,
+  eraserWidth:22,palmGuard:true
+};
+function syncSlotColors(){
+  toolState.penSlot=clamp(toolState.penSlot|0,0,4);
+  toolState.hlSlot=clamp(toolState.hlSlot|0,0,4);
+  toolState.penColor=toolState.penSlots[toolState.penSlot];
+  toolState.hlColor=toolState.hlSlots[toolState.hlSlot];
+}
+let settingsTimer=null;
+function saveSettings(){
+  clearTimeout(settingsTimer);
+  settingsTimer=setTimeout(()=>{
+    idbPut("settings",{
+      id:"tool",
+      penSlots:toolState.penSlots.slice(),penSlot:toolState.penSlot,penWidth:toolState.penWidth,
+      hlSlots:toolState.hlSlots.slice(),hlSlot:toolState.hlSlot,hlWidth:toolState.hlWidth,
+      hlStraight:toolState.hlStraight,eraserWidth:toolState.eraserWidth,
+      palmGuard:toolState.palmGuard
+    }).catch(()=>{});
+  },120);
+}
+async function loadSettings(){
+  try{
+    const s=await idbGet("settings","tool");
+    if(!s)return;
+    const clean=(arr,defs)=>defs.map((d,i)=>
+      Array.isArray(arr)&&/^#[0-9a-f]{6}$/i.test(arr[i]||"")?arr[i].toLowerCase():d);
+    toolState.penSlots=clean(s.penSlots,DEFAULT_SLOTS.pen);
+    toolState.hlSlots=clean(s.hlSlots,DEFAULT_SLOTS.hl);
+    if(Number.isFinite(s.penSlot))toolState.penSlot=s.penSlot;
+    if(Number.isFinite(s.hlSlot))toolState.hlSlot=s.hlSlot;
+    if(Number.isFinite(s.penWidth))toolState.penWidth=clamp(s.penWidth,1,9);
+    if(Number.isFinite(s.hlWidth))toolState.hlWidth=clamp(s.hlWidth,7,30);
+    if(Number.isFinite(s.eraserWidth))toolState.eraserWidth=clamp(s.eraserWidth,10,46);
+    toolState.hlStraight=!!s.hlStraight;
+    if(typeof s.palmGuard==="boolean")toolState.palmGuard=s.palmGuard;
+    syncSlotColors();
+    if(S.cur)buildContextBar();
+  }catch(e){/* پیش‌فرض‌ها می‌مانند */}
+}
+const S={docs:[],cur:null,hintShown:false,missingIds:new Set(),opening:false,closing:false};
+if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc="assets/pdf.worker.min.js";
+const STD_FONT_URL=new URL("assets/standard_fonts/",document.baseURI).href;
+const CMAP_URL=new URL("assets/cmaps/",document.baseURI).href;
+
+/* بندانگشتی فقط اگر data URL تصویریِ معتبر باشد رندر می‌شود؛ مقدار
+   دستکاری‌شده در فایل پشتیبان نباید بتواند از attribute بیرون بزند. */
+function isSafeThumb(v){
+  return typeof v==="string"&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v);
+}
+
+/* ================= Library ================= */
+/* آینهٔ سبکِ فهرست کتابخانه در localStorage: اگر IndexedDB یک روز
+   خالی برگشت ولی آینه هنوز فایل‌ها را یادش بود، یعنی حافظه پاک شده
+   و باید به کاربر بگوییم و راه بازیابی پشتیبان را نشان دهیم، نه
+   اینکه بی‌صدا کتابخانهٔ خالی نشان دهیم. */
+let storageWiped=false,suppressWipeOnce=false;
+function mirrorLibrary(){
+  try{
+    localStorage.setItem("pdf-notes-mirror",JSON.stringify({
+      at:Date.now(),
+      docs:S.docs.map(d=>({id:d.id,name:d.name,size:d.size||0,pageCount:d.pageCount||0}))
+    }));
+  }catch(e){}
+}
+function readMirror(){
+  try{
+    const m=JSON.parse(localStorage.getItem("pdf-notes-mirror")||"null");
+    return m&&Array.isArray(m.docs)?m.docs:[];
+  }catch(e){return[];}
+}
+async function loadLibrary(){
+  try{
+    S.docs=(await idbAll("meta")).sort((a,b)=>b.updatedAt-a.updatedAt);
+    if(!S.docs.length&&readMirror().length&&!suppressWipeOnce)storageWiped=true;
+    suppressWipeOnce=false;
+    if(S.docs.length)storageWiped=false;
+    /* آینه همیشه با فهرست فعلی بازنویسی می‌شود، حتی خالی؛ وگرنه
+       حذف عمدی آخرین فایل هم «پاک‌شدن حافظه» گزارش می‌شد. */
+    mirrorLibrary();
+    /* کارتِ بدون فایل (نیمه‌ذخیره‌شده در نسخه‌های قبلی) مشخص شود،
+       نه اینکه بی‌صدا باز نشود. getKey بایت‌ها را نمی‌خواند. */
+    S.missingIds=new Set();
+    await Promise.all(S.docs.map(async d=>{
+      try{if(!(await idbHas("files",d.id)))S.missingIds.add(d.id);}catch(e){}
+    }));
+  }
+  catch(e){S.docs=[];toast("حافظهٔ دستگاه در دسترس نیست");}
+  renderLibrary();
+}
+function renderLibrary(){
+  const grid=$("#docGrid"),docs=S.docs;
+  $("#emptyState").hidden=docs.length>0;
+  grid.innerHTML="";
+  $("#libCount").textContent=docs.length?faNum(docs.length)+" فایل":"";
+  if(docs.length){
+    const total=docs.reduce((s,d)=>s+(d.size||0),0);
+    $("#libNote").textContent="فقط روی همین دستگاه • حجم کتابخانه: "+fmtSize(total);
+  }else $("#libNote").textContent="";
+  for(const d of docs){
+    const card=document.createElement("button");
+    card.className="card glass";card.type="button";
+    const ann=S.missingIds.has(d.id)
+      ?`<span>•</span><span style="color:var(--danger);font-weight:700">فایلش ذخیره نشده؛ حذفش کن و دوباره اضافه کن</span>`
+      :d.annotatedPages?`<span>•</span><span>${faNum(d.annotatedPages)} صفحهٔ نوشته‌شده</span>`:"";
+    card.innerHTML=`
+      <span class="thumb">${isSafeThumb(d.thumb)?`<img src="${d.thumb}" alt="">`:
+        `<svg class="ph" width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>`}
+      </span>
+      <span class="card-name">${esc(d.name)}</span>
+      <span class="card-meta"><span>${faNum(d.pageCount)} صفحه</span><span>•</span><span>${fmtSize(d.size)}</span>${ann}<span>•</span><span>${fmtWhen(d.updatedAt)}</span></span>`;
+    card.addEventListener("click",()=>openDoc(d.id));
+    const menu=document.createElement("span");
+    menu.className="card-menu glass";menu.setAttribute("role","button");
+    menu.setAttribute("aria-label","گزینه‌های "+d.name);menu.tabIndex=0;
+    menu.innerHTML=`<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg>`;
+    const openMenu=e=>{e.stopPropagation();e.preventDefault();docMenu(d);};
+    menu.addEventListener("click",openMenu);
+    menu.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" ")openMenu(e);});
+    card.appendChild(menu);
+    grid.appendChild(card);
+  }
+}
+const ICONS={
+  export:`<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>`,
+  rename:`<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>`,
+  trash:`<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m3 0-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>`,
+  clear:`<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/></svg>`,
+  fit:`<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>`
+};
+function docMenu(d){
+  openModal(`<h2>${esc(d.name)}</h2><div class="sheet-actions">
+    <button id="mExport">${ICONS.export}خروجی PDF با حاشیه‌نویسی</button>
+    <button id="mRename">${ICONS.rename}تغییر نام</button>
+    <button id="mDelete" class="danger">${ICONS.trash}حذف از کتابخانه</button>
+  </div>`);
+  $("#mExport").onclick=()=>{closeModal();exportDoc(d.id);};
+  $("#mRename").onclick=()=>{
+    openModal(`<h2>تغییر نام</h2>
+      <input type="text" id="renameInput" value="${esc(d.name)}" maxlength="120" />
+      <div class="modal-actions">
+        <button class="btn-ghost" id="renameCancel">انصراف</button>
+        <button class="btn-primary" style="flex:1;justify-content:center" id="renameSave">ذخیره</button>
+      </div>`);
+    const inp=$("#renameInput");inp.focus();inp.select();
+    $("#renameCancel").onclick=closeModal;
+    const save=async()=>{
+      const name=inp.value.trim();if(!name)return;
+      d.name=name;await idbPut("meta",d);closeModal();renderLibrary();toast("نام فایل عوض شد");
+    };
+    $("#renameSave").onclick=save;
+    inp.addEventListener("keydown",e=>{if(e.key==="Enter")save();});
+  };
+  $("#mDelete").onclick=()=>{
+    openModal(`<h2>«${esc(d.name)}» حذف بشه؟</h2>
+      <p>فایل و همهٔ حاشیه‌نویسی‌هاش از روی این دستگاه پاک می‌شن و برگشتی نداره.</p>
+      <div class="modal-actions">
+        <button class="btn-ghost" id="delCancel">انصراف</button>
+        <button class="btn-danger" id="delYes">حذف</button>
+      </div>`);
+    $("#delCancel").onclick=closeModal;
+    $("#delYes").onclick=async()=>{
+      await idbTx(["meta","files","notes"],"readwrite",tx=>{
+        tx.objectStore("meta").delete(d.id);
+        tx.objectStore("files").delete(d.id);
+        tx.objectStore("notes").delete(d.id);
+      });
+      closeModal();suppressWipeOnce=true;await loadLibrary();toast("حذف شد");
+    };
+  };
+}
+
+/* ================= Import ================= */
+async function renderThumb(pdf,pageNum,targetW){
+  const page=await pdf.getPage(pageNum);
+  const vp1=page.getViewport({scale:1});
+  const vp=page.getViewport({scale:targetW/vp1.width});
+  const c=document.createElement("canvas");
+  c.width=Math.round(vp.width);c.height=Math.round(vp.height);
+  const ctx=c.getContext("2d");
+  ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);
+  await page.render({canvasContext:ctx,viewport:vp}).promise;
+  return c.toDataURL("image/jpeg",0.88);
+}
+async function importOne(file){
+  const buf=await file.arrayBuffer();
+  const head=new TextDecoder("latin1").decode(buf.slice(0,1024));
+  if(!head.includes("%PDF-"))throw new Error("notpdf");
+  let pdf;
+  try{pdf=await pdfjsLib.getDocument({data:buf.slice(0),isEvalSupported:false,standardFontDataUrl:STD_FONT_URL,cMapUrl:CMAP_URL,cMapPacked:true,useSystemFonts:false,useWorkerFetch:false,disableFontFace:true}).promise;}
+  catch(e){
+    if(e&&e.name==="PasswordException")throw new Error("password");
+    throw new Error("corrupt");
+  }
+  const id=uid(),now=Date.now();
+  let thumb=null;
+  try{thumb=await renderThumb(pdf,1,560);}catch(e){}
+  const meta={
+    id,name:file.name.replace(/\.pdf$/i,"")||"بدون نام",
+    size:buf.byteLength,pageCount:pdf.numPages,thumb,
+    createdAt:now,updatedAt:now,annotatedPages:0
+  };
+  try{
+    /* هر سه رکورد در یک تراکنش: یا همه ذخیره می‌شوند یا هیچ‌کدام،
+       تا کارتِ بدون فایل در کتابخانه نماند. بایت خام، نه Blob. */
+    await idbTx(["meta","files","notes"],"readwrite",tx=>{
+      tx.objectStore("meta").put(meta);
+      tx.objectStore("files").put({id,bytes:buf,size:buf.byteLength,type:"application/pdf"});
+      tx.objectStore("notes").put({id,pages:{},lastPage:1});
+    });
+    /* خواندنِ دوباره و چک اندازه، قبل از گفتن «اضافه شد». */
+    const back=await idbGet("files",id);
+    const backSize=back&&back.bytes?back.bytes.byteLength:back&&back.blob?back.blob.size:0;
+    if(backSize!==buf.byteLength)throw new Error("verify");
+  }catch(e){
+    await idbTx(["meta","files","notes"],"readwrite",tx=>{
+      tx.objectStore("meta").delete(id);
+      tx.objectStore("files").delete(id);
+      tx.objectStore("notes").delete(id);
+    }).catch(()=>{});
+    if(e&&e.name==="QuotaExceededError")throw new Error("quota");
+    throw new Error("save");
+  }finally{
+    try{pdf.destroy();}catch(e){}
+  }
+  return meta;
+}
+async function importFiles(fileList){
+  const files=[...fileList].filter(f=>/\.pdf$/i.test(f.name)||f.type==="application/pdf");
+  if(!files.length){toast("فایل PDF انتخاب کن");return;}
+  if(!window.pdfjsLib){toast("کتابخانهٔ PDF لود نشد؛ یک بار با اینترنت صفحه رو تازه کن");return;}
+  busy(true,files.length>1?"در حال افزودن فایل‌ها…":"در حال افزودن فایل…");
+  let ok=0;const errors=[];
+  for(const f of files){
+    try{await importOne(f);ok++;}
+    catch(e){
+      errors.push(e.message==="password"?`«${f.name}» رمز داره و باز نمی‌شه`
+        :e.message==="notpdf"?`«${f.name}» فایل PDF نیست`
+        :e.message==="quota"?`فضای ذخیره‌سازی دستگاه برای «${f.name}» کافی نیست`
+        :e.message==="save"?`«${f.name}» روی دستگاه ذخیره نشد؛ دوباره تلاش کن`
+        :`«${f.name}» خونده نشد`);
+    }
+  }
+  busy(false);
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+  await loadLibrary();
+  if(ok)toast(ok===1?"فایل اضافه شد":faNum(ok)+" فایل اضافه شد");
+  if(errors.length)setTimeout(()=>toast(errors[0],4200),ok?900:0);
+}
+$("#addBtn").addEventListener("click",()=>$("#fileInput").click());
+$("#emptyAddBtn").addEventListener("click",()=>$("#fileInput").click());
+$("#fileInput").addEventListener("change",e=>{
+  importFiles(e.target.files);e.target.value="";
+});
+let dragDepth=0;
+window.addEventListener("dragenter",e=>{e.preventDefault();dragDepth++;$("#dropHint").classList.add("on");});
+window.addEventListener("dragover",e=>e.preventDefault());
+window.addEventListener("dragleave",e=>{dragDepth=Math.max(0,dragDepth-1);if(!dragDepth)$("#dropHint").classList.remove("on");});
+window.addEventListener("drop",e=>{
+  e.preventDefault();dragDepth=0;$("#dropHint").classList.remove("on");
+  if(e.dataTransfer&&e.dataTransfer.files.length)importFiles(e.dataTransfer.files);
+});
+
+
+/* ================= پشتیبان‌گیری کتابخانه =================
+   فایل‌ها فقط روی همین دستگاه و همین آدرس می‌مانند؛ اگر حافظهٔ
+   مرورگر پاک شود یا برنامه از آدرس دیگری باز شود، کتابخانه خالی
+   دیده می‌شود. پشتیبان، همهٔ PDFها و نوشته‌ها را در یک فایل
+   می‌گذارد تا کاربر خودش نگهش دارد و هر وقت خواست برگرداند. */
+function bytesToBase64(buf){
+  const bytes=new Uint8Array(buf);let bin="";
+  for(let i=0;i<bytes.length;i+=0x8000)
+    bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000));
+  return btoa(bin);
+}
+function base64ToBytes(b64){
+  const bin=atob(b64),bytes=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  return bytes.buffer;
+}
+async function exportBackup(){
+  try{
+    const metas=await idbAll("meta");
+    if(!metas.length){toast("کتابخانه خالیه؛ چیزی برای پشتیبان‌گیری نیست");return;}
+    busy(true,"در حال ساخت فایل پشتیبان…");
+    const docs=[];
+    for(const meta of metas){
+      const[fileRec,notesRec]=await Promise.all([idbGet("files",meta.id),idbGet("notes",meta.id)]);
+      if(!fileRec)continue;
+      const buf=await fileBytes(fileRec);
+      docs.push({meta,notes:notesRec||{id:meta.id,pages:{},lastPage:1},pdf:bytesToBase64(buf)});
+    }
+    const payload=JSON.stringify({app:"pdf-notes-backup",version:1,exportedAt:Date.now(),docs});
+    const blob=new Blob([payload],{type:"application/json"});
+    const fileName="pdf-notes-backup.json";
+    busy(false);
+    const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||
+      (navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+    let shared=false;
+    if(isIOS&&navigator.canShare){
+      const file=new File([blob],fileName,{type:"application/json"});
+      if(navigator.canShare({files:[file]})){
+        try{await navigator.share({files:[file],title:fileName});shared=true;}
+        catch(e){if(e&&e.name==="AbortError")return;}
+      }
+    }
+    if(!shared){
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement("a");
+      a.href=url;a.download=fileName;
+      document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),4000);
+      toast("فایل پشتیبان دانلود شد؛ یه جای امن نگهش دار",3600);
+    }
+  }catch(e){
+    busy(false);
+    toast("پشتیبان‌گیری نشد؛ فضای دستگاه رو چک کن و دوباره تلاش کن",4200);
+  }
+}
+async function importBackup(file){
+  let data;
+  try{data=JSON.parse(await file.text());}
+  catch(e){toast("این فایل پشتیبان PDF Notes نیست",4200);return;}
+  if(!data||data.app!=="pdf-notes-backup"||!Array.isArray(data.docs)||!data.docs.length){
+    toast("این فایل پشتیبان PDF Notes نیست",4200);return;
+  }
+  busy(true,"در حال بازیابی پشتیبان…");
+  let ok=0;
+  try{
+    const existing=new Set((await idbAll("meta")).map(d=>d.id));
+    for(const item of data.docs){
+      try{
+        if(!item||!item.meta||!item.pdf)continue;
+        const buf=base64ToBytes(item.pdf);
+        if(!buf.byteLength)continue;
+        let id=typeof item.meta.id==="string"&&item.meta.id?item.meta.id:uid();
+        const meta={
+          id,
+          name:typeof item.meta.name==="string"&&item.meta.name?item.meta.name.slice(0,200):"بدون نام",
+          size:0,
+          pageCount:Number.isFinite(item.meta.pageCount)?item.meta.pageCount:0,
+          thumb:isSafeThumb(item.meta.thumb)?item.meta.thumb:null,
+          createdAt:Number.isFinite(item.meta.createdAt)?item.meta.createdAt:Date.now(),
+          updatedAt:Date.now(),
+          annotatedPages:Number.isFinite(item.meta.annotatedPages)?item.meta.annotatedPages:0
+        };
+        if(existing.has(id)){
+          id=uid();meta.id=id;meta.name=(meta.name||"بدون نام")+" (بازیابی)";
+        }
+        meta.size=buf.byteLength;
+        meta.updatedAt=Date.now();
+        const notes=item.notes&&typeof item.notes==="object"
+          ?{id,pages:item.notes.pages||{},lastPage:item.notes.lastPage||1}
+          :{id,pages:{},lastPage:1};
+        await idbTx(["meta","files","notes"],"readwrite",tx=>{
+          tx.objectStore("meta").put(meta);
+          tx.objectStore("files").put({id,bytes:buf,size:buf.byteLength,type:"application/pdf"});
+          tx.objectStore("notes").put(notes);
+        });
+        const back=await idbGet("files",id);
+        if(!back||!back.bytes||back.bytes.byteLength!==buf.byteLength)throw new Error("verify");
+        existing.add(id);ok++;
+      }catch(e){/* این یکی رد می‌شود، بقیه ادامه پیدا می‌کنند */}
+    }
+  }finally{busy(false);}
+  storageWiped=false;
+  await loadLibrary();
+  if(typeof updateOfflineUI==="function")updateOfflineUI();
+  toast(ok?faNum(ok)+" فایل از پشتیبان برگشت":"چیزی از پشتیبان برنگشت؛ فایل رو چک کن",4200);
+}
+$("#backupBtn").addEventListener("click",exportBackup);
+$("#restoreBtn").addEventListener("click",()=>$("#backupInput").click());
+$("#backupInput").addEventListener("change",e=>{
+  const f=e.target.files&&e.target.files[0];
+  e.target.value="";
+  if(f)importBackup(f);
+});
+
+/* ================= Editor core: continuous vertical scroll =================
+   Pages are stacked in one column (fit-width). Only the pages near the
+   viewport exist in the DOM and hold canvas bitmaps; the rest are
+   virtualised away. PDF pages render oversampled (device pixels x 1.32)
+   and ink at x 1.18 so text and handwriting stay crisp on retina screens. */
+const stage=$("#stage"),column=$("#column");
+const TOP_PAD=84,BOTTOM_PAD=150,PAGE_GAP=18;
+function showView(id){
+  $("#library").classList.toggle("on",id==="library");
+  $("#editor").classList.toggle("on",id==="editor");
+}
+async function openDoc(id){
+  if(S.opening||S.cur)return;
+  if(!window.pdfjsLib){toast("کتابخانهٔ PDF لود نشد؛ صفحه رو تازه کن");return;}
+  S.opening=true;
+  busy(true,"در حال باز کردن…");
+  let pdf=null;
+  try{
+    const [meta,fileRec,notesRec]=await Promise.all([idbGet("meta",id),idbGet("files",id),idbGet("notes",id)]);
+    if(!meta||!fileRec)throw new Error("missing");
+    const buf=await fileBytes(fileRec);
+    if(!buf.byteLength||(meta.size&&buf.byteLength!==meta.size))throw new Error("blob-lost");
+    pdf=await pdfjsLib.getDocument({data:buf.slice(0),isEvalSupported:false,standardFontDataUrl:STD_FONT_URL,cMapUrl:CMAP_URL,cMapPacked:true,useSystemFonts:false,useWorkerFetch:false,disableFontFace:true}).promise;
+    const first=await pdf.getPage(1);
+    const fv=first.getViewport({scale:1});
+    const sizes=[null];
+    for(let i=1;i<=pdf.numPages;i++)sizes[i]={aspect:fv.width/fv.height};
+    const startPage=clamp((notesRec&&notesRec.lastPage)||1,1,pdf.numPages);
+    S.cur={
+      meta,pdf,
+      notes:notesRec||{id,pages:{},lastPage:1},
+      page:startPage,zoom:1,panX:0,scrollY:0,pageW0:800,
+      sizes,offsets:[],heights:[],totalH:0,
+      pageEls:new Map(),renderQueue:[],rendering:false,
+      pinching:false,renderDeferUntil:0,settleTimer:null,
+      scrollAnim:null,momentum:null,
+      undoStack:[],redoStack:[],thumbCache:new Map(),saveTimer:null,selection:null
+    };
+    $("#docTitle").textContent=meta.name;
+    column.innerHTML="";
+    showView("editor");
+    setTool(toolState.tool);
+    updateUndoUI();setSaveState(false);
+    computeMetrics();
+    goPage(startPage,{instant:true,resetZoom:true});
+    fetchPageSizes(S.cur);
+    if(!S.hintShown){
+      S.hintShown=true;
+      const h=$("#hintChip");h.classList.add("on");
+      setTimeout(()=>h.classList.remove("on"),4200);
+    }
+  }catch(e){
+    if(pdf&&!S.cur){try{pdf.destroy();}catch(err){}}
+    if(e&&e.message==="blob-lost")
+      toast("این فایل در نسخهٔ قبلی ناقص ذخیره شده و دیگه خونده نمی‌شه؛ حذفش کن و دوباره اضافه‌اش کن",5200);
+    else if(e&&e.message==="missing")
+      toast("فایل این کارت روی دستگاه نیست؛ حذفش کن و دوباره اضافه‌اش کن",5200);
+    else
+      toast(e&&e.name==="PasswordException"?"این PDF رمز داره و باز نمی‌شه":"فایل باز نشد؛ دوباره روش بزن",4200);
+  }finally{S.opening=false;busy(false);}
+}
+async function closeDoc(){
+  const cur=S.cur;if(!cur||S.closing)return;
+  S.closing=true;
+  try{
+    cancelScrollMotion();
+    clearTimeout(cur.saveTimer);clearTimeout(cur.settleTimer);
+    cur.renderQueue.length=0;
+    cur.selection=null;renderSelection();clearLassoPath();
+    await saveNotes(cur).catch(()=>toast("آخرین نوشته‌ها ذخیره نشد؛ فضای دستگاه رو چک کن",4200));
+  }finally{
+    closeDrawer();
+    try{cur.pdf.destroy();}catch(e){}
+    if(S.cur===cur)S.cur=null;
+    column.innerHTML="";
+    showView("library");
+    S.closing=false;
+    loadLibrary();
+  }
+}
+$("#backBtn").addEventListener("click",closeDoc);
+
+/* ----- Layout ----- */
+function stageSize(){return{W:stage.clientWidth,H:stage.clientHeight};}
+function pageCssW(){const c=S.cur;return c.pageW0*c.zoom;}
+function pageCssH(i){return pageCssW()/S.cur.sizes[i].aspect;}
+function computeMetrics(){
+  const cur=S.cur,{W}=stageSize();
+  cur.pageW0=Math.min(Math.max(240,W-(W<640?16:36)),960);
+  const w=pageCssW(),gap=PAGE_GAP*Math.min(cur.zoom,1.5);
+  cur.offsets=[0];cur.heights=[0];
+  let y=TOP_PAD;
+  for(let i=1;i<=cur.pdf.numPages;i++){
+    const h=w/cur.sizes[i].aspect;
+    cur.offsets[i]=y;cur.heights[i]=h;y+=h+gap;
+  }
+  cur.totalH=y-gap+BOTTOM_PAD;
+  column.style.width=w+"px";
+  column.style.height=cur.totalH+"px";
+}
+function maxScrollY(){
+  const cur=S.cur;return Math.max(0,cur.totalH-stageSize().H);
+}
+function clampScroll(){
+  const cur=S.cur,{W}=stageSize();
+  cur.scrollY=clamp(cur.scrollY,0,maxScrollY());
+  const excess=(pageCssW()-W)/2;
+  const mx=excess>0?excess+24:0;
+  cur.panX=clamp(cur.panX,-mx,mx);
+}
+function applyTransform(){
+  const cur=S.cur;if(!cur)return;
+  clampScroll();
+  column.style.transform="translate3d(calc(-50% + "+cur.panX+"px),"+(-cur.scrollY)+"px,0)";
+  $("#zoomLabel").textContent=faNum(Math.round(cur.zoom*100))+"٪";
+  renderSelection();
+}
+function onScroll(){
+  applyTransform();
+  ensureVisiblePages();
+  updateCurrentPage();
+}
+function positionPages(){
+  const cur=S.cur;
+  for(const[i,rec]of cur.pageEls){
+    rec.el.style.top=cur.offsets[i]+"px";
+    rec.el.style.height=cur.heights[i]+"px";
+  }
+}
+function refreshLayout(){
+  computeMetrics();positionPages();ensureVisiblePages();
+  applyTransform();updateCurrentPage();
+}
+async function fetchPageSizes(cur){
+  if(cur.pdf.numPages>600)return;
+  let changed=false;
+  const apply=()=>{
+    if(!changed||S.cur!==cur)return;
+    const ap=cur.page,before=cur.offsets[ap]||0;
+    computeMetrics();
+    cur.scrollY+=(cur.offsets[ap]||0)-before;
+    positionPages();onScroll();changed=false;
+  };
+  for(let i=1;i<=cur.pdf.numPages;i++){
+    if(S.cur!==cur)return;
+    try{
+      const pg=await cur.pdf.getPage(i);
+      const vp=pg.getViewport({scale:1});
+      const a=vp.width/vp.height;
+      if(Math.abs(a-cur.sizes[i].aspect)>0.002){cur.sizes[i].aspect=a;changed=true;}
+    }catch(e){}
+    if(i%24===0){apply();await new Promise(r=>setTimeout(r,0));}
+  }
+  apply();
+}
+
+/* ----- Virtualised page elements ----- */
+function createPageEl(i){
+  const el=document.createElement("div");
+  el.className="page-el";el.dataset.page=faNum(i);
+  const pdfCanvas=document.createElement("canvas");pdfCanvas.className="cv-pdf";
+  const inkCanvas=document.createElement("canvas");inkCanvas.className="cv-ink";
+  const liveCanvas=document.createElement("canvas");liveCanvas.className="cv-live";
+  pdfCanvas.width=pdfCanvas.height=1;
+  inkCanvas.width=inkCanvas.height=1;
+  liveCanvas.width=liveCanvas.height=1;
+  el.append(pdfCanvas,inkCanvas,liveCanvas);
+  column.appendChild(el);
+  return{page:i,el,pdfCanvas,inkCanvas,liveCanvas,token:0,renderTask:null,renderedW:0};
+}
+function removePageEl(i,rec){
+  rec.token++;
+  if(rec.renderTask){try{rec.renderTask.cancel();}catch(e){}rec.renderTask=null;}
+  rec.pdfCanvas.width=rec.pdfCanvas.height=1;
+  rec.inkCanvas.width=rec.inkCanvas.height=1;
+  rec.liveCanvas.width=rec.liveCanvas.height=1;
+  rec.el.remove();
+  S.cur.pageEls.delete(i);
+}
+function ensureVisiblePages(){
+  const cur=S.cur;if(!cur)return;
+  const{H}=stageSize();
+  const margin=cur.zoom>1.05?0.38:0.55;
+  const y0=cur.scrollY-H*margin,y1=cur.scrollY+H*(1+margin);
+  let first=cur.pdf.numPages,last=1;
+  for(let i=1;i<=cur.pdf.numPages;i++){
+    if(cur.offsets[i]>y1)break;
+    if(cur.offsets[i]+cur.heights[i]>y0){if(i<first)first=i;last=i;}
+  }
+  if(first>last){first=last=cur.page;}
+  for(const[i,rec]of[...cur.pageEls])if(i<first||i>last)removePageEl(i,rec);
+  for(let i=first;i<=last;i++){
+    let rec=cur.pageEls.get(i);
+    if(!rec){
+      rec=createPageEl(i);
+      cur.pageEls.set(i,rec);
+      if(pageStrokes(i).length)redrawInk(i);
+    }
+    rec.el.style.top=cur.offsets[i]+"px";
+    rec.el.style.height=cur.heights[i]+"px";
+    if(needsRender(rec))queueRender(i);
+  }
+}
+function targetBitmap(i,kind){
+  const cur=S.cur,wCss=pageCssW(),aspect=cur.sizes[i].aspect;
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  const over=kind==="ink"?1.18:1.32;
+  const w=wCss*dpr*over,h=w/aspect;
+  const maxArea=kind==="ink"?10000000:13500000;
+  const shrink=Math.min(1,3400/w,4800/h,Math.sqrt(maxArea/(w*h)));
+  return{w:Math.max(50,Math.round(w*shrink)),h:Math.max(50,Math.round(h*shrink))};
+}
+function needsRender(rec){
+  if(!rec.renderedW)return true;
+  const ratio=targetBitmap(rec.page,"pdf").w/rec.renderedW;
+  return ratio>1.12||ratio<0.55;
+}
+function queueRender(i){
+  const cur=S.cur;if(!cur||cur.pinching)return;
+  if(Date.now()<cur.renderDeferUntil){scheduleRenderSettle(200);return;}
+  if(cur.renderQueue.includes(i))return;
+  cur.renderQueue.push(i);
+  const center=cur.scrollY+stageSize().H/2;
+  cur.renderQueue.sort((a,b)=>
+    Math.abs(cur.offsets[a]+cur.heights[a]/2-center)-
+    Math.abs(cur.offsets[b]+cur.heights[b]/2-center));
+  processRenderQueue();
+}
+async function processRenderQueue(){
+  const cur=S.cur;if(!cur||cur.rendering)return;
+  cur.rendering=true;
+  try{
+    while(cur.renderQueue.length&&S.cur===cur){
+      const i=cur.renderQueue.shift();
+      const rec=cur.pageEls.get(i);
+      if(!rec||!needsRender(rec))continue;
+      await renderPageEl(rec);
+    }
+  }finally{cur.rendering=false;}
+}
+function scheduleRenderSettle(ms){
+  const cur=S.cur;if(!cur)return;
+  clearTimeout(cur.settleTimer);
+  cur.settleTimer=setTimeout(()=>{
+    if(S.cur!==cur)return;
+    for(const rec of cur.pageEls.values())refreshInk(rec);
+    ensureVisiblePages();
+  },ms||200);
+}
+async function renderPageEl(rec){
+  const cur=S.cur,i=rec.page,token=++rec.token;
+  let page;
+  try{page=await cur.pdf.getPage(i);}catch(e){return;}
+  if(token!==rec.token||S.cur!==cur||cur.pageEls.get(i)!==rec)return;
+  const vp1=page.getViewport({scale:1});
+  const aspect=vp1.width/vp1.height;
+  if(Math.abs(aspect-cur.sizes[i].aspect)>0.002){
+    const ap=cur.page,before=cur.offsets[ap]||0;
+    cur.sizes[i].aspect=aspect;
+    computeMetrics();
+    cur.scrollY+=(cur.offsets[ap]||0)-before;
+    positionPages();applyTransform();
+  }
+  const target=targetBitmap(i,"pdf");
+  if(rec.renderTask){try{rec.renderTask.cancel();}catch(e){}}
+  rec.pdfCanvas.width=target.w;rec.pdfCanvas.height=target.h;
+  const ctx=rec.pdfCanvas.getContext("2d");
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
+  ctx.fillStyle="#fff";ctx.fillRect(0,0,target.w,target.h);
+  refreshInk(rec);
+  const vp=page.getViewport({scale:target.w/vp1.width});
+  rec.renderTask=page.render({canvasContext:ctx,viewport:vp});
+  try{
+    await rec.renderTask.promise;
+    if(token===rec.token)rec.renderedW=target.w;
+  }catch(e){/* cancelled */}
+  if(token===rec.token)rec.renderTask=null;
+}
+
+/* ----- Ink ----- */
+function drawStroke(ctx,s,W,H){
+  if(!s.points.length)return;
+  const pts=s.points.map(p=>[p.x*W,p.y*H]);
+  ctx.save();
+  ctx.globalAlpha=s.tool==="hl"?0.38:1;
+  ctx.strokeStyle=s.color;ctx.fillStyle=s.color;
+  ctx.lineWidth=Math.max(0.6,s.width*W);
+  ctx.lineCap="round";ctx.lineJoin="round";
+  if(pts.length===1){
+    ctx.beginPath();ctx.arc(pts[0][0],pts[0][1],ctx.lineWidth/2,0,Math.PI*2);ctx.fill();
+  }else{
+    ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);
+    for(let i=1;i<pts.length-1;i++){
+      const mx=(pts[i][0]+pts[i+1][0])/2,my=(pts[i][1]+pts[i+1][1])/2;
+      ctx.quadraticCurveTo(pts[i][0],pts[i][1],mx,my);
+    }
+    ctx.lineTo(pts[pts.length-1][0],pts[pts.length-1][1]);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+function pageStrokes(page){
+  const cur=S.cur;if(!cur)return[];
+  return cur.notes.pages[page]||(cur.notes.pages[page]=[]);
+}
+function redrawInk(i){
+  const cur=S.cur;if(!cur)return;
+  i=i||cur.page;
+  const rec=cur.pageEls.get(i);if(!rec)return;
+  const strokes=pageStrokes(i);
+  if(!strokes.length){rec.inkCanvas.width=1;rec.inkCanvas.height=1;return;}
+  const target=targetBitmap(i,"ink");
+  if(rec.inkCanvas.width!==target.w||rec.inkCanvas.height!==target.h){
+    rec.inkCanvas.width=target.w;rec.inkCanvas.height=target.h;
+  }
+  const ctx=rec.inkCanvas.getContext("2d");
+  const wCss=pageCssW(),hCss=pageCssH(i),k=rec.inkCanvas.width/wCss;
+  ctx.setTransform(k,0,0,k,0,0);
+  ctx.clearRect(0,0,wCss,hCss);
+  for(const s of strokes)drawStroke(ctx,s,wCss,hCss);
+  ctx.setTransform(1,0,0,1,0,0);
+}
+function refreshInk(rec){
+  if(!pageStrokes(rec.page).length){
+    if(rec.inkCanvas.width>1){rec.inkCanvas.width=1;rec.inkCanvas.height=1;}
+    return;
+  }
+  const target=targetBitmap(rec.page,"ink");
+  if(rec.inkCanvas.width!==target.w||rec.inkCanvas.height!==target.h)redrawInk(rec.page);
+}
+function ensureInkCanvas(rec){
+  const target=targetBitmap(rec.page,"ink");
+  if(rec.inkCanvas.width!==target.w||rec.inkCanvas.height!==target.h){
+    const had=pageStrokes(rec.page).length>0;
+    rec.inkCanvas.width=target.w;rec.inkCanvas.height=target.h;
+    if(had)redrawInk(rec.page);
+  }
+  if(rec.liveCanvas.width!==target.w||rec.liveCanvas.height!==target.h){
+    rec.liveCanvas.width=target.w;rec.liveCanvas.height=target.h;
+  }
+}
+/* Live stroke: drawn segment by segment (no full-canvas redraw per move),
+   midpoint-quadratic smoothing, composited onto the ink canvas on release. */
+function liveStyle(g){
+  const ctx=g.ctx;
+  ctx.strokeStyle=g.stroke.color;ctx.fillStyle=g.stroke.color;
+  ctx.lineWidth=Math.max(0.6,g.stroke.width*pageCssW());
+  ctx.lineCap="round";ctx.lineJoin="round";
+}
+function beginLive(g){
+  ensureInkCanvas(g.rec);
+  const rec=g.rec,w=pageCssW(),h=pageCssH(rec.page);
+  const ctx=rec.liveCanvas.getContext("2d");
+  g.ctx=ctx;
+  ctx.setTransform(rec.liveCanvas.width/w,0,0,rec.liveCanvas.width/w,0,0);
+  ctx.clearRect(0,0,w,h);
+  rec.liveCanvas.style.opacity=g.stroke.tool==="hl"?"0.38":"1";
+  const p=g.stroke.points[0];
+  g.last=p;g.lastMid=p;
+  liveStyle(g);
+  ctx.beginPath();ctx.arc(p.x*w,p.y*h,ctx.lineWidth/2,0,Math.PI*2);ctx.fill();
+}
+function extendLive(g,p){
+  const w=pageCssW(),h=pageCssH(g.rec.page);
+  if(Math.hypot((p.x-g.last.x)*w,(p.y-g.last.y)*h)<1.0)return;
+  g.stroke.points.push(p);
+  const mid={x:(g.last.x+p.x)/2,y:(g.last.y+p.y)/2};
+  const ctx=g.ctx;liveStyle(g);
+  ctx.beginPath();
+  ctx.moveTo(g.lastMid.x*w,g.lastMid.y*h);
+  ctx.quadraticCurveTo(g.last.x*w,g.last.y*h,mid.x*w,mid.y*h);
+  ctx.stroke();
+  g.lastMid=mid;g.last=p;
+}
+function finishLive(g){
+  if(g.stroke.points.length<=1)return;
+  const w=pageCssW(),h=pageCssH(g.rec.page),ctx=g.ctx;
+  liveStyle(g);
+  ctx.beginPath();
+  ctx.moveTo(g.lastMid.x*w,g.lastMid.y*h);
+  ctx.lineTo(g.last.x*w,g.last.y*h);
+  ctx.stroke();
+}
+/* هایلایتر افقی: ارتفاع خط روی نقطهٔ شروع قفل می‌شود و فقط طولش
+   با حرکت قلم عوض می‌شود؛ خط هر بار از نو کشیده می‌شود تا با
+   برگشتن قلم، کوتاه هم بشود. */
+function updateStraightLive(g,p){
+  const start=g.stroke.points[0];
+  const end={x:p.x,y:start.y};
+  g.stroke.points=Math.abs(end.x-start.x)<0.001?[start]:[start,end];
+  g.last=end;g.lastMid=end;
+  const w=pageCssW(),h=pageCssH(g.rec.page),ctx=g.ctx;
+  ctx.clearRect(0,0,w,h);
+  liveStyle(g);
+  if(g.stroke.points.length===1){
+    ctx.beginPath();ctx.arc(start.x*w,start.y*h,ctx.lineWidth/2,0,Math.PI*2);ctx.fill();
+  }else{
+    ctx.beginPath();ctx.moveTo(start.x*w,start.y*h);ctx.lineTo(end.x*w,end.y*h);ctx.stroke();
+  }
+}
+function clearLive(rec){
+  const ctx=rec.liveCanvas.getContext("2d");
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.clearRect(0,0,rec.liveCanvas.width,rec.liveCanvas.height);
+  rec.liveCanvas.style.opacity="1";
+}
+function commitLive(g){
+  if(!g.straight)finishLive(g);
+  const ctx=g.rec.inkCanvas.getContext("2d");
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.globalAlpha=g.stroke.tool==="hl"?0.38:1;
+  ctx.drawImage(g.rec.liveCanvas,0,0);
+  ctx.globalAlpha=1;
+  clearLive(g.rec);
+}
+
+/* ----- Zoom / scroll navigation ----- */
+function captureAnchor(clientX,clientY){
+  const cur=S.cur,{W,H}=stageSize();
+  const r=stage.getBoundingClientRect();
+  const sx=clientX==null?W/2:clientX-r.left;
+  const sy=clientY==null?H/2:clientY-r.top;
+  const contentY=cur.scrollY+sy;
+  let page=cur.page,best=Infinity;
+  for(let i=1;i<=cur.pdf.numPages;i++){
+    const top=cur.offsets[i],bot=top+cur.heights[i];
+    if(contentY>=top&&contentY<=bot){page=i;break;}
+    const d=contentY<top?top-contentY:contentY-bot;
+    if(d<best){best=d;page=i;}
+  }
+  const colLeft=(W-pageCssW())/2+cur.panX;
+  return{
+    page,sx,sy,
+    fx:clamp((sx-colLeft)/pageCssW(),0,1),
+    fy:clamp((contentY-cur.offsets[page])/cur.heights[page],0,1)
+  };
+}
+function applyAnchor(a){
+  const cur=S.cur,{W}=stageSize();
+  cur.scrollY=cur.offsets[a.page]+a.fy*cur.heights[a.page]-a.sy;
+  cur.panX=a.sx-(W-pageCssW())/2-a.fx*pageCssW();
+  clampScroll();
+}
+function zoomToAnchor(z,a,sx,sy){
+  const cur=S.cur;if(!cur)return;
+  cur.zoom=clamp(z,0.5,5);
+  computeMetrics();positionPages();
+  applyAnchor({page:a.page,fx:a.fx,fy:a.fy,
+    sx:sx==null?a.sx:sx,sy:sy==null?a.sy:sy});
+  ensureVisiblePages();applyTransform();updateCurrentPage();
+  cur.renderDeferUntil=Date.now()+180;
+  scheduleRenderSettle(210);
+}
+function setZoom(z,clientX,clientY){
+  const cur=S.cur;if(!cur)return;
+  zoomToAnchor(z,captureAnchor(clientX,clientY));
+}
+function fitPage(){
+  const cur=S.cur;if(!cur)return;
+  setZoom(1);
+  cur.panX=0;applyTransform();
+}
+$("#zoomInBtn").addEventListener("click",()=>S.cur&&setZoom(S.cur.zoom*1.3));
+$("#zoomOutBtn").addEventListener("click",()=>S.cur&&setZoom(S.cur.zoom/1.3));
+$("#fitBtn").addEventListener("click",fitPage);
+
+function updatePageUI(){
+  const cur=S.cur;if(!cur)return;
+  const label="صفحهٔ "+faNum(cur.page)+" از "+faNum(cur.pdf.numPages);
+  if(cur._label!==label){cur._label=label;$("#pageLabelText").textContent=label;}
+  $("#prevPageBtn").disabled=cur.page<=1&&cur.scrollY<4;
+  $("#nextPageBtn").disabled=cur.page>=cur.pdf.numPages&&cur.scrollY>=maxScrollY()-4;
+}
+function updateCurrentPage(){
+  const cur=S.cur;if(!cur)return;
+  const{H}=stageSize();
+  const y0=cur.scrollY,y1=y0+H;
+  let best=cur.page,bestOverlap=-1;
+  for(let i=1;i<=cur.pdf.numPages;i++){
+    if(cur.offsets[i]>y1)break;
+    const overlap=Math.min(cur.offsets[i]+cur.heights[i],y1)-Math.max(cur.offsets[i],y0);
+    if(overlap>bestOverlap){bestOverlap=overlap;best=i;}
+  }
+  if(best!==cur.page){
+    cur.page=best;
+    cur.notes.lastPage=best;
+    scheduleSave();
+  }
+  updatePageUI();
+}
+function cancelScrollMotion(){
+  const cur=S.cur;if(!cur)return;
+  if(cur.scrollAnim)cancelAnimationFrame(cur.scrollAnim);
+  if(cur.momentum)cancelAnimationFrame(cur.momentum);
+  cur.scrollAnim=null;cur.momentum=null;
+}
+function animateScrollTo(target,dur){
+  const cur=S.cur;if(!cur)return;
+  cancelScrollMotion();
+  target=clamp(target,0,maxScrollY());
+  const start=cur.scrollY,t0=performance.now(),span=dur||430;
+  if(Math.abs(target-start)<2){cur.scrollY=target;onScroll();return;}
+  const frame=now=>{
+    if(S.cur!==cur)return;
+    const t=clamp((now-t0)/span,0,1);
+    const e=1-Math.pow(1-t,3);
+    cur.scrollY=start+(target-start)*e;
+    onScroll();
+    cur.scrollAnim=t<1?requestAnimationFrame(frame):null;
+  };
+  cur.scrollAnim=requestAnimationFrame(frame);
+}
+function startMomentum(v){
+  const cur=S.cur;if(!cur)return;
+  cancelScrollMotion();
+  let last=performance.now();
+  const frame=now=>{
+    if(S.cur!==cur)return;
+    const dt=Math.min(50,now-last);last=now;
+    cur.scrollY+=v*dt;
+    const hit=cur.scrollY<=0||cur.scrollY>=maxScrollY();
+    onScroll();
+    v*=Math.exp(-dt/300);
+    cur.momentum=(!hit&&Math.abs(v)>0.02)?requestAnimationFrame(frame):null;
+  };
+  cur.momentum=requestAnimationFrame(frame);
+}
+function goPage(n,opts){
+  const cur=S.cur;if(!cur)return;
+  opts=opts||{};
+  n=clamp(n,1,cur.pdf.numPages);
+  if(opts.resetZoom){
+    cur.zoom=1;cur.panX=0;
+    computeMetrics();positionPages();
+  }
+  const target=cur.offsets[n]-TOP_PAD;
+  if(opts.instant||opts.resetZoom){
+    cancelScrollMotion();
+    cur.scrollY=target;
+    onScroll();
+  }else animateScrollTo(target);
+}
+$("#prevPageBtn").addEventListener("click",()=>{
+  const cur=S.cur;if(!cur)return;
+  goPage(cur.scrollY>cur.offsets[cur.page]-TOP_PAD+40?cur.page:cur.page-1);
+});
+$("#nextPageBtn").addEventListener("click",()=>S.cur&&goPage(S.cur.page+1));
+
+/* ================= Saving ================= */
+function setSaveState(saving){
+  $("#saveState").classList.toggle("saving",!!saving);
+  $("#saveText").textContent=saving?"در حال ذخیره…":"ذخیره شد";
+}
+function scheduleSave(){
+  const cur=S.cur;if(!cur)return;
+  setSaveState(true);
+  clearTimeout(cur.saveTimer);
+  cur.saveTimer=setTimeout(()=>saveNotes().catch(()=>toast("ذخیره نشد؛ فضای دستگاه رو چک کن")),450);
+}
+async function saveNotes(curArg){
+  const cur=curArg||S.cur;if(!cur)return;
+  const pages={};
+  let annotated=0;
+  for(const[k,v]of Object.entries(cur.notes.pages)){
+    if(v&&v.length){pages[k]=v;annotated++;}
+  }
+  cur.meta.updatedAt=Date.now();
+  cur.meta.annotatedPages=annotated;
+  const meta={...cur.meta};
+  await idbTx(["notes","meta"],"readwrite",tx=>{
+    tx.objectStore("notes").put({id:cur.meta.id,pages,lastPage:cur.page});
+    tx.objectStore("meta").put(meta);
+  });
+  if(S.cur===cur)setSaveState(false);
+}
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden&&S.cur){clearTimeout(S.cur.saveTimer);saveNotes().catch(()=>{});}
+});
+window.addEventListener("pagehide",()=>{
+  if(S.cur){clearTimeout(S.cur.saveTimer);saveNotes().catch(()=>{});}
+});
+
+/* ================= Pages drawer ================= */
+let drawerToken=0;
+async function openDrawer(){
+  const cur=S.cur;if(!cur)return;
+  $("#scrim").classList.add("on");$("#drawer").classList.add("on");
+  const grid=$("#drawerGrid");grid.innerHTML="";
+  const token=++drawerToken;
+  const cells=[];
+  for(let i=1;i<=cur.pdf.numPages;i++){
+    const b=document.createElement("button");
+    b.className="page-thumb"+(i===cur.page?" cur":"");
+    const has=(cur.notes.pages[i]||[]).length>0;
+    b.innerHTML=`<span class="pt-img">${cur.thumbCache.has(i)?`<img src="${cur.thumbCache.get(i)}" alt="">`:""}</span>
+      ${has?'<span class="pt-dot"></span>':""}<span class="pt-num">${faNum(i)}</span>`;
+    b.addEventListener("click",()=>{closeDrawer();goPage(i);});
+    grid.appendChild(b);cells.push([i,b]);
+  }
+  const curCell=cells[cur.page-1];
+  if(curCell)curCell[1].scrollIntoView({block:"center"});
+  for(const[i,b]of cells){
+    if(token!==drawerToken||S.cur!==cur)return;
+    if(cur.thumbCache.has(i))continue;
+    try{
+      const url=await renderThumb(cur.pdf,i,340);
+      cur.thumbCache.set(i,url);
+      const box=b.querySelector(".pt-img");
+      if(box&&!box.querySelector("img"))box.innerHTML=`<img src="${url}" alt="">`;
+    }catch(e){}
+  }
+}
+function closeDrawer(){
+  drawerToken++;
+  $("#scrim").classList.remove("on");$("#drawer").classList.remove("on");
+}
+$("#pageLabel").addEventListener("click",openDrawer);
+$("#drawerClose").addEventListener("click",closeDrawer);
+$("#scrim").addEventListener("click",closeDrawer);
+
+let resizeTimer=null;
+window.addEventListener("resize",()=>{
+  if(!S.cur)return;
+  clearTimeout(resizeTimer);
+  resizeTimer=setTimeout(()=>{
+    if(!S.cur)return;
+    const a=captureAnchor();
+    computeMetrics();positionPages();
+    const{W,H}=stageSize();a.sx=W/2;a.sy=H/2;
+    applyAnchor(a);
+    ensureVisiblePages();applyTransform();updateCurrentPage();
+    scheduleRenderSettle(140);
+  },140);
+});
+
+/* ================= Tools ================= */
+function setTool(t){
+  toolState.tool=t;
+  document.querySelectorAll(".tool-btn").forEach(b=>b.classList.toggle("sel",b.dataset.tool===t));
+  stage.classList.toggle("hand",t==="hand");
+  if(t!=="lasso"&&S.cur&&S.cur.selection)S.cur.selection=null;
+  renderSelection();
+  buildContextBar();
+}
+document.querySelectorAll(".tool-btn").forEach(b=>{
+  b.addEventListener("click",()=>setTool(b.dataset.tool));
+});
+/* ۵ خانهٔ رنگ: زدن = انتخاب همان رنگ؛ زدنِ دوباره روی خانهٔ انتخاب‌شده،
+   نگه‌داشتن خانه، یا دکمهٔ پالت = انتخاب رنگ تازه برای همان خانه و ذخیره‌اش. */
+const EDIT_ICON=`<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.15" fill="currentColor" stroke="none"/><circle cx="12" cy="7.5" r="1.15" fill="currentColor" stroke="none"/><circle cx="15.5" cy="10" r="1.15" fill="currentColor" stroke="none"/><path d="M12 21c4 0 9-2.2 9-6"/></svg>`;
+function slotsOf(kind){return kind==="hl"?toolState.hlSlots:toolState.penSlots;}
+function slotIndexOf(kind){return kind==="hl"?toolState.hlSlot:toolState.penSlot;}
+function slotsHtml(kind,selIndex){
+  const slots=slotsOf(kind);
+  return `<div class="slots" role="group" aria-label="پنج خانهٔ رنگ">${slots.map((c,i)=>
+    `<button type="button" class="slot-dot${i===selIndex?" sel":""}" data-slot="${i}" data-kind="${kind}"
+      aria-label="خانهٔ رنگ ${faNum(i+1)}؛ برای تغییر رنگش نگه دار یا دوباره بزن"
+      title="برای تغییر رنگ این خانه نگه دار یا دوباره بزن"><i style="background:${c}"></i></button>`).join("")}
+    <button type="button" class="slot-edit" data-edit-kind="${kind}" aria-label="تغییر رنگ خانهٔ انتخاب‌شده" title="تغییر رنگ خانهٔ انتخاب‌شده">${EDIT_ICON}</button>
+  </div>`;
+}
+function openSlotPicker(kind,index,onDone){
+  const palette=kind==="hl"?HL_COLORS:PEN_COLORS;
+  const cur=slotsOf(kind)[index];
+  openModal(`<h2>رنگ خانهٔ ${faNum(index+1)} رو انتخاب کن</h2>
+    <p>همین رنگ برای این خانه ذخیره می‌شه و دفعه‌های بعد هم سر جاشه.</p>
+    <div class="palette-grid">${palette.map(x=>
+      `<button type="button" class="palette-dot${x.c===cur?" sel":""}" data-color="${x.c}" aria-label="${x.n}" title="${x.n}"><i style="background:${x.c}"></i></button>`).join("")}
+    </div>
+    <div class="modal-actions"><button class="btn-ghost" id="paletteCancel">انصراف</button></div>`);
+  $("#paletteCancel").onclick=closeModal;
+  document.querySelectorAll(".palette-dot").forEach(b=>{
+    b.addEventListener("click",()=>{
+      slotsOf(kind)[index]=b.dataset.color;
+      if(kind==="hl")toolState.hlSlot=index;else toolState.penSlot=index;
+      syncSlotColors();saveSettings();
+      closeModal();
+      if(onDone)onDone(b.dataset.color);else buildContextBar();
+      toast("رنگ خانهٔ "+faNum(index+1)+" ذخیره شد");
+    });
+  });
+}
+/* onPick(color,index) برای انتخاب معمولی؛ onEditDone(color,index) بعد از تغییر رنگ خانه */
+function wireSlots(bar,onPick,onEditDone){
+  bar.querySelectorAll(".slot-dot").forEach(b=>{
+    const kind=b.dataset.kind,index=+b.dataset.slot;
+    let timer=null,longPressed=false;
+    const cancel=()=>{if(timer)clearTimeout(timer);timer=null;};
+    b.addEventListener("pointerdown",()=>{
+      longPressed=false;cancel();
+      timer=setTimeout(()=>{longPressed=true;openSlotPicker(kind,index,c=>onEditDone&&onEditDone(c,index));},450);
+    });
+    b.addEventListener("pointerup",()=>{
+      cancel();
+      /* کلیکِ بعد از رهاکردن سرکوب شود، هرچقدر نگه‌داشتن طول کشیده باشد؛
+         اگر کلیکی نیامد، پرچم کمی بعد خودش پاک می‌شود. */
+      if(longPressed)setTimeout(()=>{longPressed=false;},350);
+    });
+    b.addEventListener("pointerleave",cancel);
+    b.addEventListener("pointercancel",cancel);
+    b.addEventListener("contextmenu",e=>{e.preventDefault();cancel();openSlotPicker(kind,index,c=>onEditDone&&onEditDone(c,index));});
+    b.addEventListener("click",()=>{
+      if(longPressed){longPressed=false;return;}
+      onPick(slotsOf(kind)[index],index,kind);
+    });
+  });
+  bar.querySelectorAll("[data-edit-kind]").forEach(b=>{
+    b.addEventListener("click",()=>{
+      const kind=b.dataset.editKind;
+      openSlotPicker(kind,slotIndexOf(kind),c=>onEditDone&&onEditDone(c,slotIndexOf(kind)));
+    });
+  });
+}
+function buildContextBar(){
+  const bar=$("#contextBar"),t=toolState.tool;
+  if(t==="hand"){bar.classList.remove("on");bar.innerHTML="";return;}
+  if(t==="lasso"){
+    const sel=S.cur&&S.cur.selection;
+    if(!sel){
+      bar.innerHTML=`<div class="ctx-row"><span class="ctx-label">دور نوشته‌ها یه حلقهٔ خط‌چین بکش تا انتخاب بشن</span></div>`;
+      bar.classList.add("on");
+      return;
+    }
+    const strokes=selectionStrokes();
+    const kind=strokes.length&&strokes.every(x=>x.tool==="hl")?"hl":"pen";
+    const same=strokes.length&&strokes.every(x=>x.color===strokes[0].color)?strokes[0].color:"";
+    const selIndex=slotsOf(kind).indexOf(same);
+    bar.innerHTML=`<div class="ctx-row">${slotsHtml(kind,selIndex)}</div>`;
+    bar.classList.add("on");
+    wireSlots(bar,
+      (color,index,k)=>{
+        if(color===same){openSlotPicker(k,index,c=>{recolorSelection(c);});return;}
+        recolorSelection(color);
+      },
+      color=>recolorSelection(color));
+    return;
+  }
+  const isPen=t==="pen",isHl=t==="hl";
+  const kind=isPen?"pen":"hl";
+  const curColor=isPen?toolState.penColor:toolState.hlColor;
+  const width=isPen?toolState.penWidth:isHl?toolState.hlWidth:toolState.eraserWidth;
+  const range=isPen?[1,9,0.2]:isHl?[7,30,1]:[10,46,2];
+  const dotPx=isPen?clamp(width*1.7,3,24):isHl?clamp(width*0.95,8,27):clamp(width*0.72,10,28);
+  const straightBtn=isHl?`<button type="button" class="pill-toggle${toolState.hlStraight?" on":""}" id="hlStraightBtn" aria-pressed="${toolState.hlStraight}" title="هایلایتر فقط خط افقی صاف بکشد">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 12h18"/><circle cx="3" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="21" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg>
+      فقط افقی</button>`:"";
+  bar.innerHTML=`
+    <div class="ctx-row">
+      ${t!=="eraser"?slotsHtml(kind,slotIndexOf(kind)):`<span class="ctx-label" style="white-space:nowrap">اندازهٔ پاک‌کن</span>`}
+      ${straightBtn}
+      <div class="size-wrap">
+        <span class="size-preview"><i id="sizeDot" style="width:${dotPx}px;height:${dotPx}px;${t==="eraser"?"background:transparent;border:2px solid var(--ink2)":"background:"+curColor}"></i></span>
+        <input type="range" id="sizeRange" min="${range[0]}" max="${range[1]}" step="${range[2]}" value="${width}" aria-label="ضخامت" />
+      </div>
+    </div>`;
+  bar.classList.add("on");
+  if(t!=="eraser")wireSlots(bar,
+    (color,index,k)=>{
+      if(index===slotIndexOf(k)){openSlotPicker(k,index,()=>buildContextBar());return;}
+      if(k==="hl")toolState.hlSlot=index;else toolState.penSlot=index;
+      syncSlotColors();saveSettings();buildContextBar();
+    },
+    ()=>buildContextBar());
+  const straightEl=$("#hlStraightBtn");
+  if(straightEl)straightEl.addEventListener("click",()=>{
+    toolState.hlStraight=!toolState.hlStraight;
+    saveSettings();
+    buildContextBar();
+    toast(toolState.hlStraight?"هایلایتر فقط خط افقی صاف می‌کشه":"هایلایتر آزاد شد");
+  });
+  const rangeEl=$("#sizeRange");
+  rangeEl.addEventListener("input",()=>{
+    const v=parseFloat(rangeEl.value);
+    if(isPen)toolState.penWidth=v;else if(isHl)toolState.hlWidth=v;else toolState.eraserWidth=v;
+    const px=isPen?clamp(v*1.7,3,24):isHl?clamp(v*0.95,8,27):clamp(v*0.72,10,28);
+    const dot=$("#sizeDot");dot.style.width=px+"px";dot.style.height=px+"px";
+    saveSettings();
+  });
+}
+
+/* ================= Lasso: انتخاب، جابه‌جایی و کپی نوشته‌ها ================= */
+function selectionStrokes(){
+  const cur=S.cur;if(!cur||!cur.selection)return[];
+  const ids=new Set(cur.selection.ids);
+  return pageStrokes(cur.selection.page).filter(s=>ids.has(s.id));
+}
+function strokesBBox(strokes){
+  let minX=1,minY=1,maxX=0,maxY=0;
+  for(const s of strokes)for(const q of s.points){
+    if(q.x<minX)minX=q.x;if(q.x>maxX)maxX=q.x;
+    if(q.y<minY)minY=q.y;if(q.y>maxY)maxY=q.y;
+  }
+  return{minX,minY,maxX,maxY};
+}
+function renderSelection(){
+  const box=$("#selBox"),act=$("#selActions"),cur=S.cur;
+  if(!box||!act)return;
+  if(!cur||!cur.selection||toolState.tool!=="lasso"){
+    box.style.display="none";act.style.display="none";return;
+  }
+  const strokes=selectionStrokes();
+  if(!strokes.length){box.style.display="none";act.style.display="none";return;}
+  const b=strokesBBox(strokes);cur.selection.bbox=b;
+  const{W,H}=stageSize(),w=pageCssW(),h=pageCssH(cur.selection.page);
+  const colLeft=(W-w)/2+cur.panX,top=cur.offsets[cur.selection.page]-cur.scrollY;
+  const pad=10;
+  const x=colLeft+b.minX*w-pad,y=top+b.minY*h-pad;
+  const bw=Math.max(24,(b.maxX-b.minX)*w+pad*2),bh=Math.max(24,(b.maxY-b.minY)*h+pad*2);
+  box.style.display="block";
+  box.style.left=x+"px";box.style.top=y+"px";
+  box.style.width=bw+"px";box.style.height=bh+"px";
+  $("#selCount").textContent=faNum(strokes.length)+" نوشته";
+  act.style.display="flex";
+  const aw=act.offsetWidth,ah=act.offsetHeight;
+  const ax=clamp(x+bw/2-aw/2,8,Math.max(8,W-aw-8));
+  let ay=y-ah-10;
+  if(ay<76)ay=y+bh+10;
+  ay=clamp(ay,8,Math.max(8,H-ah-214));
+  act.style.left=ax+"px";act.style.top=ay+"px";
+}
+function setSelection(page,ids){
+  const cur=S.cur;if(!cur)return;
+  cur.selection=ids&&ids.length?{page,ids:ids.slice(),bbox:null}:null;
+  renderSelection();
+  if(toolState.tool==="lasso")buildContextBar();
+}
+function clearSelection(){
+  const cur=S.cur;if(cur)cur.selection=null;
+  renderSelection();
+  if(cur&&toolState.tool==="lasso")buildContextBar();
+}
+function drawLassoPath(screenPts){
+  const path=$("#lassoPath");if(!path)return;
+  if(!screenPts.length){path.setAttribute("d","");return;}
+  let d="M"+screenPts[0].x.toFixed(1)+" "+screenPts[0].y.toFixed(1);
+  for(let i=1;i<screenPts.length;i++)d+=" L"+screenPts[i].x.toFixed(1)+" "+screenPts[i].y.toFixed(1);
+  if(screenPts.length>2)d+=" Z";
+  path.setAttribute("d",d);
+}
+function clearLassoPath(){drawLassoPath([]);}
+function pointInPoly(x,y,poly){
+  let inside=false;
+  for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+    const xi=poly[i].x,yi=poly[i].y,xj=poly[j].x,yj=poly[j].y;
+    if(((yi>y)!==(yj>y))&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)inside=!inside;
+  }
+  return inside;
+}
+function strokeInLasso(s,poly){
+  if(!s.points.length)return false;
+  let inside=0,cx=0,cy=0;
+  for(const q of s.points){if(pointInPoly(q.x,q.y,poly))inside++;cx+=q.x;cy+=q.y;}
+  cx/=s.points.length;cy/=s.points.length;
+  return inside/s.points.length>=0.4||pointInPoly(cx,cy,poly);
+}
+function copySelection(){
+  const cur=S.cur;if(!cur||!cur.selection)return;
+  const sel=cur.selection,strokes=selectionStrokes();
+  if(!strokes.length)return;
+  const b=strokesBBox(strokes);
+  let dx=26/pageCssW(),dy=26/pageCssH(sel.page);
+  if(b.maxX+dx>1)dx=-dx;
+  if(b.maxY+dy>1)dy=-dy;
+  dx=clamp(dx,-b.minX,1-b.maxX);
+  dy=clamp(dy,-b.minY,1-b.maxY);
+  const clones=strokes.map(s=>({
+    id:uid(),tool:s.tool,color:s.color,width:s.width,
+    points:s.points.map(q=>({x:q.x+dx,y:q.y+dy}))
+  }));
+  pageStrokes(sel.page).push(...clones);
+  pushUndo({type:"addMany",page:sel.page,strokes:clones});
+  redrawInk(sel.page);
+  setSelection(sel.page,clones.map(s=>s.id));
+  scheduleSave();
+  toast("کپی شد؛ بکشش هرجا می‌خوای");
+}
+function deleteSelection(){
+  const cur=S.cur;if(!cur||!cur.selection)return;
+  const sel=cur.selection,arr=pageStrokes(sel.page),ids=new Set(sel.ids);
+  const items=[];
+  arr.forEach((s,i)=>{if(ids.has(s.id))items.push({stroke:s,index:i});});
+  if(!items.length){clearSelection();return;}
+  cur.notes.pages[sel.page]=arr.filter(s=>!ids.has(s.id));
+  pushUndo({type:"erase",page:sel.page,items});
+  redrawInk(sel.page);
+  clearSelection();
+  scheduleSave();
+  toast("انتخاب‌شده‌ها حذف شدن؛ با «برگردان» برمی‌گردن");
+}
+function recolorSelection(color){
+  const cur=S.cur;if(!cur||!cur.selection)return;
+  const sel=cur.selection,strokes=selectionStrokes();
+  const items=strokes.filter(s=>s.color!==color)
+    .map(s=>({id:s.id,before:s.color,after:color}));
+  if(!items.length)return;
+  const byId=new Map(items.map(i=>[i.id,i.after]));
+  strokes.forEach(s=>{if(byId.has(s.id))s.color=byId.get(s.id);});
+  pushUndo({type:"recolor",page:sel.page,items});
+  redrawInk(sel.page);
+  buildContextBar();
+  scheduleSave();
+}
+$("#selCopy").addEventListener("click",copySelection);
+$("#selDelete").addEventListener("click",deleteSelection);
+$("#selClose").addEventListener("click",clearSelection);
+
+/* ================= Undo / redo ================= */
+function updateUndoUI(){
+  const cur=S.cur;
+  $("#undoBtn").disabled=!cur||!cur.undoStack.length;
+  $("#redoBtn").disabled=!cur||!cur.redoStack.length;
+}
+function pushUndo(action){
+  const cur=S.cur;
+  cur.undoStack.push(action);
+  if(cur.undoStack.length>120)cur.undoStack.shift();
+  cur.redoStack.length=0;
+  updateUndoUI();
+}
+function removeStrokeById(page,id){
+  const arr=pageStrokes(page),i=arr.findIndex(s=>s.id===id);
+  if(i>=0)arr.splice(i,1);
+}
+function restoreStrokes(page,items){
+  const arr=pageStrokes(page);
+  [...items].sort((a,b)=>a.index-b.index).forEach(({stroke,index})=>{
+    arr.splice(clamp(index,0,arr.length),0,stroke);
+  });
+}
+function applyAction(action,dir){
+  const cur=S.cur;if(!cur)return;
+  if(action.type==="add"){
+    if(dir==="undo")removeStrokeById(action.page,action.stroke.id);
+    else pageStrokes(action.page).push(action.stroke);
+  }else if(action.type==="erase"){
+    if(dir==="undo")restoreStrokes(action.page,action.items);
+    else action.items.forEach(({stroke})=>removeStrokeById(action.page,stroke.id));
+  }else if(action.type==="clear"){
+    if(dir==="undo")cur.notes.pages[action.page]=action.strokes.slice();
+    else cur.notes.pages[action.page]=[];
+  }else if(action.type==="addMany"){
+    if(dir==="undo")action.strokes.forEach(s=>removeStrokeById(action.page,s.id));
+    else{
+      const have=new Set(pageStrokes(action.page).map(s=>s.id));
+      action.strokes.forEach(s=>{if(!have.has(s.id))pageStrokes(action.page).push(s);});
+    }
+  }else if(action.type==="move"||action.type==="recolor"){
+    const byId=new Map(pageStrokes(action.page).map(s=>[s.id,s]));
+    action.items.forEach(it=>{
+      const s=byId.get(it.id);if(!s)return;
+      if(action.type==="move")s.points=(dir==="undo"?it.before:it.after).map(q=>({x:q.x,y:q.y}));
+      else s.color=dir==="undo"?it.before:it.after;
+    });
+  }
+  redrawInk(action.page);
+  if(cur.selection){
+    const existing=new Set(pageStrokes(cur.selection.page).map(s=>s.id));
+    cur.selection.ids=cur.selection.ids.filter(id=>existing.has(id));
+    if(!cur.selection.ids.length)cur.selection=null;
+    renderSelection();
+    if(toolState.tool==="lasso")buildContextBar();
+  }
+  scheduleSave();updateUndoUI();
+}
+$("#undoBtn").addEventListener("click",()=>{
+  const cur=S.cur;if(!cur||!cur.undoStack.length)return;
+  const a=cur.undoStack.pop();cur.redoStack.push(a);applyAction(a,"undo");
+});
+$("#redoBtn").addEventListener("click",()=>{
+  const cur=S.cur;if(!cur||!cur.redoStack.length)return;
+  const a=cur.redoStack.pop();cur.undoStack.push(a);applyAction(a,"redo");
+});
+$("#moreBtn").addEventListener("click",()=>{
+  const cur=S.cur;if(!cur)return;
+  const has=pageStrokes(cur.page).length>0;
+  openModal(`<h2>${esc(cur.meta.name)}</h2><div class="sheet-actions">
+    <button id="moreFit">${ICONS.fit}جا شدن صفحه در نمایشگر</button>
+    <button id="moreExport">${ICONS.export}خروجی PDF با حاشیه‌نویسی</button>
+    <button id="morePalm">${ICONS.fit}رد کف دست: ${toolState.palmGuard?"روشن":"خاموش"}</button>
+    <button id="moreClear" class="${has?"danger":""}" ${has?"":"disabled style=opacity:.4"}>${ICONS.clear}پاک کردن حاشیه‌های این صفحه</button>
+  </div>`);
+  $("#moreFit").onclick=()=>{closeModal();fitPage();};
+  $("#morePalm").onclick=()=>{
+    toolState.palmGuard=!toolState.palmGuard;
+    saveSettings();closeModal();
+    toast(toolState.palmGuard
+      ?"رد کف دست روشن شد؛ کف دستت خط رو قطع نمی‌کنه"
+      :"رد کف دست خاموش شد؛ رفتار لمسی معمولی برگشت",3600);
+  };
+  $("#moreExport").onclick=()=>{closeModal();exportDoc(cur.meta.id);};
+  $("#moreClear").onclick=()=>{
+    closeModal();
+    const strokes=pageStrokes(cur.page).slice();
+    if(!strokes.length)return;
+    cur.notes.pages[cur.page]=[];
+    pushUndo({type:"clear",page:cur.page,strokes});
+    redrawInk(cur.page);scheduleSave();
+    toast("حاشیه‌های این صفحه پاک شد؛ با «برگردان» برمی‌گرده");
+  };
+});
+
+/* ================= Pointer input + palm rejection =================
+   قلم خازنی مثل انگشت دیده می‌شود (pointerType=touch) و فشار/زاویه
+   ندارد؛ پس هیچ تماسی فقط به‌خاطر اندازه‌اش رد نمی‌شود، چون خود
+   قلم هم ممکن است تماس بزرگ گزارش کند و نوشتن قطع شود. قواعد:
+   - تماس تنها همیشه کار می‌کند؛ اگر بزرگ باشد فقط «مشکوک» است و
+     اگر تقریباً ساکن بماند و دیر بلند شود (استراحت کف دست) اثرش
+     دور انداخته می‌شود. نقطهٔ قلم سریع است و می‌ماند.
+   - تماس دوم وسط نوشتن خط را قطع نمی‌کند و فوری زوم نمی‌شود؛ در
+     انتظار می‌ماند. فقط اگر مثل انگشت دومِ زوم حرکت کرد به زوم
+     دو انگشتی تبدیل می‌شود؛ ساکن ماندن یا بلندشدن یعنی کف دست.
+   - اگر کف دست اول روی صفحه بوده و قلم بعداً رسیده، ژست اول دور
+     انداخته و نوشتن با تماس تازه شروع می‌شود.
+   - از منوی «بیشتر» در ویرایشگر می‌شود رد کف دست را خاموش کرد. */
+const pointers=new Map();
+let gesture=null,spaceDown=false,lastTap=null;
+const palmStats={ignoredLarge:0,ignoredExtra:0,pinchStarts:0,rescues:0,
+  pendingIgnored:0,pinchConversions:0,discardedSuspect:0,last:[]};
+function contactInfo(e){
+  const w=e.width||0,h=e.height||0;
+  return{w,h,max:Math.max(w,h),min:Math.min(w,h)};
+}
+function isLargeContact(e){
+  if(e.pointerType==="pen"||e.pointerType==="mouse")return false;
+  const{w,h,max,min}=contactInfo(e);
+  if(max<=1)return false; /* سافاری اندازه نداده؛ از ترتیب تماس‌ها حدس می‌زنیم */
+  const edge=e.clientX<26||e.clientY<26||
+    e.clientX>window.innerWidth-26||e.clientY>window.innerHeight-26;
+  return max>=70||w*h>=4200||(max>=56&&min>0&&max/min>=2.2)||(edge&&max>=58);
+}
+/* تصمیم‌های خالص رد کف دست (قابل تست جدا از DOM) */
+function shouldRescue(o){
+  if(o.moved>=40)return false;
+  if(o.suspect&&o.age>120)return true;
+  if(o.smaller&&o.moved<28&&o.age>180)return true;
+  if(o.age>650&&o.moved<14)return true;
+  return false;
+}
+function shouldConvertPinch(o){
+  return o.elapsed<900&&o.pendingMoved>16&&(o.distChange>14||o.ownerMoved>16);
+}
+function shouldDiscardSuspect(o){
+  return !!o.suspect&&o.movedDist<10&&o.duration>350;
+}
+function noteContact(e,ignored,why){
+  const c=contactInfo(e);
+  palmStats.last.push({w:Math.round(c.w),h:Math.round(c.h),type:e.pointerType||"",ignored:!!ignored,why:why||""});
+  if(palmStats.last.length>16)palmStats.last.shift();
+  if(ignored&&why==="large")palmStats.ignoredLarge++;
+  if(ignored&&why==="extra")palmStats.ignoredExtra++;
+}
+function activePointers(){
+  return[...pointers.entries()].filter(([,v])=>v.role!=="ignored"&&v.role!=="pending");
+}
+function pageAtPoint(clientX,clientY){
+  const cur=S.cur,r=stage.getBoundingClientRect();
+  const contentY=cur.scrollY+(clientY-r.top);
+  let page=1,best=Infinity;
+  for(let i=1;i<=cur.pdf.numPages;i++){
+    const top=cur.offsets[i],bot=top+cur.heights[i];
+    if(contentY>=top&&contentY<=bot){page=i;break;}
+    const d=contentY<top?top-contentY:contentY-bot;
+    if(d<best){best=d;page=i;}
+  }
+  ensureVisiblePages();
+  let rec=cur.pageEls.get(page);
+  if(!rec){
+    rec=createPageEl(page);
+    cur.pageEls.set(page,rec);
+    positionPages();
+    if(pageStrokes(page).length)redrawInk(page);
+    queueRender(page);
+  }
+  return{page,rec};
+}
+function normPoint(e,rec){
+  const r=rec.el.getBoundingClientRect();
+  return{
+    x:clamp((e.clientX-r.left)/r.width,0,1),
+    y:clamp((e.clientY-r.top)/r.height,0,1)
+  };
+}
+function normPointRaw(e,rec){
+  const r=rec.el.getBoundingClientRect();
+  return{x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height};
+}
+function stagePoint(e){
+  const r=stage.getBoundingClientRect();
+  return{x:e.clientX-r.left,y:e.clientY-r.top};
+}
+function distToSeg(px,py,ax,ay,bx,by){
+  const dx=bx-ax,dy=by-ay,len2=dx*dx+dy*dy;
+  let t=len2?((px-ax)*dx+(py-ay)*dy)/len2:0;t=clamp(t,0,1);
+  return Math.hypot(px-(ax+t*dx),py-(ay+t*dy));
+}
+function eraseAt(p,page){
+  const cur=S.cur,arr=pageStrokes(page);
+  if(!arr.length)return;
+  const aspect=cur.sizes[page].aspect;
+  const radius=toolState.eraserWidth/2/600;
+  const px=p.x,py=p.y/aspect;
+  const hitIdx=[];
+  arr.forEach((s,i)=>{
+    const pts=s.points.map(q=>[q.x,q.y/aspect]);
+    const lim=radius+s.width/2;
+    let hit=false;
+    if(pts.length===1)hit=Math.hypot(px-pts[0][0],py-pts[0][1])<=lim;
+    else for(let j=0;j<pts.length-1&&!hit;j++)
+      hit=distToSeg(px,py,pts[j][0],pts[j][1],pts[j+1][0],pts[j+1][1])<=lim;
+    if(hit)hitIdx.push(i);
+  });
+  if(!hitIdx.length)return;
+  const items=hitIdx.map(i=>({stroke:arr[i],index:i}));
+  cur.notes.pages[page]=arr.filter((_,i)=>!hitIdx.includes(i));
+  gesture.removed.push(...items);
+  redrawInk(page);
+}
+function cancelGesture(){
+  if(!gesture)return;
+  if(gesture.kind==="draw")clearLive(gesture.rec);
+  if(gesture.kind==="erase"&&gesture.removed.length){
+    restoreStrokes(gesture.page,gesture.removed);
+    redrawInk(gesture.page);
+  }
+  if(gesture.kind==="lasso")clearLassoPath();
+  if(gesture.kind==="move"){
+    const byId=new Map(gesture.orig.map(o=>[o.id,o.points]));
+    selectionStrokes().forEach(s=>{
+      const pts=byId.get(s.id);
+      if(pts)s.points=pts.map(q=>({x:q.x,y:q.y}));
+    });
+    redrawInk(gesture.page);renderSelection();
+  }
+  /* تماس‌های در انتظارِ ژست لغوشده دیگر نباید به ژست بعدی بچسبند */
+  for(const v of pointers.values())if(v.role==="pending")v.role="ignored";
+  gesture=null;
+}
+stage.addEventListener("contextmenu",e=>e.preventDefault());
+/* شروع ژست برای تماسِ صاحب کار؛ تماس بزرگِ تنها هم اجازهٔ کار دارد
+   (ممکن است خود قلم خازنی باشد) و فقط «مشکوک» علامت می‌خورد. */
+function startGesture(e){
+  const cur=S.cur;
+  const rec=pointers.get(e.pointerId);
+  if(rec)rec.role="owner";
+  const base={pointerId:e.pointerId,startTime:performance.now(),
+    startClientX:e.clientX,startClientY:e.clientY,movedDist:0,
+    suspect:!!(toolState.palmGuard&&isLargeContact(e))};
+  const t=toolState.tool;
+  if(t==="hand"||spaceDown||e.button===1||e.button===2){
+    gesture={...base,kind:"pan",startX:e.clientX,startY:e.clientY,
+      panX:cur.panX,scrollY:cur.scrollY,
+      downTime:Date.now(),moved:0,
+      samples:[{t:performance.now(),y:e.clientY}]};
+  }else if(t==="eraser"){
+    const{page,rec:pageRec}=pageAtPoint(e.clientX,e.clientY);
+    gesture={...base,kind:"erase",page,rec:pageRec,removed:[],last:normPoint(e,pageRec)};
+    eraseAt(gesture.last,page);
+  }else if(t==="lasso"){
+    const{page,rec:pageRec}=pageAtPoint(e.clientX,e.clientY);
+    const p=normPointRaw(e,pageRec),sel=cur.selection;
+    let moving=false;
+    if(sel&&sel.page===page&&sel.bbox){
+      const padX=14/pageCssW(),padY=14/pageCssH(page),b=sel.bbox;
+      if(p.x>=b.minX-padX&&p.x<=b.maxX+padX&&p.y>=b.minY-padY&&p.y<=b.maxY+padY){
+        gesture={...base,kind:"move",page,rec:pageRec,start:p,bbox:{...b},dx:0,dy:0,moved:false,
+          orig:selectionStrokes().map(s=>({id:s.id,points:s.points.map(q=>({x:q.x,y:q.y}))}))};
+        moving=true;
+      }
+    }
+    if(!moving){
+      clearSelection();
+      gesture={...base,kind:"lasso",page,rec:pageRec,points:[p],screen:[stagePoint(e)]};
+      drawLassoPath(gesture.screen);
+    }
+  }else{
+    const{page,rec:pageRec}=pageAtPoint(e.clientX,e.clientY);
+    const isPen=t==="pen";
+    const stroke={
+      id:uid(),tool:t,
+      color:isPen?toolState.penColor:toolState.hlColor,
+      width:(isPen?toolState.penWidth:toolState.hlWidth)/600,
+      points:[normPoint(e,pageRec)]
+    };
+    gesture={...base,kind:"draw",page,rec:pageRec,stroke,straight:t==="hl"&&toolState.hlStraight};
+    beginLive(gesture);
+  }
+}
+function startPinch(idA,idB){
+  const cur=S.cur,a=pointers.get(idA),b=pointers.get(idB);
+  if(!a||!b)return false;
+  a.role="pinch";b.role="pinch";
+  gesture={
+    kind:"pinch",ids:[idA,idB],
+    startDist:Math.max(10,Math.hypot(a.x-b.x,a.y-b.y)),
+    startZoom:cur.zoom,
+    anchor:captureAnchor((a.x+b.x)/2,(a.y+b.y)/2)
+  };
+  palmStats.pinchStarts++;
+  cur.pinching=true;
+  return true;
+}
+stage.addEventListener("pointerdown",e=>{
+  const cur=S.cur;if(!cur)return;
+  e.preventDefault();
+  cancelScrollMotion();
+  try{stage.setPointerCapture(e.pointerId);}catch(err){}
+  const c=contactInfo(e);
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,role:"candidate",
+    w:c.w,h:c.h,max:c.max,downTime:performance.now()});
+  noteContact(e,false,"");
+  /* قلم واقعی همیشه اولویت دارد و تماس لمسی قبلی را کنار می‌زند. */
+  if(e.pointerType==="pen"&&gesture&&gesture.kind!=="pinch"&&gesture.pointerId!==e.pointerId){
+    cancelGesture();
+    for(const[id,v]of pointers)if(id!==e.pointerId)v.role="ignored";
+  }
+  if(!gesture){startGesture(e);return;}
+  if(gesture.kind==="pinch"||gesture.kind==="ignore"){
+    pointers.get(e.pointerId).role="ignored";
+    noteContact(e,true,"extra");
+    return;
+  }
+  const writing=["draw","erase","lasso","move"].includes(gesture.kind);
+  if(toolState.palmGuard&&writing&&e.pointerType!=="pen"){
+    const age=performance.now()-(gesture.startTime||0);
+    const moved=gesture.movedDist||0;
+    const first=pointers.get(gesture.pointerId);
+    const smaller=!!(first&&first.max>1&&c.max>1&&c.max<first.max*0.75);
+    if(shouldRescue({age,moved,suspect:gesture.suspect,smaller})){
+      /* کف دست اول آمده و حالا قلم رسیده: ژست اول دور انداخته
+         می‌شود و نوشتن با تماس تازه شروع می‌شود. */
+      const oldId=gesture.pointerId;
+      cancelGesture();
+      if(pointers.has(oldId))pointers.get(oldId).role="ignored";
+      palmStats.rescues++;
+      noteContact(e,false,"palm-first-rescue");
+      startGesture(e);
+      return;
+    }
+    /* تماس دوم وسط نوشتن فعلاً «در انتظار» است: خط با قلم ادامه
+       پیدا می‌کند. اگر تماس دوم مثل انگشت دومِ زوم حرکت کرد، آن
+       وقت به زوم دو انگشتی تبدیل می‌شود؛ اگر ساکن ماند یا بلند
+       شد، کف دست بوده و هیچ اتفاقی نمی‌افتد. */
+    const owner=pointers.get(gesture.pointerId);
+    const rec=pointers.get(e.pointerId);
+    rec.role="pending";
+    rec.pendingSince=performance.now();
+    rec.startX=e.clientX;rec.startY=e.clientY;
+    rec.ownerStartX=owner?owner.x:e.clientX;
+    rec.ownerStartY=owner?owner.y:e.clientY;
+    rec.startDist=owner?Math.hypot(owner.x-e.clientX,owner.y-e.clientY):0;
+    noteContact(e,true,"pending");
+    return;
+  }
+  /* ابزار دست، یا رد کف دست خاموش: رفتار کلاسیک دو انگشتی. */
+  const ownerId=gesture.pointerId;
+  cancelGesture();
+  if(!startPinch(ownerId,e.pointerId)){
+    pointers.get(e.pointerId).role="ignored";
+  }
+});
+stage.addEventListener("pointermove",e=>{
+  const cur=S.cur;if(!cur||!pointers.has(e.pointerId))return;
+  const rec=pointers.get(e.pointerId);
+  rec.x=e.clientX;rec.y=e.clientY;
+  if(rec.role==="ignored")return;
+  if(rec.role==="pending"){
+    if(!gesture||gesture.pointerId===undefined){rec.role="ignored";return;}
+    const owner=pointers.get(gesture.pointerId);
+    if(!owner){rec.role="ignored";return;}
+    const elapsed=performance.now()-(rec.pendingSince||0);
+    const pendingMoved=Math.hypot(e.clientX-rec.startX,e.clientY-rec.startY);
+    const ownerMoved=Math.hypot(owner.x-rec.ownerStartX,owner.y-rec.ownerStartY);
+    const distNow=Math.hypot(owner.x-e.clientX,owner.y-e.clientY);
+    if(shouldConvertPinch({pendingMoved,ownerMoved,
+        distChange:Math.abs(distNow-(rec.startDist||distNow)),elapsed})){
+      const ownerId=gesture.pointerId;
+      cancelGesture();
+      palmStats.pinchConversions++;
+      startPinch(ownerId,e.pointerId);
+    }else if(elapsed>900){
+      rec.role="ignored"; /* ساکن ماند: کف دست است */
+      palmStats.pendingIgnored++;
+    }
+    return;
+  }
+  if(!gesture||gesture.kind==="ignore")return;
+  if(gesture.kind==="pinch"){
+    if(!gesture.ids.includes(e.pointerId))return;
+    const a=pointers.get(gesture.ids[0]),b=pointers.get(gesture.ids[1]);
+    if(!a||!b)return;
+    const dist=Math.max(10,Math.hypot(a.x-b.x,a.y-b.y));
+    const r=stage.getBoundingClientRect();
+    zoomToAnchor(
+      gesture.startZoom*dist/gesture.startDist,
+      gesture.anchor,
+      (a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top
+    );
+    return;
+  }
+  if(gesture.pointerId!==e.pointerId)return;
+  gesture.movedDist=Math.max(gesture.movedDist||0,
+    Math.hypot(e.clientX-(gesture.startClientX||e.clientX),e.clientY-(gesture.startClientY||e.clientY)));
+  const events=e.getCoalescedEvents?e.getCoalescedEvents():[e];
+  if(gesture.kind==="lasso"){
+    for(const ev of events){
+      const sp=stagePoint(ev),last=gesture.screen[gesture.screen.length-1];
+      if(Math.hypot(sp.x-last.x,sp.y-last.y)>=2.5){
+        gesture.screen.push(sp);
+        gesture.points.push(normPointRaw(ev,gesture.rec));
+      }
+    }
+    drawLassoPath(gesture.screen);
+  }else if(gesture.kind==="move"){
+    const p=normPointRaw(e,gesture.rec);
+    const dx=clamp(p.x-gesture.start.x,-gesture.bbox.minX,1-gesture.bbox.maxX);
+    const dy=clamp(p.y-gesture.start.y,-gesture.bbox.minY,1-gesture.bbox.maxY);
+    gesture.dx=dx;gesture.dy=dy;
+    if(Math.abs(dx)>0.0005||Math.abs(dy)>0.0005)gesture.moved=true;
+    const byId=new Map(gesture.orig.map(o=>[o.id,o.points]));
+    selectionStrokes().forEach(s=>{
+      const pts=byId.get(s.id);
+      if(pts)s.points=pts.map(q=>({x:q.x+dx,y:q.y+dy}));
+    });
+    redrawInk(gesture.page);renderSelection();
+  }else if(gesture.kind==="draw"){
+    if(gesture.straight)updateStraightLive(gesture,normPoint(e,gesture.rec));
+    else for(const ev of events)extendLive(gesture,normPoint(ev,gesture.rec));
+  }else if(gesture.kind==="erase"){
+    const aspect=cur.sizes[gesture.page].aspect;
+    for(const ev of events){
+      const p=normPoint(ev,gesture.rec),last=gesture.last;
+      const steps=Math.max(1,Math.ceil(Math.hypot(p.x-last.x,(p.y-last.y)/aspect)/0.01));
+      for(let i=1;i<=steps;i++)
+        eraseAt({x:last.x+(p.x-last.x)*i/steps,y:last.y+(p.y-last.y)*i/steps},gesture.page);
+      gesture.last=p;
+    }
+  }else if(gesture.kind==="pan"){
+    const dx=e.clientX-gesture.startX,dy=e.clientY-gesture.startY;
+    gesture.moved=Math.max(gesture.moved,Math.hypot(dx,dy));
+    cur.panX=gesture.panX+dx;
+    cur.scrollY=gesture.scrollY-dy;
+    const now=performance.now();
+    gesture.samples.push({t:now,y:e.clientY});
+    while(gesture.samples.length>2&&now-gesture.samples[0].t>120)gesture.samples.shift();
+    onScroll();
+  }
+});
+function endPointer(e){
+  const cur=S.cur;
+  const rec=pointers.get(e.pointerId);
+  pointers.delete(e.pointerId);
+  if(!cur||!gesture)return;
+  /* بلندشدن کف دست یا تماس در انتظار، خط را تمام نمی‌کند. */
+  if(rec&&(rec.role==="ignored"||rec.role==="pending")){
+    if(rec.role==="pending")palmStats.pendingIgnored++;
+    return;
+  }
+  if(gesture.kind==="pinch"){
+    if(gesture.ids.includes(e.pointerId)){
+      cur.pinching=false;
+      scheduleRenderSettle(60);
+      for(const v of pointers.values())if(v.role!=="ignored")v.role="ignored";
+      gesture=activePointers().length?{kind:"ignore"}:null;
+      if(gesture&&!pointers.size)gesture=null;
+    }
+    return;
+  }
+  if(gesture.kind==="ignore"){
+    if(!activePointers().length)gesture=null;
+    return;
+  }
+  if(gesture.pointerId!==e.pointerId)return;
+  for(const v of pointers.values())if(v.role==="pending")v.role="ignored";
+  const g=gesture;gesture=null;
+  const duration=performance.now()-(g.startTime||0);
+  if(g.kind==="lasso"){
+    clearLassoPath();
+    const poly=g.points;
+    if(poly.length>=3){
+      const xs=poly.map(q=>q.x),ys=poly.map(q=>q.y);
+      const w=Math.max(...xs)-Math.min(...xs),h=Math.max(...ys)-Math.min(...ys);
+      if(w>0.01||h>0.01){
+        const ids=pageStrokes(g.page).filter(s=>strokeInLasso(s,poly)).map(s=>s.id);
+        if(ids.length){
+          setSelection(g.page,ids);
+          toast(faNum(ids.length)+" نوشته انتخاب شد؛ بکشش تا جابه‌جا بشه");
+        }else toast("چیزی انتخاب نشد؛ دور نوشته‌ها حلقه بکش");
+      }
+    }
+  }else if(g.kind==="move"){
+    if(g.moved){
+      const byId=new Map(selectionStrokes().map(s=>[s.id,s]));
+      const items=g.orig.filter(o=>byId.has(o.id)).map(o=>({
+        id:o.id,before:o.points,
+        after:byId.get(o.id).points.map(q=>({x:q.x,y:q.y}))
+      }));
+      if(items.length){pushUndo({type:"move",page:g.page,items});scheduleSave();}
+    }
+    renderSelection();
+  }else if(g.kind==="draw"){
+    if(shouldDiscardSuspect({suspect:g.suspect,movedDist:g.movedDist||0,duration})){
+      /* تماس بزرگ و تقریباً ساکن که دیر بلند شد = استراحت کف دست،
+         نه نقطهٔ قلم؛ نقطهٔ قلم سریع زده و برداشته می‌شود. */
+      clearLive(g.rec);
+      palmStats.discardedSuspect++;
+    }else{
+      commitLive(g);
+      pageStrokes(g.page).push(g.stroke);
+      pushUndo({type:"add",page:g.page,stroke:g.stroke});
+      scheduleSave();
+    }
+  }else if(g.kind==="erase"){
+    if(g.suspect&&(g.movedDist||0)<18&&duration>300&&g.removed.length){
+      restoreStrokes(g.page,g.removed);
+      redrawInk(g.page);
+      palmStats.discardedSuspect++;
+    }else if(g.removed.length){
+      pushUndo({type:"erase",page:g.page,items:g.removed});
+      scheduleSave();
+    }
+  }else if(g.kind==="pan"){
+    const now=performance.now();
+    let v=0;
+    const s0=g.samples[0];
+    if(s0&&now-s0.t>16)v=-(e.clientY-s0.y)/(now-s0.t);
+    if(g.moved>=9&&Math.abs(v)>0.08){
+      startMomentum(clamp(v,-4,4));
+    }else if(toolState.tool==="hand"){
+      const tNow=Date.now();
+      if(g.moved<9&&tNow-g.downTime<320){
+        if(lastTap&&tNow-lastTap.time<380&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<44){
+          lastTap=null;
+          if(cur.zoom>1.15)fitPage();else setZoom(2.1,e.clientX,e.clientY);
+        }else lastTap={time:tNow,x:e.clientX,y:e.clientY};
+      }
+    }
+  }
+}
+stage.addEventListener("pointerup",endPointer);
+stage.addEventListener("pointercancel",e=>{
+  const rec=pointers.get(e.pointerId);
+  pointers.delete(e.pointerId);
+  const cur=S.cur;
+  if(rec&&(rec.role==="ignored"||rec.role==="pending"))return;
+  if(gesture&&gesture.kind==="pinch"){
+    if(gesture.ids.includes(e.pointerId)){
+      gesture=null;
+      for(const v of pointers.values())v.role="ignored";
+      if(cur){cur.pinching=false;scheduleRenderSettle(60);}
+    }
+  }else if(gesture&&gesture.pointerId===e.pointerId)cancelGesture();
+});
+stage.addEventListener("wheel",e=>{
+  const cur=S.cur;if(!cur)return;
+  e.preventDefault();
+  cancelScrollMotion();
+  if(e.ctrlKey||e.metaKey){
+    setZoom(cur.zoom*Math.exp(-e.deltaY*0.0016),e.clientX,e.clientY);
+  }else{
+    const f=e.deltaMode===1?33:e.deltaMode===2?stageSize().H:1;
+    cur.scrollY+=e.deltaY*f;
+    cur.panX-=e.deltaX*f;
+    onScroll();
+  }
+},{passive:false});
+
+/* ================= Export ================= */
+function hexRgb(hex){
+  const n=parseInt(hex.slice(1),16);
+  return PDFLib.rgb(((n>>16)&255)/255,((n>>8)&255)/255,(n&255)/255);
+}
+function displayToPdf(u,v,W,H,rot){
+  switch(rot){
+    case 90:return{x:v*W,y:u*H};
+    case 180:return{x:(1-u)*W,y:v*H};
+    case 270:return{x:(1-v)*W,y:(1-u)*H};
+    default:return{x:u*W,y:(1-v)*H};
+  }
+}
+function simplifyPts(pts,dispW,dispH){
+  if(pts.length<=2)return pts;
+  const out=[pts[0]];let last=pts[0];
+  for(let i=1;i<pts.length-1;i++){
+    const p=pts[i];
+    if(Math.hypot((p.x-last.x)*dispW,(p.y-last.y)*dispH)>=0.7){out.push(p);last=p;}
+  }
+  out.push(pts[pts.length-1]);
+  return out;
+}
+async function exportDoc(id){
+  if(!window.PDFLib){toast("ابزار خروجی لود نشد؛ صفحه رو تازه کن");return;}
+  busy(true,"در حال آماده‌کردن خروجی…");
+  try{
+    let meta,notes,fileRec;
+    if(S.cur&&S.cur.meta.id===id){
+      clearTimeout(S.cur.saveTimer);
+      await saveNotes().catch(()=>{});
+      meta=S.cur.meta;notes=S.cur.notes;
+      fileRec=await idbGet("files",id);
+    }else{
+      [meta,fileRec,notes]=await Promise.all([idbGet("meta",id),idbGet("files",id),idbGet("notes",id)]);
+    }
+    if(!meta||!fileRec)throw new Error("missing");
+    const bytes=new Uint8Array(await fileBytes(fileRec));
+    const doc=await PDFLib.PDFDocument.load(bytes);
+    const pages=doc.getPages();
+    const pagesNotes=(notes&&notes.pages)||{};
+    pages.forEach((page,idx)=>{
+      const strokes=pagesNotes[idx+1]||[];
+      if(!strokes.length)return;
+      const crop=page.getCropBox();
+      const W=crop.width,H=crop.height;
+      const rot=((page.getRotation().angle%360)+360)%360;
+      const dispW=(rot===90||rot===270)?H:W;
+      const dispH=(rot===90||rot===270)?W:H;
+      for(const s of strokes){
+        const color=hexRgb(s.color);
+        const opacity=s.tool==="hl"?0.38:1;
+        const thickness=Math.max(0.4,s.width*dispW);
+        const pts=simplifyPts(s.points,dispW,dispH)
+          .map(p=>{const q=displayToPdf(p.x,p.y,W,H,rot);return{x:q.x+crop.x,y:q.y+crop.y};});
+        if(pts.length===1){
+          page.drawCircle({x:pts[0].x,y:pts[0].y,size:thickness/2,color,opacity});
+        }else{
+          for(let i=0;i<pts.length-1;i++){
+            page.drawLine({
+              start:pts[i],end:pts[i+1],thickness,color,opacity,
+              lineCap:PDFLib.LineCapStyle.Round
+            });
+          }
+        }
+      }
+    });
+    try{doc.setTitle(meta.name);doc.setModificationDate(new Date());}catch(e){}
+    const out=await doc.save();
+    const blob=new Blob([out],{type:"application/pdf"});
+    const safeName=(meta.name.replace(/[\\/:*?"<>|]/g," ").trim()||"document");
+    const fileName=safeName+" - حاشیه‌نویسی.pdf";
+    busy(false);
+    const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||
+      (navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+    let shared=false;
+    if(isIOS&&navigator.canShare){
+      const file=new File([blob],fileName,{type:"application/pdf"});
+      if(navigator.canShare({files:[file]})){
+        try{await navigator.share({files:[file],title:fileName});shared=true;}
+        catch(e){if(e&&e.name==="AbortError")return;}
+      }
+    }
+    if(!shared){
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement("a");
+      a.href=url;a.download=fileName;
+      document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),4000);
+      toast("خروجی دانلود شد");
+    }
+  }catch(e){
+    busy(false);
+    const msg=String(e&&e.message||"");
+    toast(/encrypt/i.test(msg)?"این PDF رمز داره و خروجی گرفته نمی‌شه":"خروجی گرفته نشد؛ دوباره تلاش کن",3800);
+  }
+}
+$("#exportBtn").addEventListener("click",()=>{if(S.cur)exportDoc(S.cur.meta.id);});
+
+/* ================= Keyboard ================= */
+window.addEventListener("keydown",e=>{
+  const typing=/INPUT|TEXTAREA/.test(document.activeElement&&document.activeElement.tagName||"");
+  if(e.key==="Escape"){
+    if($("#modalWrap").classList.contains("on")){closeModal();return;}
+    if($("#drawer").classList.contains("on")){closeDrawer();return;}
+    if(S.cur&&S.cur.selection){clearSelection();return;}
+  }
+  if(typing||!S.cur||!$("#editor").classList.contains("on"))return;
+  if(e.code==="Space"){spaceDown=true;stage.classList.add("hand");e.preventDefault();return;}
+  if((e.ctrlKey||e.metaKey)&&e.code==="KeyZ"){
+    e.preventDefault();
+    (e.shiftKey?$("#redoBtn"):$("#undoBtn")).click();return;
+  }
+  if((e.ctrlKey||e.metaKey)&&e.code==="KeyY"){e.preventDefault();$("#redoBtn").click();return;}
+  if((e.ctrlKey||e.metaKey)&&e.code==="KeyD"&&S.cur.selection){e.preventDefault();copySelection();return;}
+  if((e.key==="Delete"||e.key==="Backspace")&&S.cur.selection){e.preventDefault();deleteSelection();return;}
+  switch(e.code){
+    case "ArrowLeft":goPage(S.cur.page+1);break;
+    case "ArrowRight":goPage(S.cur.page-1);break;
+    case "ArrowDown":case "PageDown":animateScrollTo(S.cur.scrollY+stageSize().H*0.85);break;
+    case "ArrowUp":case "PageUp":animateScrollTo(S.cur.scrollY-stageSize().H*0.85);break;
+    case "Home":goPage(1);break;
+    case "End":goPage(S.cur.pdf.numPages);break;
+    case "Equal":case "NumpadAdd":setZoom(S.cur.zoom*1.25);break;
+    case "Minus":case "NumpadSubtract":setZoom(S.cur.zoom/1.25);break;
+    case "Digit0":fitPage();break;
+    case "KeyP":setTool("pen");break;
+    case "KeyH":setTool("hl");break;
+    case "KeyE":setTool("eraser");break;
+    case "KeyL":setTool("lasso");break;
+    case "KeyV":setTool("hand");break;
+  }
+});
+window.addEventListener("keyup",e=>{
+  if(e.code==="Space"){spaceDown=false;if(toolState.tool!=="hand")stage.classList.remove("hand");}
+});
+
+/* ================= آفلاین و ماندگاری =================
+   برنامه روی هاست مستقیم منتشر می‌شود (index.html و sw.js در ریشه،
+   مثلاً GitHub Pages در /Pdf-notes/)؛ سرویس‌ورکر کنار index است تا
+   scope‌اش کل برنامه باشد و همهٔ مسیرها نسبی‌اند.
+   سه حالتی که روی آیپد فایل‌ها را «پاک‌شده» نشان می‌دهد و آفلاین
+   را خراب می‌کند، و راهنمای زیر هر سه را صریح می‌گوید:
+   ۱) برنامه داخل قابِ یک صفحهٔ دیگر باز شده باشد (مثلاً نمای
+      اشتراکی Muse): حافظه‌اش موقت است و سرویس‌ورکر هم آنجا
+      فعال نمی‌شود؛ فقط لینک مستقیم هاست ملاک است.
+   ۲) آیکن قدیمی صفحهٔ اصلی به آدرس قبلی اشاره کند: هر بار حافظهٔ
+      جدا می‌سازد. آیکن باید حذف و از همین صفحه دوباره ساخته شود.
+   ۳) کتابخانهٔ تب سافاری و آیکن صفحهٔ اصلی دو حافظهٔ جدا هستند. */
+const SHELL_CACHE="pdf-notes-shell-v7";
+const STD_FONTS=[
+  "FoxitDingbats.pfb","FoxitFixed.pfb","FoxitFixedBold.pfb","FoxitFixedBoldItalic.pfb",
+  "FoxitFixedItalic.pfb","FoxitSerif.pfb","FoxitSerifBold.pfb","FoxitSerifBoldItalic.pfb",
+  "FoxitSerifItalic.pfb","FoxitSymbol.pfb","LiberationSans-Bold.ttf",
+  "LiberationSans-BoldItalic.ttf","LiberationSans-Italic.ttf","LiberationSans-Regular.ttf"
+];
+const SHELL_URLS=[
+  "./","index.html","manifest.webmanifest","assets/Vazirmatn.woff2",
+  "assets/pdf.min.js","assets/pdf.worker.min.js","assets/pdf-lib.min.js",
+  "assets/icon-180.png","assets/icon-192.png","assets/icon-512.png",
+  ...STD_FONTS.map(f=>"assets/standard_fonts/"+f)
+];
+let offlineReady=false,storagePersisted=null,swState="unknown";
+function isStandalone(){
+  return (window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches)||
+    window.navigator.standalone===true;
+}
+function isEmbedded(){
+  try{return window.top!==window.self;}catch(e){return true;}
+}
+function updateOfflineUI(){
+  const chip=$("#offlineChip");if(!chip)return;
+  const online=navigator.onLine!==false;
+  const standalone=isStandalone();
+  const embedded=isEmbedded();
+  chip.hidden=false;
+  chip.classList.toggle("offline",!online);
+  chip.classList.toggle("ready",offlineReady&&!embedded&&!storageWiped);
+  chip.classList.toggle("warn",embedded||storageWiped||swState==="failed");
+  $("#offlineText").textContent=storageWiped
+    ?"فایل‌هایی که قبلاً اینجا بودن از حافظهٔ مرورگر پاک شدن. اگه فایل پشتیبان داری از «بازیابی پشتیبان» برگردونشون؛ و برای اینکه دوباره پیش نیاد، برنامه رو از لینک مستقیمش باز کن، آیکن قدیمی صفحهٔ اصلی رو حذف کن و از همین صفحه دوباره Add to Home Screen بزن."
+    :embedded
+      ?"این نما داخل یه صفحهٔ دیگه باز شده؛ اینجا فایل‌ها بعد از بستن پاک می‌شن و آفلاین هم کار نمی‌کنه. برنامه رو از لینک مستقیمش توی سافاری باز کن و از همون‌جا به صفحهٔ اصلی اضافه‌اش کن."
+      :!online
+        ?"آفلاین هستی و برنامه باز شده — نوشتن، ذخیره و خروجی روی همین دستگاه کار می‌کنه؛ فیلترشکن لازم نیست."
+        :swState==="failed"
+          ?"آفلاین روی این آدرس فعال نشد. برنامه رو از لینک مستقیمش توی سافاری باز کن، آیکن قدیمی صفحهٔ اصلی رو حذف کن و از همین صفحه دوباره Add to Home Screen بزن؛ بعد یه بار با اینترنت از آیکن تازه بازش کن."
+          :offlineReady&&standalone
+            ?"آفلاین آماده‌ست و از آیکن صفحهٔ اصلی باز شدی. فایل‌ها و نوشته‌ها همین‌جا می‌مونن؛ همیشه از همین آیکن باز کن، نه از سافاری. هر چند وقت یه بار هم از کتابخانه پشتیبان بگیر."
+            :offlineReady
+              ?"آفلاین آماده‌ست، ولی الان داخل سافاری هستی، نه از آیکن. آیکن قدیمی صفحهٔ اصلی رو حذف کن، از Share همین صفحه Add to Home Screen رو بزن و بعدش همیشه از آیکن تازه باز کن؛ کتابخانهٔ سافاری و آیکن جدا هستن."
+              :"در حال آماده‌سازی برای آفلاین… یه بار با اینترنت همین صفحه رو باز نگه دار تا آماده بشه؛ بعدش برای باز شدن و نوشتن اینترنت لازم نیست.";
+}
+async function refreshOfflineReady(){
+  if(!("caches" in window)){offlineReady=false;updateOfflineUI();return;}
+  try{
+    const cache=await caches.open(SHELL_CACHE);
+    const[app,lib,worker]=await Promise.all([
+      cache.match("index.html",{ignoreSearch:true}),
+      cache.match("assets/pdf.min.js",{ignoreSearch:true}),
+      cache.match("assets/pdf.worker.min.js",{ignoreSearch:true})
+    ]);
+    const controlled=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);
+    offlineReady=!!(app&&lib&&worker&&(controlled||swState==="active"));
+  }catch(e){offlineReady=false;}
+  updateOfflineUI();
+}
+async function setupOffline(){
+  updateOfflineUI();
+  window.addEventListener("offline",()=>{
+    updateOfflineUI();
+    toast("اینترنت قطع شد؛ نوشتن و ذخیره روی دستگاه ادامه داره",3400);
+  });
+  window.addEventListener("online",updateOfflineUI);
+  if(navigator.storage&&navigator.storage.persist){
+    try{
+      storagePersisted=await navigator.storage.persisted();
+      if(!storagePersisted)storagePersisted=await navigator.storage.persist();
+    }catch(e){}
+  }
+  if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){
+    const hadController=!!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener("controllerchange",()=>{
+      swState="active";
+      refreshOfflineReady();
+      if(hadController)toast("نسخهٔ تازهٔ برنامه آماده‌ست؛ دفعهٔ بعد که بازش کنی اعمال می‌شه",4200);
+    });
+    try{
+      /* سرویس‌ورکر در ریشه کنار index.html است؛ scope پیش‌فرضش پوشهٔ
+         خودش است، پس زیرمسیر /Pdf-notes/ هم درست پوشش داده می‌شود. */
+      let reg=null;
+      try{
+        reg=await navigator.serviceWorker.register(
+          new URL("sw.js",document.baseURI).href);
+      }catch(e1){
+        /* فقط وقتی فایل ریشه در دسترس نیست (مثلاً پیش‌نمایش Muse که
+           فقط index.html و assets/ را سرو می‌کند) نسخهٔ داخل assets
+           ثبت می‌شود تا پوسته کش شود؛ روی هاست مستقیم همیشه نسخهٔ
+           ریشه ثبت می‌شود. */
+        reg=await navigator.serviceWorker.register(
+          new URL("assets/sw.js",document.baseURI).href,
+          {scope:new URL("assets/",document.baseURI).href});
+      }
+      /* ثبت قدیمی داخل assets (از نسخه‌های قبلی) روی هاست مستقیم
+         نباید بماند و صفحه را با کش کهنه کنترل کند. */
+      if(reg&&reg.scope&&!reg.scope.endsWith("/assets/")&&
+         navigator.serviceWorker.getRegistrations){
+        const regs=await navigator.serviceWorker.getRegistrations().catch(()=>[]);
+        await Promise.all(regs
+          .filter(r=>r.scope!==reg.scope&&r.scope.endsWith("/assets/"))
+          .map(r=>r.unregister().catch(()=>false)));
+      }
+      if(reg&&reg.update)reg.update().catch(()=>{});
+      if(navigator.serviceWorker.ready)await navigator.serviceWorker.ready;
+      swState=(reg&&(reg.active||reg.waiting||reg.installing))?"active":"failed";
+    }catch(e){
+      /* ثبت نشد: آفلاین روی این آدرس ممکن نیست و راهنما صریح می‌گوید */
+      swState="failed";
+    }
+  }else{
+    swState="failed";
+  }
+  /* پوسته را از خود صفحه هم در کش بگذار تا اولین بازشدنِ بعدی کامل
+     باشد؛ حتی اگر سرویس‌ورکر هنوز صفحه را کنترل نمی‌کند. */
+  if("caches" in window&&navigator.onLine!==false){
+    try{
+      const cache=await caches.open(SHELL_CACHE);
+      await Promise.all(SHELL_URLS.map(async u=>{
+        const hit=await cache.match(u,{ignoreSearch:true}).catch(()=>null);
+        if(!hit)await cache.add(u).catch(()=>{});
+      }));
+    }catch(e){}
+  }
+  refreshOfflineReady();
+}
+
+/* ================= Init ================= */
+window.__pdfNotes={importFiles,openDoc,closeDoc,exportDoc,exportBackup,importBackup,goPage,redrawInk,setTool,copySelection,deleteSelection,clearSelection,state:S,toolState,palmStats,isLargeContact,shouldRescue,shouldConvertPinch,shouldDiscardSuspect,bytesToBase64,base64ToBytes};
+loadSettings();
+loadLibrary();
+setupOffline();
+</script>
+</body>
+</html>
