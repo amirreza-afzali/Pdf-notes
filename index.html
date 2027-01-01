@@ -184,6 +184,7 @@
   }
   .btn-soft:active{transform:scale(.97)}
   .offline-chip.offline .dot{background:#ff9f0a}
+  .offline-chip.slow .dot{background:#ff9f0a}
   /* ---------- صفحهٔ اول: یادداشت‌ها و دسته‌بندی‌ها ---------- */
   .home-top{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:16px}
   .home-top h1{font-size:32px;font-weight:800;margin:0;letter-spacing:-.2px;line-height:1.3}
@@ -894,7 +895,7 @@
         </button>
       </div>
     </header>
-    <div class="offline-chip glass" id="offlineChip" hidden><i class="dot"></i><span id="offlineText"></span><button class="install-btn" id="installBtn" type="button" hidden>نصب برنامه</button></div>
+    <div class="offline-chip glass" id="offlineChip" hidden><i class="dot"></i><span id="offlineText"></span><button class="install-btn" id="installBtn" type="button" hidden>نصب برنامه</button><button class="install-btn" id="offlineRetryBtn" type="button" hidden>تلاش دوباره</button></div>
     <div class="home-layout">
       <aside class="cats glass" id="catBar" aria-label="دسته‌بندی‌ها"></aside>
       <main class="home-main">
@@ -1271,6 +1272,8 @@ fa:{
   offlineReadyIos:"آفلاین آماده‌ست، ولی الان داخل مرورگری، نه از آیکن برنامه. اگه آیکن قدیمی داری اول حذفش کن، بعد {hint} و بعدش همیشه از آیکن تازه باز کن؛ کتابخانهٔ مرورگر و آیکن جدا هستن.",
   offlineReadyBrowser:"آفلاین آماده‌ست و الان داخل مرورگری. برای اینکه مثل یه برنامهٔ جدا با آیکن خودش باز بشه، {hint}؛ فایل‌ها و نوشته‌هات همین‌جا می‌مونن.",
   offlinePreparing:"در حال آماده‌سازی برای آفلاین… یه بار با اینترنت همین صفحه رو باز نگه دار تا آماده بشه؛ بعدش برای باز شدن و نوشتن اینترنت لازم نیست.",
+  offlineSlow:"آماده‌سازی آفلاین بیشتر از معمول طول کشید یا کامل نشد؛ برنامه همین حالا قابل استفاده‌ست و نوشته‌ها روی دستگاه ذخیره می‌شن. اینترنت رو چک کن و «تلاش دوباره» رو بزن، یا همین صفحه رو با اینترنت باز نگه دار؛ آماده که بشه همین‌جا می‌نویسه.",
+  offlineRetry:"تلاش دوباره",
   offlineToast:"اینترنت قطع شد؛ نوشتن و ذخیره روی دستگاه ادامه داره",
   updateReadyToast:"نسخهٔ تازهٔ برنامه آماده‌ست؛ دفعهٔ بعد که بازش کنی اعمال می‌شه",
   langMenu:"زبان: English"
@@ -1414,6 +1417,8 @@ en:{
   offlineReadyIos:"Offline is ready, but you're in the browser, not the app icon. If you have an old icon, delete it first, then {hint}, and always open from the new icon after that; the browser library and the icon are separate.",
   offlineReadyBrowser:"Offline is ready and you're in the browser. To open it like a separate app with its own icon, {hint}; your files and writing stay here.",
   offlinePreparing:"Preparing for offline… keep this page open once with internet until it's ready; after that, opening and writing need no internet.",
+  offlineSlow:"Offline preparation is taking longer than usual or didn't finish; the app is usable right now and your writing is saved on this device. Check your internet and tap \u201CTry again\u201D, or keep this page open with internet; it will say here when it's ready.",
+  offlineRetry:"Try again",
   offlineToast:"Internet disconnected; writing and saving on the device continue",
   updateReadyToast:"A fresh version of the app is ready; it applies next time you open it",
   langMenu:"Language: فارسی"
@@ -1472,7 +1477,7 @@ function applyLanguage(lang,opts){
   const setTitle=(id,key)=>{const el=document.getElementById(id);if(el)el.title=t(key);};
   setText("libTitle","notes");setText("blankBtnText","blankNotebook");
   setText("emptyBlankBtn","blankNotebook");setText("addBtnText","addPdf");
-  setText("installBtn","installApp");setText("emptyTitle","noNotesYet");
+  setText("installBtn","installApp");setText("offlineRetryBtn","offlineRetry");setText("emptyTitle","noNotesYet");
   setText("emptyText","noNotesText");setText("emptyAddText","choosePdf");
   setText("backupBtnText","backup");setText("restoreBtnText","restoreBackup");
   setText("changelogBtnText","changelog");setText("aboutBtnText","about");
@@ -2244,8 +2249,13 @@ function docMenu(d){
    CHANGELOG.md ریپازیتوری هم هست و با هر نسخه به‌روز می‌شود. شمارهٔ
    کش آفلاین (SHELL_CACHE) جدا از شمارهٔ نسخه است و فقط برای تازه‌شدن
    کش بالا می‌رود. */
-const APP_VERSION="1.11";
+const APP_VERSION="1.12";
 const CHANGELOG=[
+  {v:"1.12",title:"رفع گیر کردن آماده‌سازی آفلاین",items:[
+    "وضعیت «در حال آماده‌سازی برای آفلاین» دیگر روی آیپد گیر نمی‌کند: اگر گرفتن یک فایل پوسته طول بکشد یا گیر کند، آماده‌سازی متوقف نمی‌شود و بقیهٔ فایل‌ها ادامه پیدا می‌کنند.",
+    "اگر آماده‌سازی بیشتر از معمول طول بکشد یا کامل نشود، به‌جای ماندن روی «در حال آماده‌سازی» پیام روشن نشان داده می‌شود و دکمهٔ «تلاش دوباره» هست؛ برنامه در تمام این مدت قابل استفاده است و با برگشت اینترنت خودکار دوباره تلاش می‌شود.",
+    "هیچ قابلیت و داده‌ای عوض نشد؛ فایل‌ها، نوشته‌ها، ذخیره‌سازی و روان بودن روی کامپیوتر سر جایشان هستند."
+  ]},
   {v:"1.11",title:"روان‌سازی",items:[
     "فقط روان‌سازی و رفع کندی و لگ؛ هیچ قابلیتی عوض نشد و ذخیره‌سازی، آفلاین و فایل‌های قبلی سر جایشان هستند.",
     "شروع برنامه و منوها سبک‌تر شدند: کتابخانهٔ PDF تنبل لود می‌شود، کشوی صفحه‌ها و نوار دسته‌ها و پنل ابزار دیگر بی‌دلیل از نو ساخته نمی‌شوند و جست‌وجو با هر حرف فهرست را بازسازی نمی‌کند.",
@@ -2335,6 +2345,11 @@ const CHANGELOG=[
   ]}
 ];
 const CHANGELOG_EN=[
+  {v:"1.12",title:"Offline preparation no longer gets stuck",items:[
+    "The \u201CPreparing for offline\u201D status no longer gets stuck on iPad: if fetching one app file takes too long or hangs, preparation doesn\u2019t stall and the remaining files continue.",
+    "If preparation takes longer than usual or doesn\u2019t finish, a clear message with a \u201CTry again\u201D button replaces the endless preparing status; the app stays usable throughout, and it retries automatically when internet returns.",
+    "No feature or data changed; your files, writing, saving, and smoothness on computer are untouched."
+  ]},
   {v:"1.11",title:"Smoother and faster",items:[
     "Only smoothness and lag fixes; no feature changed, and saving, offline use, and your existing files are untouched.",
     "Startup and menus are lighter: the PDF library loads lazily, the pages drawer, category bar, and tool panel no longer rebuild without reason, and search no longer rebuilds the list on every keystroke.",
@@ -5960,8 +5975,8 @@ window.addEventListener("keyup",e=>{
       حافظهٔ جدا هستند؛ روی اندروید و کامپیوتر برنامهٔ نصب‌شده
       همان حافظهٔ مرورگر را دارد. */
 /* شمارهٔ کش جدا از شمارهٔ نسخهٔ برنامه است و با هر انتشار بالا
-   می‌رود تا پوستهٔ تازه کش شود؛ نسخهٔ فعلی برنامه ۱٫۱۱ است. */
-const SHELL_CACHE="pdf-notes-shell-v18";
+   می‌رود تا پوستهٔ تازه کش شود؛ نسخهٔ فعلی برنامه ۱٫۱۲ است. */
+const SHELL_CACHE="pdf-notes-shell-v19";
 /* فقط فایل‌های متنی‌ای که واقعاً روی هاست هستند؛ فونت‌ها و آیکن
    داخل pdf-fonts-data.js جاسازی شده‌اند و آیکن مانیفست/تب مرورگر
    فایل متنی assets/icon.svg است؛ فایل باینری جدا لازم نیست. */
@@ -5971,6 +5986,21 @@ const SHELL_URLS=[
   "assets/pdf-fonts-data.js"
 ];
 let offlineReady=false,storagePersisted=null,swState="unknown";
+/* آماده‌سازی آفلاین نباید هیچ‌وقت بی‌نهایت روی «در حال آماده‌سازی»
+   بماند (روی آیپد یک درخواستِ گیرکرده نصب سرویس‌ورکر و همین وضعیت
+   را قفل می‌کرد): هر مرحله مهلت دارد، اگر طول کشید پیام روشن و
+   دکمهٔ تلاش دوباره می‌آید و برنامه در تمام مدت قابل استفاده است. */
+let swReg=null,offlineFillRunning=false,offlineSetupRunning=false;
+let offlineRetries=0,offlineSlowTimer=null,offlineRetryTimer=null;
+const OFFLINE_SLOW_MS=15000,OFFLINE_FILE_MS=15000;
+const SHELL_CRITICAL=["index.html","assets/pdf.min.js",
+  "assets/pdf.worker.min.js","assets/pdf-lib.min.js","assets/pdf-fonts-data.js"];
+function raceTimeout(promise,ms,fallback){
+  return Promise.race([
+    Promise.resolve(promise).catch(()=>fallback),
+    new Promise(resolve=>setTimeout(()=>resolve(fallback),ms))
+  ]);
+}
 /* نصب برنامه: کروم/اج (اندروید و کامپیوتر) رویداد نصب می‌دهند و
    دکمهٔ «نصب برنامه» همان را اجرا می‌کند؛ آیفون/آیپد چنین رویدادی
    ندارند و راهنما مسیر Share ← Add to Home Screen را می‌گوید. */
@@ -6012,39 +6042,200 @@ function updateOfflineUI(){
   chip.classList.toggle("offline",!online);
   chip.classList.toggle("ready",offlineReady&&!embedded&&!storageWiped);
   chip.classList.toggle("warn",embedded||storageWiped||swState==="failed");
+  chip.classList.toggle("slow",swState==="slow"&&!offlineReady);
   const installBtn=$("#installBtn");
   if(installBtn)installBtn.hidden=!(deferredInstall&&!standalone&&!embedded);
+  const retryBtn=$("#offlineRetryBtn");
+  if(retryBtn)retryBtn.hidden=!(!offlineReady&&online&&!embedded&&
+    !storageWiped&&(swState==="slow"||swState==="failed"));
   $("#offlineText").textContent=storageWiped
     ?t("offlineWiped",{hint:installHint()})
     :embedded
       ?t("offlineEmbedded")
       :!online
         ?t("offlineNow")
-        :swState==="failed"
-          ?t("offlineFailed",{hint:installHint()})
-          :offlineReady&&standalone
-            ?t("offlineReadyStandalone")
-            :offlineReady
-              ?(deviceKind()==="ios"
-                ?t("offlineReadyIos",{hint:installHint()})
-                :t("offlineReadyBrowser",{hint:installHint()}))
-              :t("offlinePreparing");
+        :offlineReady&&standalone
+          ?t("offlineReadyStandalone")
+          :offlineReady
+            ?(deviceKind()==="ios"
+              ?t("offlineReadyIos",{hint:installHint()})
+              :t("offlineReadyBrowser",{hint:installHint()}))
+            :swState==="failed"
+              ?t("offlineFailed",{hint:installHint()})
+              :swState==="slow"
+                ?t("offlineSlow")
+                :t("offlinePreparing");
 }
 async function refreshOfflineReady(){
-  if(!("caches" in window)){offlineReady=false;updateOfflineUI();return;}
+  if(!("caches" in window)){offlineReady=false;updateOfflineUI();return false;}
   try{
-    const cache=await caches.open(SHELL_CACHE);
-    const[app,lib,worker]=await Promise.all([
-      cache.match("index.html",{ignoreSearch:true}),
-      cache.match("assets/pdf.min.js",{ignoreSearch:true}),
-      cache.match("assets/pdf.worker.min.js",{ignoreSearch:true})
-    ]);
+    const cache=await raceTimeout(caches.open(SHELL_CACHE),3000,null);
+    if(!cache){offlineReady=false;updateOfflineUI();return false;}
+    const hits=await Promise.all(SHELL_CRITICAL.map(u=>
+      raceTimeout(cache.match(new URL(u,document.baseURI).href,
+        {ignoreSearch:true}),3000,null)));
     const controlled=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);
-    offlineReady=!!(app&&lib&&worker&&(controlled||swState==="active"));
+    const swOk=controlled||swState==="active"||!!(swReg&&swReg.active);
+    offlineReady=!!(swOk&&hits.every(Boolean));
   }catch(e){offlineReady=false;}
+  if(offlineReady){
+    if(offlineSlowTimer){clearTimeout(offlineSlowTimer);offlineSlowTimer=null;}
+    if(offlineRetryTimer){clearTimeout(offlineRetryTimer);offlineRetryTimer=null;}
+    if(swState==="slow"||swState==="unknown")swState="active";
+  }
   updateOfflineUI();
+  return offlineReady;
 }
-async function setupOffline(){
+function scheduleOfflineSlow(){
+  if(offlineSlowTimer)clearTimeout(offlineSlowTimer);
+  offlineSlowTimer=setTimeout(()=>{
+    offlineSlowTimer=null;
+    if(!offlineReady&&navigator.onLine!==false&&swState!=="failed"){
+      swState="slow";updateOfflineUI();
+    }
+  },OFFLINE_SLOW_MS);
+}
+function scheduleOfflineRetry(){
+  if(offlineRetries>=4||offlineRetryTimer)return;
+  offlineRetryTimer=setTimeout(()=>{
+    offlineRetryTimer=null;offlineRetries++;
+    if(!offlineReady&&navigator.onLine!==false)retryOffline(false);
+  },20000);
+}
+/* یک فایل پوسته با مهلت: درخواست یا نوشتن در کش اگر گیر کرد، رها
+   می‌شود تا بقیهٔ آماده‌سازی و خود برنامه معطل نمانند. */
+async function cacheShellFile(cache,url){
+  const abs=new URL(url,document.baseURI).href;
+  const hit=await raceTimeout(cache.match(abs,{ignoreSearch:true}),3000,null);
+  if(hit)return true;
+  let ctrl=null,timer=null;
+  try{
+    const opts={cache:"no-cache"};
+    if(window.AbortController){
+      ctrl=new AbortController();opts.signal=ctrl.signal;
+      timer=setTimeout(()=>{try{ctrl.abort();}catch(e){}},OFFLINE_FILE_MS);
+    }
+    const res=await raceTimeout(fetch(abs,opts),OFFLINE_FILE_MS+2000,null);
+    if(!res||!res.ok)return false;
+    return !!(await raceTimeout(
+      cache.put(abs,res.clone()).then(()=>true),5000,false));
+  }catch(e){return false;}
+  finally{if(timer)clearTimeout(timer);}
+}
+async function fillShellCache(){
+  if(offlineFillRunning||!("caches" in window)||navigator.onLine===false)return;
+  offlineFillRunning=true;
+  try{
+    const cache=await raceTimeout(caches.open(SHELL_CACHE),3000,null);
+    if(cache)await Promise.all(SHELL_URLS.map(u=>cacheShellFile(cache,u)));
+  }catch(e){}
+  offlineFillRunning=false;
+  if(await refreshOfflineReady())return;
+  if(navigator.onLine===false)return;
+  /* تلاش تمام شد ولی کامل نیست: کمی به سرویس‌ورکر فرصت بده، بعد
+     پیام روشن نشان بده و در پس‌زمینه دوباره تلاش کن. */
+  setTimeout(async()=>{
+    if(await refreshOfflineReady())return;
+    if(navigator.onLine!==false&&swState!=="failed"){
+      swState="slow";updateOfflineUI();scheduleOfflineRetry();
+    }
+  },6000);
+}
+const watchedRegs=new WeakSet();
+function watchRegistration(reg){
+  if(!reg)return;
+  swReg=reg;
+  if(reg.active||reg.waiting||reg.installing){
+    if(swState!=="failed")swState="active";
+  }
+  if(!watchedRegs.has(reg)){
+    watchedRegs.add(reg);
+    const track=worker=>{
+      if(!worker||!worker.addEventListener)return;
+      worker.addEventListener("statechange",()=>{
+        if(worker.state==="activated"){
+          swState="active";refreshOfflineReady();
+        }else if(worker.state==="redundant"&&!offlineReady){
+          scheduleOfflineRetry();
+        }
+      });
+    };
+    track(reg.installing);track(reg.waiting);
+    if(reg.addEventListener)
+      reg.addEventListener("updatefound",()=>track(reg.installing));
+  }
+  refreshOfflineReady();
+}
+async function ensureServiceWorker(){
+  if(offlineSetupRunning)return;
+  if(!("serviceWorker" in navigator)||!/^https?:$/.test(location.protocol)){
+    swState="failed";updateOfflineUI();return;
+  }
+  offlineSetupRunning=true;
+  try{
+    const TIMEOUT={};
+    /* سرویس‌ورکر در ریشه کنار index.html است؛ scope پیش‌فرضش پوشهٔ
+       خودش است، پس زیرمسیر /Pdf-notes/ هم درست پوشش داده می‌شود.
+       ثبت اگر گیر کرد، وضعیت روی آماده‌سازی نمی‌ماند و اگر دیرتر
+       کامل شد همان‌جا دنبال می‌شود. */
+    let regPromise=navigator.serviceWorker.register(
+      new URL("sw.js",document.baseURI).href);
+    regPromise.then(r=>watchRegistration(r),()=>{});
+    let reg=await raceTimeout(regPromise,12000,TIMEOUT);
+    if(reg===TIMEOUT){
+      if(!offlineReady){swState="slow";updateOfflineUI();}
+      scheduleOfflineRetry();
+      return;
+    }
+    if(!reg){
+      /* فقط وقتی فایل ریشه در دسترس نیست (مثلاً پیش‌نمایش Muse که
+         فقط index.html و assets/ را سرو می‌کند) نسخهٔ داخل assets
+         ثبت می‌شود تا پوسته کش شود؛ روی هاست مستقیم همیشه نسخهٔ
+         ریشه ثبت می‌شود. */
+      regPromise=navigator.serviceWorker.register(
+        new URL("assets/sw.js",document.baseURI).href,
+        {scope:new URL("assets/",document.baseURI).href});
+      regPromise.then(r=>watchRegistration(r),()=>{});
+      reg=await raceTimeout(regPromise,12000,TIMEOUT);
+      if(reg===TIMEOUT){
+        if(!offlineReady){swState="slow";updateOfflineUI();}
+        scheduleOfflineRetry();
+        return;
+      }
+    }
+    if(!reg){swState="failed";updateOfflineUI();return;}
+    watchRegistration(reg);
+    /* ثبت قدیمی داخل assets (از نسخه‌های قبلی) روی هاست مستقیم
+       نباید بماند؛ پاک‌کردنش برنامه را معطل نمی‌کند. */
+    if(reg.scope&&!reg.scope.endsWith("/assets/")&&
+       navigator.serviceWorker.getRegistrations){
+      raceTimeout(navigator.serviceWorker.getRegistrations(),3000,[])
+        .then(regs=>Promise.all((regs||[])
+          .filter(r=>r.scope!==reg.scope&&r.scope.endsWith("/assets/"))
+          .map(r=>r.unregister().catch(()=>false)))).catch(()=>{});
+    }
+    if(reg.update)reg.update().catch(()=>{});
+    /* ready روی بعضی مرورگرها (سافاری آیپد) ممکن است دیر یا هرگز
+       حل نشود؛ با مهلت کوتاه فقط برای تازه‌کردن وضعیت استفاده می‌شود. */
+    if(navigator.serviceWorker.ready)
+      await raceTimeout(navigator.serviceWorker.ready,6000,null);
+    if(reg.active)swState="active";
+    await refreshOfflineReady();
+  }catch(e){
+    if(!offlineReady){swState="failed";updateOfflineUI();}
+  }finally{offlineSetupRunning=false;}
+}
+function retryOffline(manual){
+  if(offlineReady)return;
+  if(manual){
+    offlineRetries=0;
+    if(swState==="slow"||swState==="failed")swState="unknown";
+    updateOfflineUI();scheduleOfflineSlow();
+  }
+  ensureServiceWorker();
+  setTimeout(fillShellCache,manual?600:2500);
+}
+function setupOffline(){
   const installBtn=$("#installBtn");
   if(installBtn)installBtn.addEventListener("click",async()=>{
     if(!deferredInstall)return;
@@ -6057,17 +6248,26 @@ async function setupOffline(){
       if(choice&&choice.outcome!=="accepted")updateOfflineUI();
     }catch(e){updateOfflineUI();}
   });
+  const retryBtn=$("#offlineRetryBtn");
+  if(retryBtn)retryBtn.addEventListener("click",()=>retryOffline(true));
   updateOfflineUI();
   window.addEventListener("offline",()=>{
     updateOfflineUI();
     toast(t("offlineToast"),3400);
   });
-  window.addEventListener("online",updateOfflineUI);
+  window.addEventListener("online",()=>{
+    updateOfflineUI();
+    if(!offlineReady){offlineRetries=0;retryOffline(false);}
+  });
+  /* ماندگاری حافظه برنامه و آماده‌سازی آفلاین را معطل نمی‌کند. */
   if(navigator.storage&&navigator.storage.persist){
-    try{
-      storagePersisted=await navigator.storage.persisted();
-      if(!storagePersisted)storagePersisted=await navigator.storage.persist();
-    }catch(e){}
+    raceTimeout(navigator.storage.persisted(),2000,null)
+      .then(persisted=>{
+        storagePersisted=persisted;
+        if(!persisted)
+          return raceTimeout(navigator.storage.persist(),2000,null)
+            .then(v=>{storagePersisted=v;});
+      }).catch(()=>{});
   }
   if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){
     const hadController=!!navigator.serviceWorker.controller;
@@ -6076,58 +6276,15 @@ async function setupOffline(){
       refreshOfflineReady();
       if(hadController)toast(t("updateReadyToast"),4200);
     });
-    try{
-      /* سرویس‌ورکر در ریشه کنار index.html است؛ scope پیش‌فرضش پوشهٔ
-         خودش است، پس زیرمسیر /Pdf-notes/ هم درست پوشش داده می‌شود. */
-      let reg=null;
-      try{
-        reg=await navigator.serviceWorker.register(
-          new URL("sw.js",document.baseURI).href);
-      }catch(e1){
-        /* فقط وقتی فایل ریشه در دسترس نیست (مثلاً پیش‌نمایش Muse که
-           فقط index.html و assets/ را سرو می‌کند) نسخهٔ داخل assets
-           ثبت می‌شود تا پوسته کش شود؛ روی هاست مستقیم همیشه نسخهٔ
-           ریشه ثبت می‌شود. */
-        reg=await navigator.serviceWorker.register(
-          new URL("assets/sw.js",document.baseURI).href,
-          {scope:new URL("assets/",document.baseURI).href});
-      }
-      /* ثبت قدیمی داخل assets (از نسخه‌های قبلی) روی هاست مستقیم
-         نباید بماند و صفحه را با کش کهنه کنترل کند. */
-      if(reg&&reg.scope&&!reg.scope.endsWith("/assets/")&&
-         navigator.serviceWorker.getRegistrations){
-        const regs=await navigator.serviceWorker.getRegistrations().catch(()=>[]);
-        await Promise.all(regs
-          .filter(r=>r.scope!==reg.scope&&r.scope.endsWith("/assets/"))
-          .map(r=>r.unregister().catch(()=>false)));
-      }
-      if(reg&&reg.update)reg.update().catch(()=>{});
-      if(navigator.serviceWorker.ready)await navigator.serviceWorker.ready;
-      swState=(reg&&(reg.active||reg.waiting||reg.installing))?"active":"failed";
-    }catch(e){
-      /* ثبت نشد: آفلاین روی این آدرس ممکن نیست و راهنما صریح می‌گوید */
-      swState="failed";
-    }
-  }else{
-    swState="failed";
   }
-  /* پوسته را از خود صفحه هم در کش بگذار تا اولین بازشدنِ بعدی کامل
-     باشد؛ حتی اگر سرویس‌ورکر هنوز صفحه را کنترل نمی‌کند. */
-  if("caches" in window&&navigator.onLine!==false){
-    /* پرکردن کش در بیکاری، نه رقابت با لود اولیه و رندر کتابخانه */
-    const fill=async()=>{
-      try{
-        const cache=await caches.open(SHELL_CACHE);
-        for(const u of SHELL_URLS){
-          const hit=await cache.match(u,{ignoreSearch:true}).catch(()=>null);
-          if(!hit)await cache.add(u).catch(()=>{});
-        }
-      }catch(e){}
-      refreshOfflineReady();
-    };
-    if(window.requestIdleCallback)requestIdleCallback(fill,{timeout:4000});
-    else setTimeout(fill,1200);
-  }else refreshOfflineReady();
+  scheduleOfflineSlow();
+  /* اول وضعیت واقعی کش، بعد ثبت سرویس‌ورکر و پرکردنِ فقط فایل‌های
+     گمشده؛ هیچ‌کدام منتظر دیگری نمی‌ماند تا یکی گیر کند. */
+  refreshOfflineReady();
+  ensureServiceWorker();
+  /* پرکردن از صفحه دیرتر شروع می‌شود تا با دانلودهای خود سرویس‌ورکر
+     رقابت نکند؛ فقط فایل‌های گمشده گرفته می‌شوند. */
+  setTimeout(fillShellCache,12000);
 }
 
 /* ارتفاع واقعی صفحه روی آیپدِ نصب‌شده: گاهی ارتفاع پنجره چند ده
@@ -6162,7 +6319,7 @@ window.addEventListener("orientationchange",()=>{
 });
 
 /* ================= Init ================= */
-window.__pdfNotes={importFiles,openDoc,closeDoc,exportDoc,exportBackup,importBackup,goPage,redrawInk,setTool,addScratch,deleteScratch,cleanScratchData,applyLanguage,copySelection,deleteSelection,clearSelection,toggleBookmark,openAbout,openChangelog,openHomeMenu,closeHomeMenu,openBlankModal,createBlankNotebook,openAddPageModal,addBlankPage,renderLibrary,cleanBookmarks,applyTheme,effectiveTheme,findScratch,CHANGELOG,APP_VERSION,state:S,toolState,palmStats,isLargeContact,shouldRescue,shouldConvertPinch,shouldDiscardSuspect,bytesToBase64,base64ToBytes,parsePaper,paperId,isValidPaper,paperName,drawPaper,recognizeShape,shapePointsFromSpec,syncAppHeight};
+window.__pdfNotes={importFiles,openDoc,closeDoc,exportDoc,exportBackup,importBackup,goPage,redrawInk,setTool,addScratch,deleteScratch,cleanScratchData,applyLanguage,copySelection,deleteSelection,clearSelection,toggleBookmark,openAbout,openChangelog,openHomeMenu,closeHomeMenu,openBlankModal,createBlankNotebook,openAddPageModal,addBlankPage,renderLibrary,cleanBookmarks,applyTheme,effectiveTheme,findScratch,CHANGELOG,APP_VERSION,state:S,toolState,palmStats,isLargeContact,shouldRescue,shouldConvertPinch,shouldDiscardSuspect,bytesToBase64,base64ToBytes,parsePaper,paperId,isValidPaper,paperName,drawPaper,recognizeShape,shapePointsFromSpec,syncAppHeight,retryOffline,refreshOfflineReady};
 syncAppHeight();
 $("#langFaBtn").addEventListener("click",()=>applyLanguage("fa"));
 $("#langEnBtn").addEventListener("click",()=>applyLanguage("en"));

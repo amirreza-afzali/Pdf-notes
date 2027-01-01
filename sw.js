@@ -11,8 +11,8 @@
    رابط و آیکن داخل assets/pdf-fonts-data.js جاسازی شده و آیکن مانیفست
    فایل متنی assets/icon.svg است، پس فایل
    باینری جدا (standard_fonts/cmaps/woff2/png) برای آفلاین لازم نیست. */
-/* شمارهٔ کش جدا از شمارهٔ نسخهٔ برنامه (۱٫۱۱) است و با هر انتشار بالا می‌رود. */
-const CACHE = "pdf-notes-shell-v18";
+/* شمارهٔ کش جدا از شمارهٔ نسخهٔ برنامه (۱٫۱۲) است و با هر انتشار بالا می‌رود. */
+const CACHE = "pdf-notes-shell-v19";
 /* ریشهٔ برنامه: پوشهٔ خود سرویس‌ورکر، مگر وقتی نسخهٔ داخل assets
    ثبت شده باشد که ریشه یک پوشه بالاتر است. */
 const ROOT = new URL(
@@ -31,19 +31,57 @@ const SHELL = [
 ].map((u) => new URL(u, ROOT).href);
 const APP_URL = new URL("index.html", ROOT).href;
 
+/* هر فایل پوسته مهلت دارد: روی آیپد یک درخواستِ گیرکرده نباید نصب
+   سرویس‌ورکر را بی‌نهایت نگه دارد و وضعیت «در حال آماده‌سازی برای
+   آفلاین» را قفل کند. فایلی که نرسد بعداً از خود صفحه دوباره گرفته
+   می‌شود؛ نصب و فعال‌سازی با گیر کردن یک فایل متوقف نمی‌شوند. */
+function cacheShellFile(cache, url) {
+  const work = (async () => {
+    let ctrl = null, timer = null;
+    try {
+      const opts = { cache: "no-cache" };
+      if (self.AbortController) {
+        ctrl = new AbortController();
+        opts.signal = ctrl.signal;
+        timer = setTimeout(() => { try { ctrl.abort(); } catch (err) {} }, 15000);
+      }
+      const res = await fetch(url, opts);
+      if (res && res.ok) await cache.put(url, res.clone());
+    } catch (err) {
+      /* فایل گمشده از صفحه دوباره تلاش می‌شود */
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  })();
+  return Promise.race([
+    work,
+    new Promise((resolve) => setTimeout(resolve, 17000))
+  ]);
+}
+function withDeadline(promise, ms) {
+  return Promise.race([
+    Promise.resolve(promise).catch(() => {}),
+    new Promise((resolve) => setTimeout(resolve, ms))
+  ]);
+}
+
 self.addEventListener("install", (e) => {
   e.waitUntil(
-    caches.open(CACHE)
-      .then((cache) => Promise.all(SHELL.map((u) => cache.add(u).catch(() => {}))))
-      .then(() => self.skipWaiting())
+    withDeadline(
+      caches.open(CACHE)
+        .then((cache) => Promise.all(SHELL.map((u) => cacheShellFile(cache, u)))),
+      20000
+    ).then(() => withDeadline(self.skipWaiting(), 3000))
   );
 });
 
 self.addEventListener("activate", (e) => {
   e.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
+    withDeadline(
+      caches.keys()
+        .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))),
+      5000
+    ).then(() => withDeadline(self.clients.claim(), 3000))
   );
 });
 
