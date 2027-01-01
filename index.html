@@ -189,7 +189,7 @@
     display:flex;align-items:center;justify-content:center;
     font-size:44px;font-weight:800;color:#d7dee9;
   }
-  .page-el canvas{position:absolute;inset:0;width:100%;height:100%}
+  .page-el canvas{position:absolute;left:0;top:0}
   .page-el .cv-pdf{z-index:1}
   .page-el .cv-ink{z-index:2}
   .page-el .cv-live{z-index:3}
@@ -295,6 +295,14 @@
   .pill-toggle:active{transform:scale(.95)}
   .pill-toggle.on{background:var(--accent);color:#fff;border-color:transparent;box-shadow:0 6px 16px rgba(10,132,255,.35)}
   #lassoSvg{position:absolute;inset:0;width:100%;height:100%;z-index:16;pointer-events:none}
+  /* دایرهٔ پاک‌کن: دقیقاً همان محدوده‌ای که پاک می‌شود */
+  #eraserCursor{
+    position:absolute;z-index:17;left:0;top:0;border-radius:50%;pointer-events:none;
+    border:2px solid rgba(10,132,255,.92);background:rgba(10,132,255,.10);
+    box-shadow:0 0 0 1.5px rgba(255,255,255,.85),inset 0 0 0 1.5px rgba(255,255,255,.55);
+    transform:translate(-50%,-50%);display:none;
+  }
+  #eraserCursor.on{display:block}
   #selBox{
     position:absolute;z-index:16;display:none;pointer-events:none;border-radius:14px;
     border:2px dashed var(--accent);background:rgba(10,132,255,.08);
@@ -357,6 +365,21 @@
     display:flex;align-items:center;gap:8px;padding:calc(16px + env(safe-area-inset-top,0px)) 18px 12px;
   }
   .drawer-head h2{margin:0;font-size:18px;font-weight:800;flex:1}
+  .drawer-jump{display:flex;gap:8px;padding:2px 18px 14px;align-items:center}
+  .drawer-jump input{
+    flex:1;min-width:0;min-height:48px;border-radius:999px;border:1px solid var(--track);
+    background:var(--glass);color:var(--ink);font:inherit;font-size:16px;font-weight:700;
+    text-align:center;padding:0 14px;outline:none;
+  }
+  .drawer-jump input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .drawer-jump .of{color:var(--ink2);font-size:13px;font-weight:600;white-space:nowrap}
+  .drawer-jump button{
+    min-height:48px;padding:0 24px;border-radius:999px;background:var(--accent);color:#fff;
+    font-weight:800;font-size:15px;flex:none;
+    box-shadow:0 8px 22px rgba(10,132,255,.36),inset 0 1px 0 rgba(255,255,255,.45);
+    transition:transform .14s ease;
+  }
+  .drawer-jump button:active{transform:scale(.95)}
   .drawer-grid{
     overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 18px calc(24px + var(--dock-bottom));
     display:grid;grid-template-columns:repeat(3,1fr);gap:14px 12px;align-content:start;
@@ -526,7 +549,7 @@
     <div class="doc-title" id="docTitle"></div>
     <div class="save-state" id="saveState"><i class="dot"></i><span id="saveText">ذخیره شد</span></div>
     <div class="spacer"></div>
-    <button class="page-label" id="pageLabel" aria-label="همهٔ صفحه‌ها" title="همهٔ صفحه‌ها">
+    <button class="page-label" id="pageLabel" aria-label="همهٔ صفحه‌ها و رفتن به صفحه" title="همهٔ صفحه‌ها و رفتن به صفحه">
       <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></svg>
       <span id="pageLabelText"></span>
     </button>
@@ -549,6 +572,7 @@
   <div class="hint-chip glass" id="hintChip">با قلم بنویس؛ کف دست نادیده گرفته می‌شه؛ با دو انگشت اسکرول و زوم کن</div>
 
   <svg id="lassoSvg" aria-hidden="true"><path id="lassoPath" fill="rgba(10,132,255,.08)" stroke="#0a84ff" stroke-width="2.5" stroke-dasharray="7 6" stroke-linecap="round" stroke-linejoin="round" d=""/></svg>
+  <div id="eraserCursor" aria-hidden="true"></div>
   <div id="selBox" aria-hidden="true"></div>
   <div id="selActions" class="glass" role="toolbar" aria-label="کارهای انتخاب">
     <span class="sel-count" id="selCount"></span>
@@ -613,6 +637,12 @@
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
     </button>
   </div>
+  <form class="drawer-jump" id="jumpForm">
+    <input id="jumpInput" type="text" inputmode="numeric" enterkeyhint="go" autocomplete="off"
+      aria-label="شمارهٔ صفحه" placeholder="شمارهٔ صفحه" />
+    <span class="of" id="jumpOf"></span>
+    <button type="submit">برو</button>
+  </form>
   <div class="drawer-grid" id="drawerGrid"></div>
 </aside>
 
@@ -1315,6 +1345,7 @@ async function closeDoc(){
     cur.selection=null;renderSelection();clearLassoPath();
     await saveNotes(cur).catch(()=>toast("آخرین نوشته‌ها ذخیره نشد؛ فضای دستگاه رو چک کن",4200));
   }finally{
+    hideEraserCursor();
     closeDrawer();
     try{cur.pdf.destroy();}catch(e){}
     if(S.cur===cur)S.cur=null;
@@ -1359,6 +1390,7 @@ function applyTransform(){
   clampScroll();
   column.style.transform="translate3d(calc(-50% + "+cur.panX+"px),"+(-cur.scrollY)+"px,0)";
   $("#zoomLabel").textContent=faNum(Math.round(cur.zoom*100))+"٪";
+  resizeEraserCursor();
   renderSelection();
 }
 function onScroll(){
@@ -1421,9 +1453,13 @@ function createPageEl(i){
   pdfCanvas.width=pdfCanvas.height=1;
   inkCanvas.width=inkCanvas.height=1;
   liveCanvas.width=liveCanvas.height=1;
+  for(const c of[pdfCanvas,inkCanvas,liveCanvas]){
+    c.style.width="1px";c.style.height="1px";
+  }
   el.append(pdfCanvas,inkCanvas,liveCanvas);
   column.appendChild(el);
-  return{page:i,el,pdfCanvas,inkCanvas,liveCanvas,token:0,renderTask:null,renderedW:0};
+  return{page:i,el,pdfCanvas,inkCanvas,liveCanvas,token:0,renderTask:null,renderedW:0,
+    pdfCrop:null,inkCrop:null,pdfScale:0,inkScale:0,pdfPageW:0,inkPageW:0};
 }
 function removePageEl(i,rec){
   rec.token++;
@@ -1457,25 +1493,81 @@ function ensureVisiblePages(){
     }
     rec.el.style.top=cur.offsets[i]+"px";
     rec.el.style.height=cur.heights[i]+"px";
+    /* بوم‌ها با برش نرمال‌شده‌اند؛ با زوم/اسکرول فقط جایشان با صفحه
+       هم‌گام می‌شود و رندر تازه فقط وقتی لازم است که برش یا وضوح
+       دیگر جواب ندهد. وسط پینچ و بلافاصله بعد از زوم، جوهر دست
+       نمی‌خورد تا لگ نگیرد؛ تایمر settle بعدش شارپش می‌کند. */
+    if(rec.pdfCrop)layoutCanvas(rec.pdfCanvas,i,rec.pdfCrop);
+    if(rec.inkCrop&&rec.inkCanvas.width>1)layoutCanvas(rec.inkCanvas,i,rec.inkCrop);
+    if(!cur.pinching&&Date.now()>=cur.renderDeferUntil)refreshInk(rec);
     if(needsRender(rec))queueRender(i);
   }
 }
-function targetBitmap(i,kind){
-  const cur=S.cur,wCss=pageCssW(),aspect=cur.sizes[i].aspect;
-  const dpr=Math.min(window.devicePixelRatio||1,2);
-  /* بیش‌نمونه‌برداری قبلی (۱٫۳۲ برابرِ پیکسل دستگاه) حافظهٔ هر صفحه را
-     حدود ۷۵٪ بیشتر می‌کرد و روی آیپد باعث بیرون‌افتادن برنامه می‌شد؛
-     پیکسل دستگاه به‌علاوهٔ حاشیهٔ کم برای زوم کافی و شارپ است. */
-  const over=kind==="ink"?1.0:1.08;
-  const w=wCss*dpr*over,h=w/aspect;
-  const maxArea=kind==="ink"?6000000:8000000;
-  const shrink=Math.min(1,2600/w,3600/h,Math.sqrt(maxArea/(w*h)));
-  return{w:Math.max(50,Math.round(w*shrink)),h:Math.max(50,Math.round(h*shrink))};
+/* ----- رندر برشیِ ناحیهٔ دیده‌شده -----
+   قبلاً کل صفحه با سقف اندازهٔ بوم رندر می‌شد؛ موقع زوم همان بوم
+   کشیده و پیکسلی می‌شد و بالا بردن سقف هم حافظهٔ آیپد را پر می‌کرد.
+   حالا فقط ناحیهٔ دیده‌شدهٔ صفحه به‌علاوهٔ حاشیه‌ای برای اسکرول، با
+   وضوح کامل پیکسل دستگاه رندر می‌شود: در هر زومی شارپ است و اندازهٔ
+   بوم همیشه حدود اندازهٔ صفحه‌نمایش می‌ماند، نه اندازهٔ کل صفحه.
+   برش با مختصات نرمال‌شدهٔ صفحه (۰ تا ۱) نگه داشته می‌شود تا با زوم
+   و چرخش دستگاه جایش درست بماند؛ رندر تازه فقط وقتی انجام می‌شود که
+   کاربر از حاشیهٔ برش رد شده باشد یا وضوحش برای زوم تازه کم باشد. */
+function visibleRect(i){
+  const cur=S.cur,{W,H}=stageSize();
+  const pw=pageCssW(),ph=pageCssH(i);
+  const left=(W-pw)/2+cur.panX,top=cur.offsets[i]-cur.scrollY;
+  const x0=clamp(-left,0,pw),x1=clamp(W-left,0,pw);
+  const y0=clamp(-top,0,ph),y1=clamp(H-top,0,ph);
+  return{x:x0/pw,y:y0/ph,w:Math.max(0,x1-x0)/pw,h:Math.max(0,y1-y0)/ph};
 }
-function needsRender(rec){
-  if(!rec.renderedW)return true;
-  const ratio=targetBitmap(rec.page,"pdf").w/rec.renderedW;
-  return ratio>1.12||ratio<0.55;
+function desiredCrop(i){
+  const{W,H}=stageSize(),v=visibleRect(i);
+  const mx=(W*0.16)/pageCssW(),my=(H*0.38)/pageCssH(i);
+  const x=clamp(v.x-mx,0,1),y=clamp(v.y-my,0,1);
+  const x1=clamp(v.x+v.w+mx,0,1),y1=clamp(v.y+v.h+my,0,1);
+  return{x,y,w:Math.max(0.001,x1-x),h:Math.max(0.001,y1-y)};
+}
+function cropCss(i,crop){
+  const pw=pageCssW(),ph=pageCssH(i);
+  return{x:crop.x*pw,y:crop.y*ph,w:crop.w*pw,h:crop.h*ph};
+}
+function cropContains(crop,i,guard){
+  if(!crop)return false;
+  const v=visibleRect(i),{W,H}=stageSize();
+  const gx=guard?(W*0.07)/pageCssW():0,gy=guard?(H*0.12)/pageCssH(i):0;
+  /* حاشیهٔ نگهبان فقط جایی لازم است که صفحه ادامه داشته باشد */
+  const gl=Math.min(gx,v.x),gr=Math.min(gx,1-(v.x+v.w));
+  const gt=Math.min(gy,v.y),gb=Math.min(gy,1-(v.y+v.h));
+  return crop.x<=v.x-gl+0.001&&crop.y<=v.y-gt+0.001&&
+    crop.x+crop.w>=v.x+v.w+gr-0.001&&crop.y+crop.h>=v.y+v.h+gb-0.001;
+}
+function bitmapFor(i,crop,kind){
+  const cc=cropCss(i,crop);
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  /* بیش‌نمونه‌برداری کم برای لبه‌های نرم‌تر؛ چون بوم فقط ناحیهٔ
+     دیده‌شده است، این حاشیه حافظه را مثل رندر کل صفحه باد نمی‌کند. */
+  const scale=dpr*(kind==="ink"?1.06:1.15);
+  const w=cc.w*scale,h=cc.h*scale;
+  const maxArea=kind==="ink"?9500000:11000000;
+  const shrink=Math.min(1,4400/w,4400/h,Math.sqrt(maxArea/(w*h)));
+  return{w:Math.max(50,Math.round(w*shrink)),h:Math.max(50,Math.round(h*shrink)),
+    scale:scale*shrink};
+}
+function layoutCanvas(canvas,i,crop){
+  const cc=cropCss(i,crop);
+  canvas.style.left=cc.x+"px";canvas.style.top=cc.y+"px";
+  canvas.style.width=cc.w+"px";canvas.style.height=cc.h+"px";
+}
+function blankCanvas(canvas){
+  canvas.width=1;canvas.height=1;
+  canvas.style.left="0px";canvas.style.top="0px";
+  canvas.style.width="1px";canvas.style.height="1px";
+}
+function needsRender(rec,guard){
+  if(!rec.pdfCrop||!rec.pdfScale)return true;
+  const cssRatio=rec.pdfPageW?pageCssW()/rec.pdfPageW:Infinity;
+  if(cssRatio>1.12||cssRatio<0.55)return true;
+  return !cropContains(rec.pdfCrop,rec.page,guard);
 }
 function queueRender(i){
   const cur=S.cur;if(!cur||cur.pinching)return;
@@ -1505,7 +1597,15 @@ function scheduleRenderSettle(ms){
   clearTimeout(cur.settleTimer);
   cur.settleTimer=setTimeout(()=>{
     if(S.cur!==cur)return;
-    for(const rec of cur.pageEls.values())refreshInk(rec);
+    /* وسط کشیدن خط، برش جوهر/صفحه عوض نشود؛ کمی بعد دوباره تلاش کن */
+    if(typeof gesture!=="undefined"&&gesture&&
+       (gesture.kind==="draw"||gesture.kind==="erase")){
+      scheduleRenderSettle(300);return;
+    }
+    for(const rec of cur.pageEls.values()){
+      refreshInk(rec,true);
+      if(needsRender(rec,true))queueRender(rec.page);
+    }
     ensureVisiblePages();
   },ms||200);
 }
@@ -1524,18 +1624,29 @@ async function renderPageEl(rec){
     cur.scrollY+=(cur.offsets[ap]||0)-before;
     positionPages();applyTransform();
   }
-  const target=targetBitmap(i,"pdf");
+  if(rec.inkCrop&&rec.inkCanvas.width>1)layoutCanvas(rec.inkCanvas,i,rec.inkCrop);
+  const crop=desiredCrop(i),cc=cropCss(i,crop),target=bitmapFor(i,crop,"pdf");
   if(rec.renderTask){try{rec.renderTask.cancel();}catch(e){}}
-  rec.pdfCanvas.width=target.w;rec.pdfCanvas.height=target.h;
-  const ctx=rec.pdfCanvas.getContext("2d");
+  /* روی بوم موقت رندر می‌شود و فقط وقتی کامل شد جای قبلی را می‌گیرد؛
+     هنگام جابه‌جایی برش، صفحه سفید نمی‌شود. */
+  const canvas=document.createElement("canvas");
+  canvas.className="cv-pdf";
+  canvas.width=target.w;canvas.height=target.h;
+  layoutCanvas(canvas,i,crop);
+  const ctx=canvas.getContext("2d");
   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
   ctx.fillStyle="#fff";ctx.fillRect(0,0,target.w,target.h);
-  refreshInk(rec);
-  const vp=page.getViewport({scale:target.w/vp1.width});
+  const k=target.w/cc.w;
+  const vp=page.getViewport({
+    scale:k*pageCssW()/vp1.width,offsetX:-cc.x*k,offsetY:-cc.y*k});
   rec.renderTask=page.render({canvasContext:ctx,viewport:vp});
   try{
     await rec.renderTask.promise;
-    if(token===rec.token)rec.renderedW=target.w;
+    if(token!==rec.token||S.cur!==cur||cur.pageEls.get(i)!==rec)return;
+    rec.pdfCanvas.replaceWith(canvas);
+    rec.pdfCanvas=canvas;
+    rec.pdfCrop=crop;rec.pdfScale=k;rec.pdfPageW=pageCssW();rec.renderedW=target.w;
+    layoutCanvas(canvas,i,crop);
   }catch(e){/* cancelled */}
   if(token===rec.token)rec.renderTask=null;
 }
@@ -1571,36 +1682,57 @@ function redrawInk(i){
   i=i||cur.page;
   const rec=cur.pageEls.get(i);if(!rec)return;
   const strokes=pageStrokes(i);
-  if(!strokes.length){rec.inkCanvas.width=1;rec.inkCanvas.height=1;return;}
-  const target=targetBitmap(i,"ink");
+  if(!strokes.length){
+    blankCanvas(rec.inkCanvas);
+    rec.inkCrop=null;rec.inkScale=0;rec.inkPageW=0;
+    return;
+  }
+  if(!rec.inkCrop)rec.inkCrop=desiredCrop(i);
+  const target=bitmapFor(i,rec.inkCrop,"ink");
   if(rec.inkCanvas.width!==target.w||rec.inkCanvas.height!==target.h){
     rec.inkCanvas.width=target.w;rec.inkCanvas.height=target.h;
   }
+  layoutCanvas(rec.inkCanvas,i,rec.inkCrop);
   const ctx=rec.inkCanvas.getContext("2d");
-  const wCss=pageCssW(),hCss=pageCssH(i),k=rec.inkCanvas.width/wCss;
-  ctx.setTransform(k,0,0,k,0,0);
-  ctx.clearRect(0,0,wCss,hCss);
+  const wCss=pageCssW(),hCss=pageCssH(i),cc=cropCss(i,rec.inkCrop);
+  const k=rec.inkCanvas.width/cc.w;
+  rec.inkScale=k;rec.inkPageW=wCss;
+  ctx.setTransform(k,0,0,k,-cc.x*k,-cc.y*k);
+  ctx.clearRect(cc.x,cc.y,cc.w,cc.h);
   for(const s of strokes)drawStroke(ctx,s,wCss,hCss);
   ctx.setTransform(1,0,0,1,0,0);
 }
-function refreshInk(rec){
+function refreshInk(rec,guard){
   if(!pageStrokes(rec.page).length){
-    if(rec.inkCanvas.width>1){rec.inkCanvas.width=1;rec.inkCanvas.height=1;}
+    if(rec.inkCanvas.width>1){
+      blankCanvas(rec.inkCanvas);
+      rec.inkCrop=null;rec.inkScale=0;rec.inkPageW=0;
+    }
     return;
   }
-  const target=targetBitmap(rec.page,"ink");
-  if(rec.inkCanvas.width!==target.w||rec.inkCanvas.height!==target.h)redrawInk(rec.page);
+  const cssRatio=rec.inkPageW?pageCssW()/rec.inkPageW:Infinity;
+  if(!rec.inkCrop||cssRatio>1.12||cssRatio<0.55||
+     !cropContains(rec.inkCrop,rec.page,guard)){
+    rec.inkCrop=desiredCrop(rec.page);
+    redrawInk(rec.page);
+  }else layoutCanvas(rec.inkCanvas,rec.page,rec.inkCrop);
 }
 function ensureInkCanvas(rec){
-  const target=targetBitmap(rec.page,"ink");
+  refreshInk(rec,true);
+  if(!rec.inkCrop)rec.inkCrop=desiredCrop(rec.page);
+  const target=bitmapFor(rec.page,rec.inkCrop,"ink");
   if(rec.inkCanvas.width!==target.w||rec.inkCanvas.height!==target.h){
     const had=pageStrokes(rec.page).length>0;
     rec.inkCanvas.width=target.w;rec.inkCanvas.height=target.h;
     if(had)redrawInk(rec.page);
   }
+  layoutCanvas(rec.inkCanvas,rec.page,rec.inkCrop);
+  rec.inkScale=rec.inkCanvas.width/cropCss(rec.page,rec.inkCrop).w;
+  rec.inkPageW=pageCssW();
   if(rec.liveCanvas.width!==target.w||rec.liveCanvas.height!==target.h){
     rec.liveCanvas.width=target.w;rec.liveCanvas.height=target.h;
   }
+  layoutCanvas(rec.liveCanvas,rec.page,rec.inkCrop);
 }
 /* Live stroke: drawn segment by segment (no full-canvas redraw per move),
    midpoint-quadratic smoothing, composited onto the ink canvas on release. */
@@ -1615,8 +1747,9 @@ function beginLive(g){
   const rec=g.rec,w=pageCssW(),h=pageCssH(rec.page);
   const ctx=rec.liveCanvas.getContext("2d");
   g.ctx=ctx;
-  ctx.setTransform(rec.liveCanvas.width/w,0,0,rec.liveCanvas.width/w,0,0);
-  ctx.clearRect(0,0,w,h);
+  const cc=cropCss(rec.page,rec.inkCrop),k=rec.liveCanvas.width/cc.w;
+  ctx.setTransform(k,0,0,k,-cc.x*k,-cc.y*k);
+  ctx.clearRect(cc.x,cc.y,cc.w,cc.h);
   rec.liveCanvas.style.opacity=g.stroke.tool==="hl"?"0.38":"1";
   const p=g.stroke.points[0];
   g.last=p;g.lastMid=p;
@@ -1653,7 +1786,8 @@ function updateStraightLive(g,p){
   g.stroke.points=Math.abs(end.x-start.x)<0.001?[start]:[start,end];
   g.last=end;g.lastMid=end;
   const w=pageCssW(),h=pageCssH(g.rec.page),ctx=g.ctx;
-  ctx.clearRect(0,0,w,h);
+  const cc=cropCss(g.rec.page,g.rec.inkCrop);
+  ctx.clearRect(cc.x,cc.y,cc.w,cc.h);
   liveStyle(g);
   if(g.stroke.points.length===1){
     ctx.beginPath();ctx.arc(start.x*w,start.y*h,ctx.lineWidth/2,0,Math.PI*2);ctx.fill();
@@ -1664,7 +1798,7 @@ function updateStraightLive(g,p){
 function clearLive(rec){
   /* بوم زنده فقط هنگام کشیدن لازم است؛ بعدش به ۱×۱ برگردد تا حافظه‌اش
      روی هر صفحهٔ باز نماند (beginLive دوباره به اندازهٔ لازم می‌سازدش). */
-  rec.liveCanvas.width=rec.liveCanvas.height=1;
+  blankCanvas(rec.liveCanvas);
   rec.liveCanvas.style.opacity="1";
 }
 function commitLive(g){
@@ -1770,6 +1904,7 @@ function animateScrollTo(target,dur){
     cur.scrollY=start+(target-start)*e;
     onScroll();
     cur.scrollAnim=t<1?requestAnimationFrame(frame):null;
+    if(t>=1)scheduleRenderSettle(200);
   };
   cur.scrollAnim=requestAnimationFrame(frame);
 }
@@ -1785,6 +1920,7 @@ function startMomentum(v){
     onScroll();
     v*=Math.exp(-dt/300);
     cur.momentum=(!hit&&Math.abs(v)>0.02)?requestAnimationFrame(frame):null;
+    if(!cur.momentum)scheduleRenderSettle(200);
   };
   cur.momentum=requestAnimationFrame(frame);
 }
@@ -1848,6 +1984,8 @@ let drawerToken=0;
 async function openDrawer(){
   const cur=S.cur;if(!cur)return;
   $("#scrim").classList.add("on");$("#drawer").classList.add("on");
+  $("#jumpInput").value=faNum(cur.page);
+  $("#jumpOf").textContent="از "+faNum(cur.pdf.numPages);
   const grid=$("#drawerGrid");grid.innerHTML="";
   const token=++drawerToken;
   const cells=[];
@@ -1881,6 +2019,29 @@ function closeDrawer(){
   $("#scrim").classList.remove("on");$("#drawer").classList.remove("on");
 }
 $("#pageLabel").addEventListener("click",openDrawer);
+/* رفتن مستقیم به صفحه با نوشتن شماره‌اش؛ رقم فارسی و عربی هم قبول است */
+function parsePageNum(str){
+  const latin=String(str)
+    .replace(/[۰-۹]/g,d=>String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)))
+    .replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
+  const m=latin.match(/\d+/);
+  return m?parseInt(m[0],10):NaN;
+}
+$("#jumpForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const cur=S.cur;if(!cur)return;
+  const n=parsePageNum($("#jumpInput").value);
+  if(!Number.isFinite(n)||n<1||n>cur.pdf.numPages){
+    toast("شمارهٔ صفحه باید بین "+faNum(1)+" تا "+faNum(cur.pdf.numPages)+" باشه");
+    $("#jumpInput").select();
+    return;
+  }
+  $("#jumpInput").blur();
+  closeDrawer();
+  /* پرش دور بدون انیمیشن، تا وسط راه صفحه‌های زیادی رندر نشوند */
+  goPage(n,{instant:Math.abs(n-cur.page)>2});
+});
+$("#jumpInput").addEventListener("focus",e=>e.target.select());
 $("#drawerClose").addEventListener("click",closeDrawer);
 $("#scrim").addEventListener("click",closeDrawer);
 
@@ -1900,8 +2061,31 @@ window.addEventListener("resize",()=>{
 });
 
 /* ================= Tools ================= */
+/* دایرهٔ پاک‌کن: قطرش دقیقاً محدودهٔ پاک‌کردن است
+   (eraserWidth نسبت به عرض مرجع ۶۰۰، مثل eraseAt) و با زوم بزرگ می‌شود. */
+function eraserDiameter(){
+  return S.cur?toolState.eraserWidth/600*pageCssW():toolState.eraserWidth;
+}
+function showEraserCursor(x,y){
+  const el=$("#eraserCursor");if(!el)return;
+  const d=Math.max(10,eraserDiameter());
+  el.style.width=d+"px";el.style.height=d+"px";
+  el.style.left=x+"px";el.style.top=y+"px";
+  el.classList.add("on");
+}
+function resizeEraserCursor(){
+  const el=$("#eraserCursor");
+  if(!el||!el.classList.contains("on"))return;
+  const d=Math.max(10,eraserDiameter());
+  el.style.width=d+"px";el.style.height=d+"px";
+}
+function hideEraserCursor(){
+  const el=$("#eraserCursor");
+  if(el)el.classList.remove("on");
+}
 function setTool(t){
   toolState.tool=t;
+  if(t!=="eraser")hideEraserCursor();
   document.querySelectorAll(".tool-btn").forEach(b=>b.classList.toggle("sel",b.dataset.tool===t));
   stage.classList.toggle("hand",t==="hand");
   if(t!=="lasso"&&S.cur&&S.cur.selection)S.cur.selection=null;
@@ -2040,6 +2224,7 @@ function buildContextBar(){
     if(isPen)toolState.penWidth=v;else if(isHl)toolState.hlWidth=v;else toolState.eraserWidth=v;
     const px=isPen?clamp(v*1.7,3,24):isHl?clamp(v*0.95,8,27):clamp(v*0.72,10,28);
     const dot=$("#sizeDot");dot.style.width=px+"px";dot.style.height=px+"px";
+    resizeEraserCursor();
     saveSettings();
   });
 }
@@ -2383,6 +2568,7 @@ function eraseAt(p,page){
 }
 function cancelGesture(){
   if(!gesture)return;
+  if(gesture.kind==="erase")hideEraserCursor();
   if(gesture.kind==="draw")clearLive(gesture.rec);
   if(gesture.kind==="erase"&&gesture.removed.length){
     restoreStrokes(gesture.page,gesture.removed);
@@ -2419,10 +2605,13 @@ function startGesture(e){
       samples:[{t:performance.now(),y:e.clientY}]};
   }else if(t==="eraser"){
     const{page,rec:pageRec}=pageAtPoint(e.clientX,e.clientY);
+    refreshInk(pageRec,true);
     gesture={...base,kind:"erase",page,rec:pageRec,removed:[],last:normPoint(e,pageRec)};
+    const sp=stagePoint(e);showEraserCursor(sp.x,sp.y);
     eraseAt(gesture.last,page);
   }else if(t==="lasso"){
     const{page,rec:pageRec}=pageAtPoint(e.clientX,e.clientY);
+    refreshInk(pageRec,true);
     const p=normPointRaw(e,pageRec),sel=cur.selection;
     let moving=false;
     if(sel&&sel.page===page&&sel.bbox){
@@ -2636,6 +2825,7 @@ function endPointer(e){
     return;
   }
   if(gesture.pointerId!==e.pointerId)return;
+  if(gesture.kind==="erase"&&e.pointerType==="touch")hideEraserCursor();
   for(const v of pointers.values())if(v.role==="pending")v.role="ignored";
   const g=gesture;gesture=null;
   const duration=performance.now()-(g.startTime||0);
@@ -2702,6 +2892,16 @@ function endPointer(e){
     }
   }
 }
+/* دایرهٔ پاک‌کن با هاور قلم/ماوس و هنگام پاک‌کردن با لمس دنبال می‌کند؛
+   تماس کف دستِ کنار قلم جایش را عوض نمی‌کند. */
+stage.addEventListener("pointermove",e=>{
+  if(!S.cur||toolState.tool!=="eraser")return;
+  if(e.pointerType==="touch"&&
+     !(gesture&&gesture.kind==="erase"&&gesture.pointerId===e.pointerId))return;
+  const p=stagePoint(e);
+  showEraserCursor(p.x,p.y);
+});
+stage.addEventListener("pointerleave",hideEraserCursor);
 stage.addEventListener("pointerup",endPointer);
 stage.addEventListener("pointercancel",e=>{
   const rec=pointers.get(e.pointerId);
@@ -2714,7 +2914,10 @@ stage.addEventListener("pointercancel",e=>{
       for(const v of pointers.values())v.role="ignored";
       if(cur){cur.pinching=false;scheduleRenderSettle(60);}
     }
-  }else if(gesture&&gesture.pointerId===e.pointerId)cancelGesture();
+  }else if(gesture&&gesture.pointerId===e.pointerId){
+    if(gesture.kind==="erase")hideEraserCursor();
+    cancelGesture();
+  }
 });
 stage.addEventListener("wheel",e=>{
   const cur=S.cur;if(!cur)return;
@@ -2727,6 +2930,7 @@ stage.addEventListener("wheel",e=>{
     cur.scrollY+=e.deltaY*f;
     cur.panX-=e.deltaX*f;
     onScroll();
+    scheduleRenderSettle(240);
   }
 },{passive:false});
 
@@ -2879,7 +3083,7 @@ window.addEventListener("keyup",e=>{
    ۲) آیکن قدیمی صفحهٔ اصلی به آدرس قبلی اشاره کند: هر بار حافظهٔ
       جدا می‌سازد. آیکن باید حذف و از همین صفحه دوباره ساخته شود.
    ۳) کتابخانهٔ تب سافاری و آیکن صفحهٔ اصلی دو حافظهٔ جدا هستند. */
-const SHELL_CACHE="pdf-notes-shell-v8";
+const SHELL_CACHE="pdf-notes-shell-v9";
 /* فقط فایل‌های متنی‌ای که واقعاً روی هاست هستند؛ فونت‌ها و آیکن داخل
    pdf-fonts-data.js جاسازی شده‌اند و فایل باینری جدا لازم نیست. */
 const SHELL_URLS=[

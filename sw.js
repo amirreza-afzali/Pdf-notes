@@ -10,7 +10,7 @@
    پوسته فقط فایل‌های متنی است: فونت‌های استاندارد PDF، CMapها، فونت
    رابط و آیکن داخل assets/pdf-fonts-data.js جاسازی شده‌اند، پس فایل
    باینری جدا (standard_fonts/cmaps/woff2/png) برای آفلاین لازم نیست. */
-const CACHE = "pdf-notes-shell-v8";
+const CACHE = "pdf-notes-shell-v9";
 /* ریشهٔ برنامه: پوشهٔ خود سرویس‌ورکر، مگر وقتی نسخهٔ داخل assets
    ثبت شده باشد که ریشه یک پوشه بالاتر است. */
 const ROOT = new URL(
