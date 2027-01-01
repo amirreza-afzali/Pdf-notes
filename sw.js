@@ -11,7 +11,8 @@
    رابط و آیکن داخل assets/pdf-fonts-data.js جاسازی شده و آیکن مانیفست
    فایل متنی assets/icon.svg است، پس فایل
    باینری جدا (standard_fonts/cmaps/woff2/png) برای آفلاین لازم نیست. */
-const CACHE = "pdf-notes-shell-v13";
+/* شمارهٔ کش جدا از شمارهٔ نسخهٔ برنامه (۱٫۷) است و با هر انتشار بالا می‌رود. */
+const CACHE = "pdf-notes-shell-v14";
 /* ریشهٔ برنامه: پوشهٔ خود سرویس‌ورکر، مگر وقتی نسخهٔ داخل assets
    ثبت شده باشد که ریشه یک پوشه بالاتر است. */
 const ROOT = new URL(

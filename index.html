@@ -82,14 +82,21 @@
     }
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{height:100%}
+  /* ارتفاع برنامه تا لبهٔ پایین نمایشگر: روی آیپد در حالت نصب‌شده،
+     height:100% گاهی چند ده پیکسل کوتاه‌تر از صفحه می‌شد و پایین
+     برنامه یک نوار تیرهٔ خالی می‌ماند. dvh ارتفاع واقعی پنجره است و
+     --app-h (اگر لازم شود با جاوااسکریپت تنظیم می‌شود) همان را تا
+     لبهٔ صفحه می‌رساند؛ پس‌زمینهٔ html هم هم‌رنگ برنامه است تا هیچ
+     ناحیهٔ پوشیده‌نشده‌ای سیاه دیده نشود. */
+  html{background:var(--bg)}
+  html,body{height:100%;height:100dvh;height:var(--app-h,100dvh)}
   body{
     margin:0;overflow:hidden;background:var(--bg);color:var(--ink);
     font-family:"Vazirmatn",-apple-system,"SF Arabic",Tahoma,sans-serif;
     -webkit-font-smoothing:antialiased;
   }
   body::before{
-    content:"";position:fixed;inset:0;pointer-events:none;
+    content:"";position:fixed;inset:0;height:var(--app-h,100dvh);pointer-events:none;
     background:
       radial-gradient(58vw 58vw at 12% 4%,var(--blob1),transparent 62%),
       radial-gradient(52vw 52vw at 92% 12%,var(--blob2),transparent 62%),
@@ -107,7 +114,7 @@
     border:1px solid var(--glass-border);
     box-shadow:var(--shadow),inset 0 1px 0 var(--hi);
   }
-  .view{position:fixed;inset:0;display:none}
+  .view{position:fixed;inset:0;height:var(--app-h,100dvh);display:none}
   .view.on{display:block}
 
   /* ---------- Library ---------- */
@@ -225,24 +232,37 @@
     padding:8px 14px;border-radius:999px;
   }
   .credit-footer .about-link:active{transform:scale(.96)}
-  /* انتخاب کاغذ جزوهٔ خالی */
-  .paper-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:4px 0 20px}
+  /* انتخاب کاغذ: رنگ (سفید/مشکی/زرد) و شکل (ساده/خط‌دار/شطرنجی) جدا
+     از هم انتخاب می‌شوند و پیش‌نمایش زنده ترکیبشان را نشان می‌دهد. */
+  .paper-preview{
+    height:78px;border-radius:14px;margin:2px 0 8px;
+    box-shadow:inset 0 0 0 1px rgba(21,34,51,.18);
+  }
+  .pp-white{--pp-bg:#fff;--pp-line:#c9d8ee;--pp-margin:#efa3a3}
+  .pp-black{--pp-bg:#14161a;--pp-line:#3f4c63;--pp-margin:#a85555}
+  .pp-yellow{--pp-bg:#fff1a6;--pp-line:#a9bfe2;--pp-margin:#e59a86}
+  .pp-plain{background:var(--pp-bg)}
+  .pp-lined{background:
+    linear-gradient(to right,transparent calc(100% - 30px),var(--pp-margin) calc(100% - 30px),var(--pp-margin) calc(100% - 29px),transparent calc(100% - 29px)),
+    repeating-linear-gradient(to bottom,var(--pp-bg) 0 15px,var(--pp-line) 15px 16px)}
+  .pp-grid{background:
+    repeating-linear-gradient(to bottom,transparent 0 15px,var(--pp-line) 15px 16px),
+    repeating-linear-gradient(to right,transparent 0 15px,var(--pp-line) 15px 16px),
+    var(--pp-bg)}
+  .paper-selected{text-align:center;font-weight:800;font-size:13.5px;color:var(--ink2);margin:0 0 14px}
+  .paper-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:4px 0 16px}
   .paper-opt{
-    border-radius:16px;padding:8px 6px 10px;text-align:center;font-weight:700;font-size:13px;
+    border-radius:16px;min-height:50px;padding:8px 6px;text-align:center;font-weight:700;font-size:14px;
     color:var(--ink2);background:var(--glass);border:2px solid var(--glass-border);
+    display:flex;align-items:center;justify-content:center;gap:8px;
     transition:border-color .15s ease,transform .12s ease;
   }
   .paper-opt:active{transform:scale(.97)}
   .paper-opt.on{border-color:var(--accent);color:var(--ink)}
-  .paper-prev{
-    display:block;height:64px;border-radius:9px;background:#fff;margin-bottom:8px;
-    box-shadow:inset 0 0 0 1px rgba(21,34,51,.14);position:relative;overflow:hidden;
+  .paper-swatch{
+    width:22px;height:22px;border-radius:50%;flex:none;
+    box-shadow:inset 0 0 0 1px rgba(21,34,51,.28);
   }
-  .paper-prev.lined{background:repeating-linear-gradient(to bottom,#fff 0 11px,#c9d8ee 11px 12px)}
-  .paper-prev.grid{background:
-    repeating-linear-gradient(to bottom,transparent 0 11px,#c9d8ee 11px 12px),
-    repeating-linear-gradient(to left,transparent 0 11px,#c9d8ee 11px 12px),#fff}
-  .paper-prev.dots{background-image:radial-gradient(circle,#a9bedd 1.3px,transparent 1.4px);background-size:12px 12px;background-color:#fff}
   .modal .field-label{font-weight:800;font-size:14px;margin:0 2px 10px}
   /* گزارش تغییرات */
   .modal{max-height:calc(100dvh - 40px);overflow-y:auto}
@@ -667,7 +687,6 @@
     .cats .cats-sep{display:none}
     .cat-btn{width:auto;min-height:40px;padding:0 13px;border-radius:999px;background:var(--glass);border:1px solid var(--glass-border)}
     .cat-btn.on{border-color:transparent}
-    .paper-row{grid-template-columns:repeat(2,1fr)}
     .topbar .bookmark-btn{width:40px;height:40px;min-width:40px}
     .grid{grid-template-columns:repeat(2,1fr);gap:13px}
     .btn-primary{padding:0 15px;min-height:46px}
@@ -803,7 +822,7 @@
     </button>
   </div>
 
-  <div class="hint-chip glass" id="hintChip">با قلم بنویس؛ کف دست نادیده گرفته می‌شه؛ با دو انگشت اسکرول و زوم کن</div>
+  <div class="hint-chip glass" id="hintChip">با قلم بنویس؛ آخر خط یا شکل نگه دار تا مرتب بشه؛ کف دست نادیده گرفته می‌شه</div>
 
   <svg id="lassoSvg" aria-hidden="true"><path id="lassoPath" fill="rgba(10,132,255,.08)" stroke="#0a84ff" stroke-width="2.5" stroke-dasharray="7 6" stroke-linecap="round" stroke-linejoin="round" d=""/></svg>
   <div id="eraserCursor" aria-hidden="true"></div>
@@ -901,6 +920,8 @@
 /* ================= Helpers ================= */
 const $=s=>document.querySelector(s);
 const faNum=n=>Number(n).toLocaleString("fa-IR");
+/* شمارهٔ نسخه مثل «۱٫۷»؛ صفرِ نسخهٔ ۱٫۰ هم باید دیده شود */
+const faVer=v=>String(v).split(".").map(x=>faNum(+x)).join("٫");
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,9);
@@ -1523,66 +1544,76 @@ function docMenu(d){
 
 
 /* ================= گزارش تغییرات =================
-   شمارهٔ هر نسخه همان شمارهٔ انتشار/کش آفلاین برنامه است و
-   تاریخچه از مراحل واقعی توسعه بازسازی شده؛ همین متن در فایل
-   CHANGELOG.md ریپازیتوری هم هست و با هر نسخه به‌روز می‌شود. */
-const APP_VERSION=13;
+   شماره‌گذاری از انتشار رسمی روی GitHub Pages شروع می‌شود: آن انتشار
+   (که قبلاً «نسخهٔ ۷» بود) نسخهٔ ۱٫۰ است و تغییرهای بعدش به نسبت
+   حجمشان نسخه‌های فرعی زیر ۲٫۰ گرفته‌اند؛ مراحل پیش از انتشار رسمی
+   هم با شمارهٔ ۰٫۱ تا ۰٫۶ در تاریخچه مانده‌اند. همین متن در فایل
+   CHANGELOG.md ریپازیتوری هم هست و با هر نسخه به‌روز می‌شود. شمارهٔ
+   کش آفلاین (SHELL_CACHE) جدا از شمارهٔ نسخه است و فقط برای تازه‌شدن
+   کش بالا می‌رود. */
+const APP_VERSION="1.7";
 const CHANGELOG=[
-  {v:13,title:"صفحهٔ اول تازه و جزوهٔ خالی",items:[
+  {v:"1.7",title:"کاغذ مشکی و زرد و مرتب‌شدن خط و شکل",items:[
+    "شماره‌گذاری نسخه‌ها از نو شد: انتشار روی GitHub Pages نسخهٔ ۱٫۰ است و تغییرهای بعدش تا ۱٫۷ آمده‌اند؛ مراحل پیش از انتشار رسمی ۰٫۱ تا ۰٫۶ هستند.",
+    "کاغذ مشکی و زرد اضافه و کاغذ نقطه‌ای حذف شد؛ رنگ کاغذ (سفید، مشکی یا زرد) و شکلش (ساده، خط‌دار یا شطرنجی) هنگام ساختن جزوه و افزودن صفحه انتخاب می‌شود.",
+    "نوار تیرهٔ خالی پایین صفحه روی آیپد برطرف شد؛ برنامه حالا تا لبهٔ پایین نمایشگر پر می‌شود.",
+    "نگه‌داشتن قلم در پایان خط، خط را صاف می‌کند؛ چهارضلعی، دایره/بیضی و مثلث هم با نگه‌داشتن مرتب می‌شوند و بعدش با کشیدن قلم اندازه‌شان تنظیم می‌شود."
+  ]},
+  {v:"1.6",title:"صفحهٔ اول تازه و جزوهٔ خالی",items:[
     "صفحهٔ اول مثل برنامه‌های یادداشت‌برداری شد: دسته‌بندی‌ها (همه، جزوه‌ها، فایل‌های PDF، مارک‌دارها)، دسته‌های شخصی با ساختن/تغییر نام/حذف و انتقال هر یادداشت به دسته، گروه‌بندی یادداشت‌ها و جست‌وجو.",
     "جزوهٔ خالی از صفر: کاغذ سفید، خط‌دار، شطرنجی یا نقطه‌ای؛ افزودن صفحهٔ خالی بعد از صفحهٔ فعلی از منوی «بیشتر» و کشوی صفحه‌ها.",
     "متن‌های معرفی قابلیت‌ها از صفحهٔ اول حذف شد و اعتبار سازنده به پایین صفحه رفت.",
     "گزارش تغییرات نسخه‌ها داخل برنامه و در فایل CHANGELOG.md اضافه شد."
   ]},
-  {v:12,title:"اعتبار سازنده و مارک صفحه",items:[
+  {v:"1.5",title:"اعتبار سازنده و مارک صفحه",items:[
     "اعتبار «ساختهٔ Ar_8 با کمک Muse» و اطلاعیهٔ مالکیت و شرایط استفاده در برنامه مشخص شد.",
     "مارک کردن صفحه‌های مهم، با تب «مارک‌شده‌ها» در کشوی صفحه‌ها و شمارش روی کارت یادداشت.",
     "مارک‌ها روی دستگاه ذخیره و داخل فایل پشتیبان هم حفظ می‌شوند."
   ]},
-  {v:11,title:"روان‌سازی",items:[
+  {v:"1.4",title:"روان‌سازی",items:[
     "رفع لگ شدید موبایل و لگ منوها و سیاه‌شدن چندثانیه‌ای صفحه در حالت آفلاین روی کامپیوتر.",
     "ذخیره و نشان «ذخیره شد» فقط وقتی تغییر واقعی ایجاد شود؛ اسکرول و جابه‌جا کردن صفحه دیگر ذخیره نمی‌کند.",
     "بندانگشتی‌های کشوی صفحه‌ها تنبل و یکی‌یکی ساخته می‌شوند تا منو گیر نکند."
   ]},
-  {v:10,title:"همهٔ دستگاه‌ها و جا شدن در عرض",items:[
+  {v:"1.3",title:"همهٔ دستگاه‌ها و جا شدن در عرض",items:[
     "آیکون و نام برنامه روی همهٔ دستگاه‌ها یکدست شد: PDF Notes.",
     "راهنمای نصب برای هر دستگاه جدا شد (آیفون/آیپد، اندروید و کامپیوتر) و دکمهٔ «نصب برنامه» آمد.",
     "«جا شدن در عرض نمایشگر» با عرض همان پنجره حساب می‌شود؛ روی لپ‌تاپ صفحه تا نزدیک لبه‌ها بزرگ می‌شود."
   ]},
-  {v:9,title:"شمارهٔ صفحه، پاک‌کن و کیفیت زوم",items:[
+  {v:"1.2",title:"شمارهٔ صفحه، پاک‌کن و کیفیت زوم",items:[
     "رفتن مستقیم به صفحه با نوشتن شماره‌اش.",
     "دایرهٔ راهنمای پاک‌کن، دقیقاً به اندازهٔ محدودهٔ پاک‌کردن.",
     "کیفیت بالاتر PDF و نوشته‌ها هنگام زوم، بدون سنگین‌شدن حافظه."
   ]},
-  {v:8,title:"فونت‌ها و علامت‌های گم‌شده",items:[
+  {v:"1.1",title:"فونت‌ها و علامت‌های گم‌شده",items:[
     "حروف انگلیسی، اعداد اعشاری و علامت‌های ریاضی که در بعضی فایل‌ها دیده نمی‌شدند برگشتند؛ فونت‌های استاندارد و نقشه‌های حروف pdf.js داخل خود برنامه جاسازی شدند.",
     "مصرف حافظهٔ رندر و کش آفلاین سبک‌تر شد تا لگ و بیرون‌افتادن برنامه کمتر شود."
   ]},
-  {v:7,title:"انتشار روی GitHub Pages",items:[
+  {v:"1.0",title:"انتشار رسمی روی GitHub Pages",items:[
     "برنامه به آدرس مستقیم خودش منتقل شد تا فایل‌ها بمانند و آفلاین باز شود؛ دیگر به لینک موقت وابسته نیست.",
     "ساختار فایل‌ها برای هاست مستقیم و زیرمسیر درست شد و همهٔ مسیرها نسبی شدند."
   ]},
-  {v:6,title:"پایداری رندر صفحه‌ها",items:[
+  {v:"0.6",title:"پایداری رندر صفحه‌ها",items:[
     "فقط صفحه‌های نزدیک دید در حافظه می‌مانند و بقیه مجازی‌سازی می‌شوند تا فایل‌های بزرگ برنامه را بیرون نیندازند.",
     "سقف حافظهٔ تصویر و بوم برای PDFهای اسکن‌شدهٔ سنگین گذاشته شد."
   ]},
-  {v:5,title:"آفلاین و نصب برنامه",items:[
+  {v:"0.5",title:"آفلاین و نصب برنامه",items:[
     "سرویس‌ورکر و مانیفست اضافه شد تا برنامه مثل یک برنامهٔ جدا با آیکن خودش نصب و آفلاین باز شود.",
     "راهنمای وضعیت آفلاین و نصب داخل صفحهٔ اول آمد."
   ]},
-  {v:4,title:"رد کف دست",items:[
+  {v:"0.4",title:"رد کف دست",items:[
     "برای قلم خازنی که مثل انگشت دیده می‌شود، رد کف دست اضافه شد تا استراحت دست روی صفحه خط را قطع نکند.",
     "از منوی «بیشتر» می‌شود روشن و خاموشش کرد."
   ]},
-  {v:3,title:"پشتیبان‌گیری از کتابخانه",items:[
+  {v:"0.3",title:"پشتیبان‌گیری از کتابخانه",items:[
     "پشتیبان‌گیری از همهٔ فایل‌ها و نوشته‌ها در یک فایل و بازیابی آن روی هر دستگاه.",
     "اگر حافظهٔ مرورگر پاک شده باشد، برنامه صریح می‌گوید و راه بازیابی را نشان می‌دهد."
   ]},
-  {v:2,title:"ماندگاری فایل‌ها روی دستگاه",items:[
+  {v:"0.2",title:"ماندگاری فایل‌ها روی دستگاه",items:[
     "فایل‌ها به‌صورت بایت خام در IndexedDB ذخیره و بعد از ذخیره دوباره بررسی می‌شوند تا کارتِ بدون فایل نماند.",
     "چند PDF هم‌زمان و کشیدن‌ورها کردن فایل روی صفحه هم پشتیبانی شد."
   ]},
-  {v:1,title:"نسخهٔ اول",items:[
+  {v:"0.1",title:"نسخهٔ اول، پیش از انتشار رسمی",items:[
     "باز کردن PDF و نوشتن رویش با قلم و هایلایتر، پاک‌کن، لاسو برای جابه‌جایی و کپی نوشته‌ها و برگردان/دوباره.",
     "پنج خانهٔ رنگ برای هر ابزار، از پالت ۱۶ رنگی، با ذخیرهٔ رنگ‌های انتخابی.",
     "اسکرول پیوستهٔ عمودی، زوم دو انگشتی، هایلایتر مستقیم افقی و خروجی PDF با نوشته‌ها.",
@@ -1591,9 +1622,10 @@ const CHANGELOG=[
 ];
 function openChangelog(){
   openModal(`<h2>گزارش تغییرات</h2>
+    <p>نسخهٔ ۱٫۰ همان انتشار رسمی روی GitHub Pages است؛ مراحل پیش از آن با شمارهٔ ۰٫x آمده‌اند.</p>
     <div class="changelog">
       ${CHANGELOG.map(e=>`<div class="ver">
-        <div class="ver-head"><span class="ver-num">نسخهٔ ${faNum(e.v)}</span><span class="ver-title">${esc(e.title)}</span>${e.v===APP_VERSION?'<span class="ver-now">نسخهٔ فعلی</span>':""}</div>
+        <div class="ver-head"><span class="ver-num">نسخهٔ ${faVer(e.v)}</span><span class="ver-title">${esc(e.title)}</span>${e.v===APP_VERSION?'<span class="ver-now">نسخهٔ فعلی</span>':""}</div>
         <ul>${e.items.map(i=>`<li>${esc(i)}</li>`).join("")}</ul>
       </div>`).join("")}
     </div>
@@ -1610,7 +1642,7 @@ function openAbout(){
       <div class="credit-main">ساختهٔ <b>Ar_8</b> با کمک <b>Muse</b></div>
       <div>© <b>Ar_8</b> — همهٔ حقوق این برنامه برای <b>Ar_8</b> محفوظ است.</div>
     </div>
-    <p>نسخهٔ ${faNum(APP_VERSION)} — فایل‌ها و نوشته‌ها فقط روی دستگاه خودت می‌مونن و برنامه آفلاین هم کار می‌کنه.</p>
+    <p>نسخهٔ ${faVer(APP_VERSION)} — فایل‌ها و نوشته‌ها فقط روی دستگاه خودت می‌مونن و برنامه آفلاین هم کار می‌کنه.</p>
     <p><b>شرایط استفاده:</b> استفادهٔ شخصی از نسخهٔ منتشرشده آزاد است. بازنشر، فروش، حذف نام سازنده یا انتشار نسخهٔ تغییریافته بدون اجازهٔ Ar_8 مجاز نیست. کتابخانه‌های شخص ثالث به‌کاررفته (<span dir="ltr">pdf.js</span> و <span dir="ltr">pdf-lib</span>) تابع مجوزهای خودشان‌اند.</p>
     <div class="modal-actions">
       <button class="btn-ghost" id="aboutChangelog">گزارش تغییرات</button>
@@ -1720,40 +1752,110 @@ window.addEventListener("drop",e=>{
 
 
 /* ================= جزوهٔ خالی (بلنک) =================
-   جزوه از صفر یک PDF خالیِ واقعی است (A4 با کاغذ سفید/خط‌دار/
-   شطرنجی/نقطه‌ای که با pdf-lib ساخته می‌شود) و دقیقاً مثل PDFهای
+   جزوه از صفر یک PDF خالیِ واقعی است (A4) و دقیقاً مثل PDFهای
    واردشده در همان رکوردهای meta/files/notes ذخیره می‌شود؛ پس
    نوشتن، ذخیره، آفلاین، مارک، پشتیبان و خروجی همان مسیر قبلی را
    می‌روند و هیچ قالب دادهٔ تازه‌ای ساخته نمی‌شود. meta.kind="blank"
-   و meta.paper فقط برای دسته‌بندی و افزودن صفحهٔ هم‌کاغذ است. */
-const PAPER_TYPES=[
-  {id:"white",name:"سفید"},
-  {id:"lined",name:"خط‌دار"},
-  {id:"grid",name:"شطرنجی"},
-  {id:"dots",name:"نقطه‌ای"}
+   و meta.paper فقط برای دسته‌بندی و پیش‌فرض افزودن صفحه است.
+   کاغذ از رنگ (سفید/مشکی/زرد) و شکل (ساده/خط‌دار/شطرنجی) ساخته
+   می‌شود و شناسه‌اش مثل "black-lined" است؛ شناسه‌های قدیمی
+   white/lined/grid همان معنای قبلی را دارند و کاغذ نقطه‌ایِ
+   نسخه‌های قبل دیگر ساخته نمی‌شود (صفحه‌های قبلی سر جایشان‌اند و
+   پیش‌فرض افزودن صفحه برایشان سفید ساده می‌شود). */
+const PAPER_COLORS=[
+  {id:"white",name:"سفید",css:"#ffffff",bg:null,
+   line:[0.76,0.83,0.93],margin:[0.94,0.62,0.62]},
+  {id:"black",name:"مشکی",css:"#14161a",bg:[0.078,0.086,0.102],
+   line:[0.25,0.30,0.39],margin:[0.66,0.33,0.33]},
+  {id:"yellow",name:"زرد",css:"#fff1a6",bg:[1,0.945,0.651],
+   line:[0.66,0.75,0.89],margin:[0.90,0.60,0.53]}
 ];
+const PAPER_PATTERNS=[
+  {id:"plain",name:"ساده"},
+  {id:"lined",name:"خط‌دار"},
+  {id:"grid",name:"شطرنجی"}
+];
+function parsePaper(paper){
+  if(paper==="lined")return{color:"white",pattern:"lined"};
+  if(paper==="grid")return{color:"white",pattern:"grid"};
+  const parts=String(paper||"").split("-");
+  const color=PAPER_COLORS.some(c=>c.id===parts[0])?parts[0]:"white";
+  const pattern=PAPER_PATTERNS.some(x=>x.id===parts[1])?parts[1]:"plain";
+  return{color,pattern};
+}
+function paperId(color,pattern){
+  if(color==="white")return pattern==="plain"?"white":pattern;
+  return pattern==="plain"?color:color+"-"+pattern;
+}
+function isValidPaper(paper){
+  if(typeof paper!=="string")return false;
+  const{color,pattern}=parsePaper(paper);
+  return paperId(color,pattern)===paper;
+}
+function paperName(paper){
+  const{color,pattern}=parsePaper(paper);
+  return PAPER_COLORS.find(c=>c.id===color).name+" "+
+    PAPER_PATTERNS.find(x=>x.id===pattern).name;
+}
+/* رنگ قلم آن‌قدر تیره هست که روی کاغذ مشکی دیده نشود؟ */
+function isDarkHex(hex){
+  const n=parseInt(String(hex||"").slice(1),16);
+  if(!Number.isFinite(n))return false;
+  const r=(n>>16)&255,g=(n>>8)&255,b=n&255;
+  return (0.2126*r+0.7152*g+0.0722*b)/255<0.22;
+}
 function drawPaper(page,paper,W,H){
-  if(paper==="white")return;
-  const line=PDFLib.rgb(0.76,0.83,0.93);
+  const{color,pattern}=parsePaper(paper);
+  const spec=PAPER_COLORS.find(c=>c.id===color);
+  if(spec.bg)
+    page.drawRectangle({x:0,y:0,width:W,height:H,
+      color:PDFLib.rgb(spec.bg[0],spec.bg[1],spec.bg[2])});
+  if(pattern==="plain")return;
+  const line=PDFLib.rgb(spec.line[0],spec.line[1],spec.line[2]);
   const step=28,margin=42;
-  if(paper==="lined"||paper==="grid"){
-    for(let y=H-margin;y>=margin-1;y-=step)
-      page.drawLine({start:{x:margin,y},end:{x:W-margin,y},thickness:0.7,color:line});
-    if(paper==="lined"){
-      const red=PDFLib.rgb(0.94,0.62,0.62);
-      page.drawLine({start:{x:W-margin-14,y:H-margin+14},end:{x:W-margin-14,y:margin-14},thickness:0.8,color:red});
-    }
+  for(let y=H-margin;y>=margin-1;y-=step)
+    page.drawLine({start:{x:margin,y},end:{x:W-margin,y},thickness:0.7,color:line});
+  if(pattern==="lined"){
+    const red=PDFLib.rgb(spec.margin[0],spec.margin[1],spec.margin[2]);
+    page.drawLine({start:{x:W-margin-14,y:H-margin+14},
+      end:{x:W-margin-14,y:margin-14},thickness:0.8,color:red});
   }
-  if(paper==="grid"){
+  if(pattern==="grid"){
     for(let x=margin;x<=W-margin+1;x+=step)
       page.drawLine({start:{x,y:margin},end:{x,y:H-margin},thickness:0.7,color:line});
   }
-  if(paper==="dots"){
-    const dot=PDFLib.rgb(0.62,0.72,0.88);
-    for(let y=H-margin;y>=margin-1;y-=step)
-      for(let x=margin;x<=W-margin+1;x+=step)
-        page.drawCircle({x,y,size:1.1,color:dot});
-  }
+}
+/* انتخابگر مشترک رنگ و شکل کاغذ، با پیش‌نمایش زنده؛ برای ساختن
+   جزوه و افزودن صفحه هر دو همین استفاده می‌شود. */
+function paperPickerHtml(paper){
+  const{color,pattern}=parsePaper(paper);
+  return `<div class="paper-preview pp-${color} pp-${pattern}" id="paperPreview"></div>
+    <div class="paper-selected" id="paperSelected">${paperName(paper)}</div>
+    <p class="field-label">رنگ کاغذ</p>
+    <div class="paper-row">${PAPER_COLORS.map(c=>
+      `<button type="button" class="paper-opt${c.id===color?" on":""}" data-paper-color="${c.id}"><span class="paper-swatch" style="background:${c.css}"></span>${c.name}</button>`).join("")}</div>
+    <p class="field-label">شکل کاغذ</p>
+    <div class="paper-row">${PAPER_PATTERNS.map(x=>
+      `<button type="button" class="paper-opt${x.id===pattern?" on":""}" data-paper-pattern="${x.id}">${x.name}</button>`).join("")}</div>`;
+}
+function wirePaperPicker(paper){
+  let{color,pattern}=parsePaper(paper);
+  const box=$("#modalBox");
+  const sync=()=>{
+    const prev=box.querySelector("#paperPreview");
+    if(prev)prev.className="paper-preview pp-"+color+" pp-"+pattern;
+    const sel=box.querySelector("#paperSelected");
+    if(sel)sel.textContent=paperName(paperId(color,pattern));
+    box.querySelectorAll("[data-paper-color]").forEach(b=>
+      b.classList.toggle("on",b.dataset.paperColor===color));
+    box.querySelectorAll("[data-paper-pattern]").forEach(b=>
+      b.classList.toggle("on",b.dataset.paperPattern===pattern));
+  };
+  box.querySelectorAll("[data-paper-color]").forEach(b=>
+    b.onclick=()=>{color=b.dataset.paperColor;sync();});
+  box.querySelectorAll("[data-paper-pattern]").forEach(b=>
+    b.onclick=()=>{pattern=b.dataset.paperPattern;sync();});
+  return()=>paperId(color,pattern);
 }
 async function makeBlankPdfBytes(paper){
   await loadPdfLib();
@@ -1790,32 +1892,27 @@ async function createBlankNotebook(name,paper){
     busy(false);
     await loadLibrary();
     openDoc(id);
+    if(parsePaper(paper).color==="black"&&isDarkHex(toolState.penColor))
+      toast("برای کاغذ مشکی، از خانه‌های رنگ قلم یه رنگ روشن انتخاب کن",4600);
   }catch(e){
     busy(false);
     toast("جزوه ساخته نشد؛ فضای دستگاه رو چک کن و دوباره تلاش کن",4200);
   }
 }
 function openBlankModal(){
-  let paper="lined";
   openModal(`<h2>جزوهٔ خالی</h2>
     <input type="text" id="blankName" value="جزوهٔ جدید" maxlength="120" />
-    <p class="field-label">نوع کاغذ</p>
-    <div class="paper-row">
-      ${PAPER_TYPES.map(t=>`<button type="button" class="paper-opt${t.id===paper?" on":""}" data-paper="${t.id}"><span class="paper-prev ${t.id}"></span>${t.name}</button>`).join("")}
-    </div>
+    ${paperPickerHtml("lined")}
     <div class="modal-actions">
       <button class="btn-ghost" id="blankCancel">انصراف</button>
       <button class="btn-primary" style="flex:1;justify-content:center" id="blankCreate">ساختن جزوه</button>
     </div>`);
+  const getPaper=wirePaperPicker("lined");
   const inp=$("#blankName");inp.focus();inp.select();
-  document.querySelectorAll("[data-paper]").forEach(b=>
-    b.onclick=()=>{
-      paper=b.dataset.paper;
-      document.querySelectorAll("[data-paper]").forEach(x=>x.classList.toggle("on",x===b));
-    });
   $("#blankCancel").onclick=closeModal;
   const create=()=>{
     const name=inp.value.trim()||"جزوهٔ جدید";
+    const paper=getPaper();
     closeModal();createBlankNotebook(name,paper);
   };
   $("#blankCreate").onclick=create;
@@ -1823,13 +1920,35 @@ function openBlankModal(){
 }
 $("#blankBtn").addEventListener("click",openBlankModal);
 $("#emptyBlankBtn").addEventListener("click",openBlankModal);
-/* افزودن صفحهٔ خالی بعد از صفحهٔ فعلیِ جزوه: صفحهٔ تازه داخل خود
-   فایل PDF درج می‌شود و نوشته‌ها/مارک‌های صفحه‌های بعدی یک شماره
-   جلو می‌روند؛ هر سه رکورد با هم ذخیره و سند دوباره باز می‌شود. */
+/* افزودن صفحهٔ خالی بعد از صفحهٔ فعلیِ جزوه: اول رنگ و شکل صفحهٔ
+   تازه انتخاب می‌شود (پیش‌فرضش کاغذ فعلی جزوه است)، بعد صفحه داخل
+   خود فایل PDF درج می‌شود و نوشته‌ها/مارک‌های صفحه‌های بعدی یک
+   شماره جلو می‌روند؛ هر سه رکورد با هم ذخیره و سند دوباره باز
+   می‌شود و انتخاب تازه پیش‌فرض افزودن بعدی می‌ماند. */
+function openAddPageModal(){
+  const cur=S.cur;
+  if(!cur||!isBlank(cur.meta))return;
+  const current=isValidPaper(cur.meta.paper)?cur.meta.paper:"white";
+  openModal(`<h2>افزودن صفحهٔ خالی</h2>
+    <p>رنگ و شکل صفحهٔ تازه رو انتخاب کن؛ بعد از صفحهٔ ${faNum(cur.page)} اضافه می‌شه.</p>
+    ${paperPickerHtml(current)}
+    <div class="modal-actions">
+      <button class="btn-ghost" id="addPageCancel">انصراف</button>
+      <button class="btn-primary" style="flex:1;justify-content:center" id="addPageOk">افزودن صفحه</button>
+    </div>`);
+  const getPaper=wirePaperPicker(current);
+  $("#addPageCancel").onclick=closeModal;
+  $("#addPageOk").onclick=()=>{
+    const paper=getPaper();
+    closeModal();addBlankPage(paper);
+  };
+}
 let addingPage=false;
-async function addBlankPage(){
+async function addBlankPage(paper){
   const cur=S.cur;
   if(!cur||addingPage||!isBlank(cur.meta))return;
+  const chosen=isValidPaper(paper)?paper:
+    (isValidPaper(cur.meta.paper)?cur.meta.paper:"white");
   addingPage=true;
   busy(true,"در حال افزودن صفحه…");
   try{
@@ -1842,7 +1961,7 @@ async function addBlankPage(){
     const curPage=doc.getPage(cur.page-1);
     const size=curPage?curPage.getSize():{width:595.28,height:841.89};
     const page=doc.insertPage(cur.page,[size.width,size.height]);
-    drawPaper(page,cur.meta.paper||"white",size.width,size.height);
+    drawPaper(page,chosen,size.width,size.height);
     const out=await doc.save();
     const buf=out.buffer.slice(out.byteOffset,out.byteOffset+out.byteLength);
     const newPageNum=cur.page+1;
@@ -1854,7 +1973,7 @@ async function addBlankPage(){
     const bookmarks=cleanBookmarks(
       [...cur.bookmarks].map(n=>n>=newPageNum?n+1:n),doc.getPageCount());
     const meta={...cur.meta,size:buf.byteLength,pageCount:doc.getPageCount(),
-      bookmarkCount:bookmarks.length,updatedAt:Date.now()};
+      bookmarkCount:bookmarks.length,updatedAt:Date.now(),paper:chosen};
     const notesRec={id:cur.meta.id,pages,lastPage:newPageNum,bookmarks};
     await idbTx(["meta","files","notes"],"readwrite",tx=>{
       tx.objectStore("meta").put(meta);
@@ -1875,7 +1994,9 @@ async function addBlankPage(){
     column.innerHTML="";
     busy(false);
     await openDoc(id);
-    toast("صفحهٔ "+faNum(newPageNum)+" اضافه شد");
+    toast(parsePaper(chosen).color==="black"&&isDarkHex(toolState.penColor)
+      ?"صفحهٔ "+faNum(newPageNum)+" اضافه شد؛ برای کاغذ مشکی رنگ روشن قلم رو انتخاب کن"
+      :"صفحهٔ "+faNum(newPageNum)+" اضافه شد",4600);
   }catch(e){
     busy(false);
     toast("صفحه اضافه نشد؛ دوباره تلاش کن",4200);
@@ -1965,7 +2086,7 @@ async function importBackup(file){
           annotatedPages:Number.isFinite(item.meta.annotatedPages)?item.meta.annotatedPages:0,
           bookmarkCount:0,
           kind:item.meta.kind==="blank"?"blank":"pdf",
-          paper:["white","lined","grid","dots"].includes(item.meta.paper)?item.meta.paper:"white",
+          paper:isValidPaper(item.meta.paper)?item.meta.paper:"white",
           group:typeof item.meta.group==="string"?item.meta.group.trim().slice(0,60):""
         };
         if(existing.has(id)){
@@ -2619,6 +2740,233 @@ function updateStraightLive(g,p){
     ctx.beginPath();ctx.moveTo(start.x*w,start.y*h);ctx.lineTo(end.x*w,end.y*h);ctx.stroke();
   }
 }
+/* نگه‌داشتن قلم در پایان خط (فقط ابزار قلم): اگر قلم حدود نیم ثانیه
+   تقریباً ساکن بماند، همان یک بار شکل خط بررسی می‌شود؛ خطِ نزدیک به
+   صاف، خط راست می‌شود و چهارضلعی/دایره/بیضی/مثلثِ تقریبی مرتب
+   می‌شوند. بررسی فقط هنگام نگه‌داشتن و روی همان یک خط انجام می‌شود
+   (O(n) با n نقطهٔ همان خط)، پس هنگام نوشتن هیچ بار اضافه‌ای روی
+   حرکت قلم نیست و روان‌بودن دست نمی‌خورد. بعد از مرتب‌شدن، کشیدن
+   قلم اندازهٔ شکل را تنظیم می‌کند و برداشتن قلم همان را ثبت می‌کند؛
+   اگر شکل شناخته نشود، خط آزاد دقیقاً مثل قبل می‌ماند. */
+function shapePointsFromSpec(spec,pw,ph){
+  if(spec.type==="line")
+    return[{x:spec.x0,y:spec.y0},{x:spec.x1,y:spec.y1}];
+  if(spec.type==="ellipse"){
+    const cx=(spec.x0+spec.x1)/2,cy=(spec.y0+spec.y1)/2;
+    const rx=(spec.x1-spec.x0)/2,ry=(spec.y1-spec.y0)/2,pts=[];
+    for(let i=0;i<56;i++){
+      const a=i/56*Math.PI*2;
+      pts.push({x:cx+Math.cos(a)*rx,y:cy+Math.sin(a)*ry});
+    }
+    pts.push({x:pts[0].x,y:pts[0].y});
+    return pts;
+  }
+  const corners=spec.type==="triangle"
+    ?spec.tri.map(q=>({x:spec.x0+q.x*(spec.x1-spec.x0),
+                       y:spec.y0+q.y*(spec.y1-spec.y0)}))
+    :[{x:spec.x0,y:spec.y0},{x:spec.x1,y:spec.y0},
+      {x:spec.x1,y:spec.y1},{x:spec.x0,y:spec.y1}];
+  /* نقطه‌های نزدیک گوشه‌ها تا هموارسازیِ رسم، گوشه‌ها را گرد نکند */
+  const pts=[];
+  for(let i=0;i<corners.length;i++){
+    const a=corners[i],b=corners[(i+1)%corners.length];
+    const len=Math.hypot((b.x-a.x)*pw,(b.y-a.y)*ph)||1;
+    const t=Math.min(0.45,4/len);
+    pts.push({x:a.x,y:a.y});
+    pts.push({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});
+    pts.push({x:a.x+(b.x-a.x)*(1-t),y:a.y+(b.y-a.y)*(1-t)});
+  }
+  pts.push({x:corners[0].x,y:corners[0].y});
+  return pts;
+}
+/* سه گوشهٔ مثلث از پوستهٔ محدب خط: هر بار رأسی که کمترین مساحت را
+   می‌سازد حذف می‌شود تا سه رأس بماند. */
+function triangleCorners(pts){
+  const step=Math.max(1,Math.floor(pts.length/240)),arr=[];
+  for(let i=0;i<pts.length;i+=step)arr.push(pts[i]);
+  if(arr[arr.length-1]!==pts[pts.length-1])arr.push(pts[pts.length-1]);
+  arr.sort((a,b)=>a.x-b.x||a.y-b.y);
+  const cross=(o,a,b)=>(a.x-o.x)*(b.y-o.y)-(a.y-o.y)*(b.x-o.x);
+  const build=list=>{
+    const h=[];
+    for(const q of list){
+      while(h.length>=2&&cross(h[h.length-2],h[h.length-1],q)<=0)h.pop();
+      h.push(q);
+    }
+    return h;
+  };
+  const lower=build(arr),upper=build(arr.slice().reverse());
+  const hull=lower.slice(0,-1).concat(upper.slice(0,-1));
+  if(hull.length<3)return null;
+  while(hull.length>3){
+    let bi=0,ba=Infinity;
+    for(let i=0;i<hull.length;i++){
+      const a=hull[(i+hull.length-1)%hull.length],b=hull[i],
+        c=hull[(i+1)%hull.length];
+      const area=Math.abs(cross(a,b,c))/2;
+      if(area<ba){ba=area;bi=i;}
+    }
+    hull.splice(bi,1);
+  }
+  return hull;
+}
+function recognizeShape(points,pw,ph){
+  if(!points||points.length<6||!pw||!ph)return null;
+  const pts=points.map(q=>({x:q.x*pw,y:q.y*ph}));
+  let pathLen=0,minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+  for(let i=0;i<pts.length;i++){
+    const q=pts[i];
+    if(q.x<minX)minX=q.x;if(q.x>maxX)maxX=q.x;
+    if(q.y<minY)minY=q.y;if(q.y>maxY)maxY=q.y;
+    if(i)pathLen+=Math.hypot(q.x-pts[i-1].x,q.y-pts[i-1].y);
+  }
+  if(pathLen<42)return null;
+  const bw=maxX-minX,bh=maxY-minY;
+  const start=pts[0],end=pts[pts.length-1];
+  const chord=Math.hypot(end.x-start.x,end.y-start.y);
+  const closed=chord<=Math.max(30,0.18*Math.hypot(bw,bh));
+  /* شکل بسته: امتیاز هر نامزد میانگین فاصلهٔ نقطه‌ها از مرز همان
+     شکل است؛ بهترین امتیازِ زیر آستانه برنده می‌شود. پوشش ضلع‌ها هم
+     لازم است تا یک خط بازِ اتفاقی شکل بسته نشود. */
+  if(bw>=36&&bh>=36){
+    const threshold=Math.max(8,Math.min(bw,bh)*0.07);
+    const cx=(minX+maxX)/2,cy=(minY+maxY)/2,rx=bw/2,ry=bh/2;
+    let rectSum=0,ellipseSum=0;
+    const sideHit=[0,0,0,0],bins=new Set();
+    for(const q of pts){
+      const dl=q.x-minX,dr=maxX-q.x,dt=q.y-minY,db=maxY-q.y;
+      rectSum+=Math.min(dl,dr,dt,db);
+      if(dl<=12)sideHit[0]++;if(dr<=12)sideHit[1]++;
+      if(dt<=12)sideHit[2]++;if(db<=12)sideHit[3]++;
+      const nx=(q.x-cx)/rx,ny=(q.y-cy)/ry;
+      ellipseSum+=Math.abs(Math.hypot(nx,ny)-1)*Math.min(rx,ry);
+      bins.add(Math.floor((Math.atan2(ny,nx)+Math.PI)/(Math.PI/6))%12);
+    }
+    const candidates=[];
+    const sides=sideHit.filter(n=>n>=pts.length*0.08).length;
+    /* طول مسیر هم باید به محیط شکل نزدیک باشد تا یک کمانِ باز،
+       بیضی یا چهارضلعی شناخته نشود. */
+    candidates.push({type:"rect",score:rectSum/pts.length,
+      ok:rectSum/pts.length<=threshold&&pathLen>=0.66*2*(bw+bh)&&
+        (closed||sides>=3)});
+    candidates.push({type:"ellipse",score:ellipseSum/pts.length,
+      ok:ellipseSum/pts.length<=threshold&&
+        pathLen>=0.72*Math.PI*(rx+ry)&&(closed||bins.size>=9)});
+    const tri=triangleCorners(pts);
+    if(tri){
+      let triSum=0;const edgeHit=[0,0,0];
+      for(const q of pts){
+        let best=Infinity,bi=0;
+        for(let i=0;i<3;i++){
+          const a=tri[i],b=tri[(i+1)%3];
+          const d=distToSeg(q.x,q.y,a.x,a.y,b.x,b.y);
+          if(d<best){best=d;bi=i;}
+        }
+        triSum+=best;edgeHit[bi]++;
+      }
+      const area=Math.abs((tri[1].x-tri[0].x)*(tri[2].y-tri[0].y)-
+        (tri[1].y-tri[0].y)*(tri[2].x-tri[0].x))/2;
+      const edges=edgeHit.filter(n=>n>=pts.length*0.12).length;
+      const triPerim=Math.hypot(tri[1].x-tri[0].x,tri[1].y-tri[0].y)+
+        Math.hypot(tri[2].x-tri[1].x,tri[2].y-tri[1].y)+
+        Math.hypot(tri[0].x-tri[2].x,tri[0].y-tri[2].y);
+      candidates.push({type:"triangle",score:triSum/pts.length,tri,
+        ok:triSum/pts.length<=threshold&&area>0.18*bw*bh&&
+          pathLen>=0.66*triPerim&&(closed||edges>=3)});
+    }
+    const good=candidates.filter(c=>c.ok).sort((a,b)=>a.score-b.score)[0];
+    if(good){
+      const spec={type:good.type,x0:minX/pw,y0:minY/ph,x1:maxX/pw,y1:maxY/ph};
+      /* چهارضلعیِ نزدیک به مربع، مربع می‌شود و بیضیِ نزدیک به
+         دایره، دایره؛ مستطیل و بیضیِ کشیده همان می‌مانند. */
+      if(good.type!=="triangle"&&bw/bh>=0.78&&bw/bh<=1.28){
+        const side=(bw+bh)/2;
+        spec.x0=(cx-side/2)/pw;spec.x1=(cx+side/2)/pw;
+        spec.y0=(cy-side/2)/ph;spec.y1=(cy+side/2)/ph;
+        spec.equal=true;
+      }
+      if(good.type==="triangle")
+        spec.tri=good.tri.map(q=>({x:(q.x-minX)/bw,y:(q.y-minY)/bh}));
+      return spec;
+    }
+  }
+  /* خط باز: اگر مسیر نسبت به فاصلهٔ دو سرش خیلی منحرف نشده باشد،
+     با نگه‌داشتن، خط راستِ بین همان دو سر می‌شود. */
+  if(chord>=42){
+    let maxDev=0,sumDev=0;
+    for(const q of pts){
+      const d=distToSeg(q.x,q.y,start.x,start.y,end.x,end.y);
+      if(d>maxDev)maxDev=d;
+      sumDev+=d;
+    }
+    if(pathLen<=chord*1.22&&maxDev<=Math.max(10,chord*0.20)&&
+       sumDev/pts.length<=Math.max(4.5,chord*0.045)){
+      let x0=points[0].x,y0=points[0].y;
+      let x1=points[points.length-1].x,y1=points[points.length-1].y;
+      /* نزدیک به افقی/عمودی، دقیقاً افقی/عمودی شود */
+      if(Math.abs(end.y-start.y)<=chord*0.07)y0=y1=(y0+y1)/2;
+      else if(Math.abs(end.x-start.x)<=chord*0.07)x0=x1=(x0+x1)/2;
+      return{type:"line",x0,y0,x1,y1};
+    }
+  }
+  return null;
+}
+function applyShape(g){
+  const w=pageCssW(),h=pageCssH(g.rec.page);
+  g.stroke.points=shapePointsFromSpec(g.shape,w,h);
+  const last=g.stroke.points[g.stroke.points.length-1];
+  g.last=last;g.lastMid=last;
+  const cc=cropCss(g.rec.page,g.rec.inkCrop);
+  g.ctx.clearRect(cc.x,cc.y,cc.w,cc.h);
+  drawStroke(g.ctx,g.stroke,w,h);
+}
+function maybeShapeStroke(g){
+  const spec=recognizeShape(g.stroke.points,pageCssW(),pageCssH(g.rec.page));
+  if(!spec)return false;
+  g.shape=spec;g.shaped=true;
+  if(spec.type==="line"){
+    g.shapeAnchor={x:spec.x0,y:spec.y0};
+  }else if(spec.type!=="triangle"){
+    const end=g.stroke.points[g.stroke.points.length-1];
+    const corners=[{x:spec.x0,y:spec.y0},{x:spec.x1,y:spec.y0},
+      {x:spec.x1,y:spec.y1},{x:spec.x0,y:spec.y1}];
+    g.shapeAnchor=corners.reduce((a,c)=>
+      Math.hypot(c.x-end.x,c.y-end.y)>Math.hypot(a.x-end.x,a.y-end.y)?c:a,
+      corners[0]);
+  }
+  applyShape(g);
+  return true;
+}
+/* بعد از مرتب‌شدن، کشیدن قلم اندازهٔ شکل را تنظیم می‌کند؛ مثلث
+   ثابت می‌ماند تا جهتش به هم نریزد. */
+function adjustShape(g,p){
+  const spec=g.shape;
+  if(!spec||spec.type==="triangle")return;
+  if(spec.type==="line"){
+    spec.x1=p.x;spec.y1=p.y;
+  }else{
+    const a=g.shapeAnchor,pw=pageCssW(),ph=pageCssH(g.rec.page);
+    let x1=p.x,y1=p.y;
+    if(spec.equal){
+      const side=Math.max(Math.abs(p.x-a.x)*pw,Math.abs(p.y-a.y)*ph);
+      x1=clamp(a.x+(p.x>=a.x?1:-1)*side/pw,0,1);
+      y1=clamp(a.y+(p.y>=a.y?1:-1)*side/ph,0,1);
+    }
+    spec.x0=Math.min(a.x,x1);spec.x1=Math.max(a.x,x1);
+    spec.y0=Math.min(a.y,y1);spec.y1=Math.max(a.y,y1);
+  }
+  applyShape(g);
+}
+function armHoldShape(g){
+  if(g.stroke.tool!=="pen"||g.shaped||g.holdTimer)return;
+  g.holdTimer=setTimeout(()=>{
+    g.holdTimer=null;
+    if(typeof gesture==="undefined"||gesture!==g||g.shaped)return;
+    const idle=performance.now()-(g.lastMoveAt||0);
+    if(idle<460){armHoldShape(g);return;}
+    maybeShapeStroke(g);
+  },520);
+}
 function clearLive(rec){
   /* بوم زنده فقط هنگام کشیدن لازم است؛ بعدش به ۱×۱ برگردد تا حافظه‌اش
      روی هر صفحهٔ باز نماند (beginLive دوباره به اندازهٔ لازم می‌سازدش). */
@@ -2626,7 +2974,7 @@ function clearLive(rec){
   rec.liveCanvas.style.opacity="1";
 }
 function commitLive(g){
-  if(!g.straight)finishLive(g);
+  if(!g.straight&&!g.shaped)finishLive(g);
   const ctx=g.rec.inkCanvas.getContext("2d");
   ctx.setTransform(1,0,0,1,0,0);
   ctx.globalAlpha=g.stroke.tool==="hl"?0.38:1;
@@ -3011,7 +3359,7 @@ $("#jumpForm").addEventListener("submit",e=>{
 });
 $("#jumpInput").addEventListener("focus",e=>e.target.select());
 $("#drawerClose").addEventListener("click",closeDrawer);
-$("#drawerAddPage").addEventListener("click",()=>{closeDrawer();addBlankPage();});
+$("#drawerAddPage").addEventListener("click",()=>{closeDrawer();openAddPageModal();});
 $("#scrim").addEventListener("click",closeDrawer);
 
 let resizeTimer=null;
@@ -3420,7 +3768,7 @@ $("#moreBtn").addEventListener("click",()=>{
   <div class="sheet-credit"><b>PDF Notes</b> — ساختهٔ <b>Ar_8</b> با کمک <b>Muse</b></div>`);
   $("#moreBookmark").onclick=()=>{closeModal();toggleBookmark();};
   const addPageBtn=$("#moreAddPage");
-  if(addPageBtn)addPageBtn.onclick=()=>{closeModal();addBlankPage();};
+  if(addPageBtn)addPageBtn.onclick=()=>{closeModal();openAddPageModal();};
   $("#moreFit").onclick=()=>{closeModal();fitPage();};
   $("#morePalm").onclick=()=>{
     toolState.palmGuard=!toolState.palmGuard;
@@ -3562,6 +3910,7 @@ function eraseAt(p,page){
 }
 function cancelGesture(){
   if(!gesture)return;
+  if(gesture.holdTimer){clearTimeout(gesture.holdTimer);gesture.holdTimer=null;}
   if(gesture.kind==="erase")hideEraserCursor();
   if(gesture.kind==="draw")clearLive(gesture.rec);
   if(gesture.kind==="erase"&&gesture.removed.length){
@@ -3630,8 +3979,10 @@ function startGesture(e){
       width:(isPen?toolState.penWidth:toolState.hlWidth)/600,
       points:[normPoint(e,pageRec)]
     };
-    gesture={...base,kind:"draw",page,rec:pageRec,stroke,straight:t==="hl"&&toolState.hlStraight};
+    gesture={...base,kind:"draw",page,rec:pageRec,stroke,straight:t==="hl"&&toolState.hlStraight,
+      lastMoveAt:performance.now(),holdAnchor:{x:e.clientX,y:e.clientY}};
     beginLive(gesture);
+    armHoldShape(gesture);
   }
 }
 function startPinch(idA,idB){
@@ -3781,7 +4132,21 @@ stage.addEventListener("pointermove",e=>{
     }
   }else if(gesture.kind==="draw"){
     if(gesture.straight)updateStraightLive(gesture,normPoint(e,gesture.rec));
-    else for(const ev of events)extendLive(gesture,normPoint(ev,gesture.rec));
+    else if(gesture.shaped)adjustShape(gesture,normPoint(e,gesture.rec));
+    else{
+      for(const ev of events)extendLive(gesture,normPoint(ev,gesture.rec));
+      /* لرزش ریز قلم خازنی نگه‌داشتن را خراب نمی‌کند؛ فقط جابه‌جایی
+         واقعیِ بیش از چند پیکسل زمان نگه‌داشتن را از نو می‌شمارد. */
+      if(gesture.stroke.tool==="pen"){
+        if(!gesture.holdAnchor||
+           Math.hypot(e.clientX-gesture.holdAnchor.x,
+                      e.clientY-gesture.holdAnchor.y)>5){
+          gesture.holdAnchor={x:e.clientX,y:e.clientY};
+          gesture.lastMoveAt=performance.now();
+        }
+        armHoldShape(gesture);
+      }
+    }
   }else if(gesture.kind==="erase"){
     const aspect=cur.sizes[gesture.page].aspect;
     for(const ev of events){
@@ -3834,6 +4199,7 @@ function endPointer(e){
   if(gesture.kind==="erase"&&e.pointerType==="touch")hideEraserCursor();
   for(const v of pointers.values())if(v.role==="pending")v.role="ignored";
   const g=gesture;gesture=null;
+  if(g.holdTimer){clearTimeout(g.holdTimer);g.holdTimer=null;}
   const duration=performance.now()-(g.startTime||0);
   if(g.kind==="lasso"){
     clearLassoPath();
@@ -4112,7 +4478,9 @@ window.addEventListener("keyup",e=>{
    ۳) روی آیفون/آیپد کتابخانهٔ تب مرورگر و آیکن صفحهٔ اصلی دو
       حافظهٔ جدا هستند؛ روی اندروید و کامپیوتر برنامهٔ نصب‌شده
       همان حافظهٔ مرورگر را دارد. */
-const SHELL_CACHE="pdf-notes-shell-v13";
+/* شمارهٔ کش جدا از شمارهٔ نسخهٔ برنامه است و با هر انتشار بالا
+   می‌رود تا پوستهٔ تازه کش شود؛ نسخهٔ فعلی برنامه ۱٫۷ است. */
+const SHELL_CACHE="pdf-notes-shell-v14";
 /* فقط فایل‌های متنی‌ای که واقعاً روی هاست هستند؛ فونت‌ها و آیکن
    داخل pdf-fonts-data.js جاسازی شده‌اند و آیکن مانیفست/تب مرورگر
    فایل متنی assets/icon.svg است؛ فایل باینری جدا لازم نیست. */
@@ -4282,8 +4650,40 @@ async function setupOffline(){
   }else refreshOfflineReady();
 }
 
+/* ارتفاع واقعی صفحه روی آیپدِ نصب‌شده: گاهی ارتفاع پنجره چند ده
+   پیکسل کوتاه‌تر از صفحه گزارش می‌شود و پایین برنامه نوار تیرهٔ
+   خالی می‌ماند. فقط وقتی برنامه تمام‌صفحه است (عرضش با عرض صفحه
+   یکی است) و اختلاف ارتفاع کم است، --app-h تا لبهٔ صفحه کشیده
+   می‌شود؛ در حالت چندپنجره‌ای یا مرورگر دست نمی‌خورد. */
+let appHApplied=0;
+function syncAppHeight(){
+  try{
+    if(deviceKind()!=="ios"||!isStandalone())return;
+    const sw=window.screen?window.screen.width:0;
+    const sh=window.screen?window.screen.height:0;
+    if(!sw||!sh)return;
+    const portrait=window.matchMedia&&
+      matchMedia("(orientation: portrait)").matches;
+    const screenW=portrait?Math.min(sw,sh):Math.max(sw,sh);
+    const screenH=portrait?Math.max(sw,sh):Math.min(sw,sh);
+    if(Math.abs(window.innerWidth-screenW)>2)return;
+    const gap=screenH-window.innerHeight;
+    const target=gap>2&&gap<=130?screenH:0;
+    if(target===appHApplied)return;
+    appHApplied=target;
+    if(target)document.documentElement.style.setProperty("--app-h",target+"px");
+    else document.documentElement.style.removeProperty("--app-h");
+    if(S.cur){invalidateStageSize();refreshLayout();}
+  }catch(e){/* ارتفاع پیش‌فرض dvh می‌ماند */}
+}
+window.addEventListener("resize",syncAppHeight);
+window.addEventListener("orientationchange",()=>{
+  setTimeout(syncAppHeight,60);setTimeout(syncAppHeight,350);
+});
+
 /* ================= Init ================= */
-window.__pdfNotes={importFiles,openDoc,closeDoc,exportDoc,exportBackup,importBackup,goPage,redrawInk,setTool,copySelection,deleteSelection,clearSelection,toggleBookmark,openAbout,openChangelog,openBlankModal,createBlankNotebook,addBlankPage,renderLibrary,cleanBookmarks,CHANGELOG,APP_VERSION,state:S,toolState,palmStats,isLargeContact,shouldRescue,shouldConvertPinch,shouldDiscardSuspect,bytesToBase64,base64ToBytes};
+window.__pdfNotes={importFiles,openDoc,closeDoc,exportDoc,exportBackup,importBackup,goPage,redrawInk,setTool,copySelection,deleteSelection,clearSelection,toggleBookmark,openAbout,openChangelog,openBlankModal,createBlankNotebook,openAddPageModal,addBlankPage,renderLibrary,cleanBookmarks,CHANGELOG,APP_VERSION,state:S,toolState,palmStats,isLargeContact,shouldRescue,shouldConvertPinch,shouldDiscardSuspect,bytesToBase64,base64ToBytes,parsePaper,paperId,isValidPaper,paperName,drawPaper,recognizeShape,shapePointsFromSpec,syncAppHeight};
+syncAppHeight();
 loadSettings();
 loadLibrary();
 setupOffline();
