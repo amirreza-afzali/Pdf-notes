@@ -11,7 +11,7 @@
    رابط و آیکن داخل assets/pdf-fonts-data.js جاسازی شده و آیکن مانیفست
    فایل متنی assets/icon.svg است، پس فایل
    باینری جدا (standard_fonts/cmaps/woff2/png) برای آفلاین لازم نیست. */
-const CACHE = "pdf-notes-shell-v10";
+const CACHE = "pdf-notes-shell-v11";
 /* ریشهٔ برنامه: پوشهٔ خود سرویس‌ورکر، مگر وقتی نسخهٔ داخل assets
    ثبت شده باشد که ریشه یک پوشه بالاتر است. */
 const ROOT = new URL(
@@ -92,9 +92,17 @@ self.addEventListener("fetch", (e) => {
         if (res) return res;
         return new Response("Offline", { status: 503, statusText: "Offline" });
       }
+      /* آفلاین: نسخهٔ کش‌شده فوراً داده می‌شود؛ منتظر ماندن برای
+         شبکه‌ای که نیست همان صفحهٔ سیاه چندثانیه‌ای هنگام بازشدن
+         آفلاین بود. آنلاین هم مهلت کوتاه است تا بازشدن گیر نکند و
+         نسخهٔ تازه در پس‌زمینه کش شود. */
+      if (self.navigator && self.navigator.onLine === false) {
+        e.waitUntil(network.catch(() => {}));
+        return cached;
+      }
       const raced = await Promise.race([
         network,
-        new Promise((resolve) => setTimeout(() => resolve("timeout"), 1500))
+        new Promise((resolve) => setTimeout(() => resolve("timeout"), 900))
       ]);
       if (raced && raced !== "timeout" && raced.ok) return raced;
       e.waitUntil(network.catch(() => {}));

@@ -96,8 +96,8 @@
   svg{display:block}
   .glass{
     background:var(--glass);
-    -webkit-backdrop-filter:blur(24px) saturate(185%);
-    backdrop-filter:blur(24px) saturate(185%);
+    -webkit-backdrop-filter:blur(14px) saturate(165%);
+    backdrop-filter:blur(14px) saturate(165%);
     border:1px solid var(--glass-border);
     box-shadow:var(--shadow),inset 0 1px 0 var(--hi);
   }
@@ -180,7 +180,7 @@
     position:fixed;inset:14px;border-radius:30px;border:2px dashed var(--accent);
     background:var(--accent-soft);display:none;align-items:center;justify-content:center;
     font-size:19px;font-weight:800;color:var(--accent);z-index:60;pointer-events:none;
-    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+
   }
   .drop-hint.on{display:flex}
 
@@ -193,7 +193,8 @@
   }
   .page-el{
     position:absolute;left:0;width:100%;background:#fff;border-radius:3px;overflow:hidden;
-    box-shadow:0 18px 54px rgba(8,20,42,.30),0 3px 14px rgba(8,20,42,.20);
+    box-shadow:0 10px 30px rgba(8,20,42,.24),0 2px 8px rgba(8,20,42,.16);
+    contain:layout paint style;
   }
   .page-el::after{
     content:attr(data-page);position:absolute;inset:0;z-index:0;
@@ -219,7 +220,8 @@
     font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
     max-width:34vw;padding-inline:2px;unicode-bidi:plaintext;
   }
-  .save-state{display:flex;align-items:center;gap:5px;color:var(--ink2);font-size:12px;white-space:nowrap;padding-inline:4px}
+  .save-state{display:flex;align-items:center;gap:5px;color:var(--ink2);font-size:12px;white-space:nowrap;padding-inline:4px;transition:opacity .25s ease}
+  .save-state.idle{opacity:0}
   .save-state .dot{width:7px;height:7px;border-radius:50%;background:#30d158;transition:background .2s}
   .save-state.saving .dot{background:#ff9f0a}
   .topbar .spacer{flex:1}
@@ -359,13 +361,13 @@
   /* ---------- Pages drawer ---------- */
   .scrim{
     position:fixed;inset:0;background:rgba(8,16,30,.28);z-index:30;opacity:0;pointer-events:none;
-    transition:opacity .25s ease;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+    transition:opacity .25s ease;
   }
   .scrim.on{opacity:1;pointer-events:auto}
   .drawer{
     position:fixed;top:0;bottom:0;inset-inline-start:0;width:min(348px,88vw);z-index:31;
     background:var(--glass-strong);
-    -webkit-backdrop-filter:blur(30px) saturate(185%);backdrop-filter:blur(30px) saturate(185%);
+    -webkit-backdrop-filter:blur(16px) saturate(165%);backdrop-filter:blur(16px) saturate(165%);
     border-inline-end:1px solid var(--glass-border);
     box-shadow:var(--shadow);
     display:none;flex-direction:column;
@@ -412,12 +414,12 @@
   /* ---------- Modal / toast / busy ---------- */
   .modal-wrap{
     position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;padding:20px;
-    background:rgba(8,16,30,.32);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);
+    background:rgba(8,16,30,.38);
   }
   .modal-wrap.on{display:flex}
   .modal{
     width:min(430px,100%);border-radius:28px;padding:24px;background:var(--glass-strong);
-    -webkit-backdrop-filter:blur(30px) saturate(185%);backdrop-filter:blur(30px) saturate(185%);
+    -webkit-backdrop-filter:blur(16px) saturate(165%);backdrop-filter:blur(16px) saturate(165%);
     border:1px solid var(--glass-border);box-shadow:var(--shadow),inset 0 1px 0 var(--hi);
     animation:pop .26s cubic-bezier(.3,1.35,.5,1);
   }
@@ -450,13 +452,12 @@
     z-index:70;border-radius:999px;padding:12px 22px;font-size:14px;font-weight:600;
     background:rgba(20,30,48,.88);color:#fff;opacity:0;pointer-events:none;max-width:calc(100vw - 32px);
     text-align:center;transition:opacity .25s ease,transform .25s ease;
-    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
     box-shadow:0 14px 36px rgba(0,0,0,.32);
   }
   .toast.on{opacity:1;transform:translate(-50%,0)}
   .busy{
     position:fixed;inset:0;z-index:65;display:none;align-items:center;justify-content:center;
-    background:rgba(8,16,30,.3);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);
+    background:rgba(8,16,30,.36);
   }
   .busy.on{display:flex}
   .busy-box{
@@ -471,6 +472,20 @@
   @keyframes spin{to{transform:rotate(360deg)}}
   @media (prefers-reduced-motion:reduce){
     *{animation-duration:.01ms!important;transition-duration:.01ms!important}
+  }
+
+  /* دستگاه لمسی/صفحهٔ کوچک: بلور پس‌زمینه روی بوم‌های در حال حرکت
+     گران‌ترین بخش رندر است و اسکرول و منوها را لگ‌دار می‌کرد؛ همان
+     ظاهر شیشه‌ای با پس‌زمینهٔ مات‌تر و بدون بلور حفظ می‌شود. */
+  @media (pointer:coarse),(max-width:820px){
+    :root{--glass:rgba(255,255,255,.88);--glass-strong:rgba(255,255,255,.98)}
+    .glass,.drawer,.modal{
+      -webkit-backdrop-filter:none;backdrop-filter:none;
+    }
+  }
+  @media (pointer:coarse) and (prefers-color-scheme:dark),
+         (max-width:820px) and (prefers-color-scheme:dark){
+    :root{--glass:rgba(30,40,60,.92);--glass-strong:rgba(26,35,54,.98)}
   }
 
   /* ---------- Small screens ---------- */
@@ -558,7 +573,7 @@
       <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
     </button>
     <div class="doc-title" id="docTitle"></div>
-    <div class="save-state" id="saveState"><i class="dot"></i><span id="saveText">ذخیره شد</span></div>
+    <div class="save-state idle" id="saveState"><i class="dot"></i><span id="saveText"></span></div>
     <div class="spacer"></div>
     <button class="page-label" id="pageLabel" aria-label="همهٔ صفحه‌ها و رفتن به صفحه" title="همهٔ صفحه‌ها و رفتن به صفحه">
       <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></svg>
@@ -663,7 +678,8 @@
 <div class="drop-hint" id="dropHint">PDF رو اینجا رها کن</div>
 
 <script src="assets/pdf.min.js"></script>
-<script src="assets/pdf-lib.min.js"></script>
+<!-- pdf-lib فقط هنگام خروجی گرفتن لود می‌شود تا شروع برنامه و منوها سبک بمانند؛
+     فایلش در کش آفلاین هست، پس خروجی آفلاین هم کار می‌کند. -->
 <script>
 "use strict";
 /* ================= Helpers ================= */
@@ -832,7 +848,7 @@ function saveSettings(){
       hlStraight:toolState.hlStraight,eraserWidth:toolState.eraserWidth,
       palmGuard:toolState.palmGuard
     }).catch(()=>{});
-  },120);
+  },350);
 }
 async function loadSettings(){
   try{
@@ -1009,7 +1025,7 @@ function renderLibrary(){
       ?`<span>•</span><span style="color:var(--danger);font-weight:700">فایلش ذخیره نشده؛ حذفش کن و دوباره اضافه کن</span>`
       :d.annotatedPages?`<span>•</span><span>${faNum(d.annotatedPages)} صفحهٔ نوشته‌شده</span>`:"";
     card.innerHTML=`
-      <span class="thumb">${isSafeThumb(d.thumb)?`<img src="${d.thumb}" alt="">`:
+      <span class="thumb">${isSafeThumb(d.thumb)?`<img src="${d.thumb}" alt="" loading="lazy" decoding="async">`:
         `<svg class="ph" width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>`}
       </span>
       <span class="card-name">${esc(d.name)}</span>
@@ -1291,6 +1307,27 @@ $("#backupInput").addEventListener("change",e=>{
    x 1.0, with hard bitmap-area caps, so a few live pages stay well inside
    iPad Safari's canvas-memory budget instead of getting the tab killed. */
 const stage=$("#stage"),column=$("#column");
+const zoomLabelEl=$("#zoomLabel"),saveStateEl=$("#saveState"),saveTextEl=$("#saveText");
+const pageLabelTextEl=$("#pageLabelText"),prevPageBtnEl=$("#prevPageBtn"),nextPageBtnEl=$("#nextPageBtn");
+const COARSE=!!(window.matchMedia&&matchMedia("(pointer:coarse)").matches);
+/* اندازه و جای صحنه کش می‌شود: خواندن clientWidth/getBoundingClientRect
+   وسط اسکرول، بعد از نوشتن استایل، مرورگر را مجبور به چیدمان دوبارهٔ
+   همان فریم می‌کرد و اسکرول را لگ‌دار می‌کرد. با resize باطل می‌شود. */
+let stageW=0,stageH=0,stageRectCache=null;
+function invalidateStageSize(){stageW=0;stageH=0;stageRectCache=null;}
+function stageRect(){
+  if(!stageRectCache)stageRectCache=stage.getBoundingClientRect();
+  return stageRectCache;
+}
+/* صفحهٔ شاملِ یک y در مختصات ستون (offsets مرتب است) */
+function pageIndexAtY(contentY){
+  const cur=S.cur;let lo=1,hi=cur.pdf.numPages,ans=1;
+  while(lo<=hi){
+    const mid=(lo+hi)>>1;
+    if(cur.offsets[mid]<=contentY){ans=mid;lo=mid+1;}else hi=mid-1;
+  }
+  return ans;
+}
 const TOP_PAD=84,BOTTOM_PAD=150,PAGE_GAP=18;
 function showView(id){
   $("#library").classList.toggle("on",id==="library");
@@ -1321,13 +1358,14 @@ async function openDoc(id){
       pageEls:new Map(),renderQueue:[],rendering:false,
       pinching:false,renderDeferUntil:0,settleTimer:null,
       scrollAnim:null,momentum:null,
-      undoStack:[],redoStack:[],thumbCache:new Map(),saveTimer:null,selection:null
+      undoStack:[],redoStack:[],thumbCache:new Map(),saveTimer:null,selection:null,
+      dirty:false,pageDirty:false,motionUntil:0
     };
     $("#docTitle").textContent=meta.name;
     column.innerHTML="";
     showView("editor");
     setTool(toolState.tool);
-    updateUndoUI();setSaveState(false);
+    updateUndoUI();setSaveState("idle");invalidateStageSize();
     computeMetrics();
     goPage(startPage,{instant:true,resetZoom:true});
     fetchPageSizes(S.cur);
@@ -1354,6 +1392,8 @@ async function closeDoc(){
     clearTimeout(cur.saveTimer);clearTimeout(cur.settleTimer);
     cur.renderQueue.length=0;
     cur.selection=null;renderSelection();clearLassoPath();
+    /* فقط اگر نوشته‌ای عوض شده یا صفحهٔ فعلی فرق کرده ذخیره می‌شود؛
+       بستنِ بدون تغییر هیچ نوشتنی در حافظه ندارد. */
     await saveNotes(cur).catch(()=>toast("آخرین نوشته‌ها ذخیره نشد؛ فضای دستگاه رو چک کن",4200));
   }finally{
     hideEraserCursor();
@@ -1369,7 +1409,10 @@ async function closeDoc(){
 $("#backBtn").addEventListener("click",closeDoc);
 
 /* ----- Layout ----- */
-function stageSize(){return{W:stage.clientWidth,H:stage.clientHeight};}
+function stageSize(){
+  if(!stageW||!stageH){stageW=stage.clientWidth;stageH=stage.clientHeight;}
+  return{W:stageW,H:stageH};
+}
 function pageCssW(){const c=S.cur;return c.pageW0*c.zoom;}
 function pageCssH(i){return pageCssW()/S.cur.sizes[i].aspect;}
 function computeMetrics(){
@@ -1400,11 +1443,31 @@ function applyTransform(){
   const cur=S.cur;if(!cur)return;
   clampScroll();
   column.style.transform="translate3d(calc(-50% + "+cur.panX+"px),"+(-cur.scrollY)+"px,0)";
-  $("#zoomLabel").textContent=faNum(Math.round(cur.zoom*100))+"٪";
+  const zp=Math.round(cur.zoom*100);
+  if(cur._zp!==zp){cur._zp=zp;zoomLabelEl.textContent=faNum(zp)+"٪";}
   resizeEraserCursor();
   renderSelection();
 }
+/* جابه‌جایی ستون فوری است تا زیر انگشت/ماوس بچسبد؛ ساخت/حذف صفحه‌ها و
+   به‌روزرسانی شمارهٔ صفحه حداکثر یک بار در هر فریم انجام می‌شود، نه به
+   ازای هر رویداد pointermove/wheel (که روی موبایل و ترک‌پد خیلی بیشتر
+   از نرخ فریم‌اند). */
+let ensureRaf=null;
+function scheduleEnsure(){
+  if(ensureRaf)return;
+  ensureRaf=requestAnimationFrame(()=>{
+    ensureRaf=null;
+    if(!S.cur)return;
+    ensureVisiblePages();
+    updateCurrentPage();
+  });
+}
 function onScroll(){
+  applyTransform();
+  scheduleEnsure();
+}
+function onScrollNow(){
+  if(ensureRaf){cancelAnimationFrame(ensureRaf);ensureRaf=null;}
   applyTransform();
   ensureVisiblePages();
   updateCurrentPage();
@@ -1412,8 +1475,8 @@ function onScroll(){
 function positionPages(){
   const cur=S.cur;
   for(const[i,rec]of cur.pageEls){
-    rec.el.style.top=cur.offsets[i]+"px";
-    rec.el.style.height=cur.heights[i]+"px";
+    if(rec._top!==cur.offsets[i]){rec._top=cur.offsets[i];rec.el.style.top=cur.offsets[i]+"px";}
+    if(rec._h!==cur.heights[i]){rec._h=cur.heights[i];rec.el.style.height=cur.heights[i]+"px";}
   }
 }
 function refreshLayout(){
@@ -1443,12 +1506,15 @@ async function fetchPageSizes(cur){
       const a=vp.width/vp.height;
       if(Math.abs(a-cur.sizes[i].aspect)>0.002){cur.sizes[i].aspect=a;changed=true;}
     }catch(e){}
-    if(i%6===0){
+    if(i%4===0){
       apply();
-      /* تا وقتی رندر صفحه یا پینچ در جریان است، مزاحم نشو */
-      while(S.cur===cur&&(cur.rendering||cur.pinching))
-        await new Promise(r=>setTimeout(r,180));
-      await new Promise(r=>setTimeout(r,30));
+      /* تا وقتی رندر صفحه، پینچ، کشیدن یا اسکرول در جریان است مزاحم
+         نشو؛ خواندن اندازهٔ صفحه‌ها نباید با تعامل کاربر رقابت کند. */
+      while(S.cur===cur&&(cur.rendering||cur.pinching||
+            Date.now()<cur.motionUntil||
+            (typeof gesture!=="undefined"&&gesture)))
+        await new Promise(r=>setTimeout(r,220));
+      await new Promise(r=>setTimeout(r,50));
     }
   }
   apply();
@@ -1486,14 +1552,12 @@ function removePageEl(i,rec){
 function ensureVisiblePages(){
   const cur=S.cur;if(!cur)return;
   const{H}=stageSize();
-  const margin=cur.zoom>1.05?0.25:0.35;
+  const margin=cur.zoom>1.05?0.15:0.22;
   const y0=cur.scrollY-H*margin,y1=cur.scrollY+H*(1+margin);
-  let first=cur.pdf.numPages,last=1;
-  for(let i=1;i<=cur.pdf.numPages;i++){
-    if(cur.offsets[i]>y1)break;
-    if(cur.offsets[i]+cur.heights[i]>y0){if(i<first)first=i;last=i;}
-  }
+  let first=pageIndexAtY(y0),last=pageIndexAtY(y1);
+  if(cur.offsets[first]+cur.heights[first]<=y0&&first<cur.pdf.numPages)first++;
   if(first>last){first=last=cur.page;}
+  const moving=cur.pinching||Date.now()<cur.motionUntil;
   for(const[i,rec]of[...cur.pageEls])if(i<first||i>last)removePageEl(i,rec);
   for(let i=first;i<=last;i++){
     let rec=cur.pageEls.get(i);
@@ -1502,15 +1566,19 @@ function ensureVisiblePages(){
       cur.pageEls.set(i,rec);
       if(pageStrokes(i).length)redrawInk(i);
     }
-    rec.el.style.top=cur.offsets[i]+"px";
-    rec.el.style.height=cur.heights[i]+"px";
+    if(rec._top!==cur.offsets[i]){rec._top=cur.offsets[i];rec.el.style.top=cur.offsets[i]+"px";}
+    if(rec._h!==cur.heights[i]){rec._h=cur.heights[i];rec.el.style.height=cur.heights[i]+"px";}
     /* بوم‌ها با برش نرمال‌شده‌اند؛ با زوم/اسکرول فقط جایشان با صفحه
        هم‌گام می‌شود و رندر تازه فقط وقتی لازم است که برش یا وضوح
        دیگر جواب ندهد. وسط پینچ و بلافاصله بعد از زوم، جوهر دست
        نمی‌خورد تا لگ نگیرد؛ تایمر settle بعدش شارپش می‌کند. */
     if(rec.pdfCrop)layoutCanvas(rec.pdfCanvas,i,rec.pdfCrop);
     if(rec.inkCrop&&rec.inkCanvas.width>1)layoutCanvas(rec.inkCanvas,i,rec.inkCrop);
-    if(!cur.pinching&&Date.now()>=cur.renderDeferUntil)refreshInk(rec);
+    /* وسط حرکت، جوهر از نو کشیده نمی‌شود (همهٔ خط‌های صفحه دوباره
+       رسم می‌شدند)؛ بعد از ایستادن، settle آن را شارپ می‌کند. */
+    if(!moving&&Date.now()>=cur.renderDeferUntil)refreshInk(rec);
+    else if(moving&&pageStrokes(i).length&&rec.inkCanvas.width<=1)redrawInk(i);
+    if(moving&&i===last)scheduleRenderSettle(220);
     if(needsRender(rec))queueRender(i);
   }
 }
@@ -1533,7 +1601,7 @@ function visibleRect(i){
 }
 function desiredCrop(i){
   const{W,H}=stageSize(),v=visibleRect(i);
-  const mx=(W*0.16)/pageCssW(),my=(H*0.38)/pageCssH(i);
+  const mx=(W*0.08)/pageCssW(),my=(H*0.24)/pageCssH(i);
   const x=clamp(v.x-mx,0,1),y=clamp(v.y-my,0,1);
   const x1=clamp(v.x+v.w+mx,0,1),y1=clamp(v.y+v.h+my,0,1);
   return{x,y,w:Math.max(0.001,x1-x),h:Math.max(0.001,y1-y)};
@@ -1545,7 +1613,7 @@ function cropCss(i,crop){
 function cropContains(crop,i,guard){
   if(!crop)return false;
   const v=visibleRect(i),{W,H}=stageSize();
-  const gx=guard?(W*0.07)/pageCssW():0,gy=guard?(H*0.12)/pageCssH(i):0;
+  const gx=guard?(W*0.04)/pageCssW():0,gy=guard?(H*0.08)/pageCssH(i):0;
   /* حاشیهٔ نگهبان فقط جایی لازم است که صفحه ادامه داشته باشد */
   const gl=Math.min(gx,v.x),gr=Math.min(gx,1-(v.x+v.w));
   const gt=Math.min(gy,v.y),gb=Math.min(gy,1-(v.y+v.h));
@@ -1555,21 +1623,26 @@ function cropContains(crop,i,guard){
 function bitmapFor(i,crop,kind){
   const cc=cropCss(i,crop);
   const dpr=Math.min(window.devicePixelRatio||1,2);
-  /* بیش‌نمونه‌برداری کم برای لبه‌های نرم‌تر؛ چون بوم فقط ناحیهٔ
-     دیده‌شده است، این حاشیه حافظه را مثل رندر کل صفحه باد نمی‌کند. */
-  const scale=dpr*(kind==="ink"?1.06:1.15);
+  /* وضوح کامل پیکسل دستگاه، بدون بیش‌نمونه‌برداری اضافه: بوم‌های
+     چندبرابر صفحه‌نمایش هم حافظه را پر می‌کردند هم ترکیب‌کردنشان
+     هنگام اسکرول روی موبایل/کامپیوتر لگ و صفحهٔ سیاه می‌ساخت. */
+  const scale=dpr*(kind==="ink"?1:1.02);
   const w=cc.w*scale,h=cc.h*scale;
-  const maxArea=kind==="ink"?9500000:11000000;
-  const shrink=Math.min(1,4400/w,4400/h,Math.sqrt(maxArea/(w*h)));
+  const maxArea=COARSE?(kind==="ink"?5500000:6500000):(kind==="ink"?7000000:9000000);
+  const shrink=Math.min(1,4096/w,4096/h,Math.sqrt(maxArea/(w*h)));
   return{w:Math.max(50,Math.round(w*shrink)),h:Math.max(50,Math.round(h*shrink)),
     scale:scale*shrink};
 }
 function layoutCanvas(canvas,i,crop){
   const cc=cropCss(i,crop);
+  const key=cc.x.toFixed(1)+","+cc.y.toFixed(1)+","+cc.w.toFixed(1)+","+cc.h.toFixed(1);
+  if(canvas._lk===key)return;
+  canvas._lk=key;
   canvas.style.left=cc.x+"px";canvas.style.top=cc.y+"px";
   canvas.style.width=cc.w+"px";canvas.style.height=cc.h+"px";
 }
 function blankCanvas(canvas){
+  canvas._lk="";
   canvas.width=1;canvas.height=1;
   canvas.style.left="0px";canvas.style.top="0px";
   canvas.style.width="1px";canvas.style.height="1px";
@@ -1583,6 +1656,14 @@ function needsRender(rec,guard){
 function queueRender(i){
   const cur=S.cur;if(!cur||cur.pinching)return;
   if(Date.now()<cur.renderDeferUntil){scheduleRenderSettle(200);return;}
+  /* وسط اسکرول سریع فقط صفحهٔ مرکزی رندر می‌شود؛ صفحه‌هایی که کاربر
+     از رویشان رد می‌شود بعد از ایستادن رندر می‌شوند، نه وسط حرکت. */
+  if(Date.now()<cur.motionUntil){
+    const{H}=stageSize(),center=cur.scrollY+H/2;
+    if(Math.abs(cur.offsets[i]+cur.heights[i]/2-center)>H*0.62){
+      scheduleRenderSettle(220);return;
+    }
+  }
   if(cur.renderQueue.includes(i))return;
   cur.renderQueue.push(i);
   const center=cur.scrollY+stageSize().H/2;
@@ -1596,10 +1677,16 @@ async function processRenderQueue(){
   cur.rendering=true;
   try{
     while(cur.renderQueue.length&&S.cur===cur){
+      const center=cur.scrollY+stageSize().H/2;
+      cur.renderQueue.sort((a,b)=>
+        Math.abs(cur.offsets[a]+cur.heights[a]/2-center)-
+        Math.abs(cur.offsets[b]+cur.heights[b]/2-center));
       const i=cur.renderQueue.shift();
       const rec=cur.pageEls.get(i);
       if(!rec||!needsRender(rec))continue;
       await renderPageEl(rec);
+      /* بین دو رندر به ورودی و منوها فرصت بده */
+      if(cur.renderQueue.length)await new Promise(r=>setTimeout(r,0));
     }
   }finally{cur.rendering=false;}
 }
@@ -1663,23 +1750,36 @@ async function renderPageEl(rec){
 }
 
 /* ----- Ink ----- */
+const strokeBBoxCache=new WeakMap();
+function strokeBBox(s){
+  let b=strokeBBoxCache.get(s);
+  if(b)return b;
+  let minX=1,minY=1,maxX=0,maxY=0;
+  for(const q of s.points){
+    if(q.x<minX)minX=q.x;if(q.x>maxX)maxX=q.x;
+    if(q.y<minY)minY=q.y;if(q.y>maxY)maxY=q.y;
+  }
+  b={minX,minY,maxX,maxY};
+  strokeBBoxCache.set(s,b);
+  return b;
+}
 function drawStroke(ctx,s,W,H){
-  if(!s.points.length)return;
-  const pts=s.points.map(p=>[p.x*W,p.y*H]);
+  const pts=s.points;
+  if(!pts.length)return;
   ctx.save();
   ctx.globalAlpha=s.tool==="hl"?0.38:1;
   ctx.strokeStyle=s.color;ctx.fillStyle=s.color;
   ctx.lineWidth=Math.max(0.6,s.width*W);
   ctx.lineCap="round";ctx.lineJoin="round";
   if(pts.length===1){
-    ctx.beginPath();ctx.arc(pts[0][0],pts[0][1],ctx.lineWidth/2,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.arc(pts[0].x*W,pts[0].y*H,ctx.lineWidth/2,0,Math.PI*2);ctx.fill();
   }else{
-    ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);
+    ctx.beginPath();ctx.moveTo(pts[0].x*W,pts[0].y*H);
     for(let i=1;i<pts.length-1;i++){
-      const mx=(pts[i][0]+pts[i+1][0])/2,my=(pts[i][1]+pts[i+1][1])/2;
-      ctx.quadraticCurveTo(pts[i][0],pts[i][1],mx,my);
+      const mx=(pts[i].x+pts[i+1].x)/2*W,my=(pts[i].y+pts[i+1].y)/2*H;
+      ctx.quadraticCurveTo(pts[i].x*W,pts[i].y*H,mx,my);
     }
-    ctx.lineTo(pts[pts.length-1][0],pts[pts.length-1][1]);
+    ctx.lineTo(pts[pts.length-1].x*W,pts[pts.length-1].y*H);
     ctx.stroke();
   }
   ctx.restore();
@@ -1710,7 +1810,13 @@ function redrawInk(i){
   rec.inkScale=k;rec.inkPageW=wCss;
   ctx.setTransform(k,0,0,k,-cc.x*k,-cc.y*k);
   ctx.clearRect(cc.x,cc.y,cc.w,cc.h);
-  for(const s of strokes)drawStroke(ctx,s,wCss,hCss);
+  const crop=rec.inkCrop;
+  for(const s of strokes){
+    const b=strokeBBox(s),pad=s.width;
+    if(b.maxX<crop.x-pad||b.minX>crop.x+crop.w+pad||
+       b.maxY<crop.y-pad||b.minY>crop.y+crop.h+pad)continue;
+    drawStroke(ctx,s,wCss,hCss);
+  }
   ctx.setTransform(1,0,0,1,0,0);
 }
 function refreshInk(rec,guard){
@@ -1825,17 +1931,14 @@ function commitLive(g){
 /* ----- Zoom / scroll navigation ----- */
 function captureAnchor(clientX,clientY){
   const cur=S.cur,{W,H}=stageSize();
-  const r=stage.getBoundingClientRect();
+  const r=stageRect();
   const sx=clientX==null?W/2:clientX-r.left;
   const sy=clientY==null?H/2:clientY-r.top;
   const contentY=cur.scrollY+sy;
-  let page=cur.page,best=Infinity;
-  for(let i=1;i<=cur.pdf.numPages;i++){
-    const top=cur.offsets[i],bot=top+cur.heights[i];
-    if(contentY>=top&&contentY<=bot){page=i;break;}
-    const d=contentY<top?top-contentY:contentY-bot;
-    if(d<best){best=d;page=i;}
-  }
+  let page=pageIndexAtY(contentY);
+  if(page<cur.pdf.numPages&&contentY>cur.offsets[page]+cur.heights[page]&&
+     contentY-(cur.offsets[page]+cur.heights[page])>cur.offsets[page+1]-contentY)
+    page++;
   const colLeft=(W-pageCssW())/2+cur.panX;
   return{
     page,sx,sy,
@@ -1856,8 +1959,9 @@ function zoomToAnchor(z,a,sx,sy){
   computeMetrics();positionPages();
   applyAnchor({page:a.page,fx:a.fx,fy:a.fy,
     sx:sx==null?a.sx:sx,sy:sy==null?a.sy:sy});
-  ensureVisiblePages();applyTransform();updateCurrentPage();
+  applyTransform();scheduleEnsure();
   cur.renderDeferUntil=Date.now()+180;
+  cur.motionUntil=Date.now()+160;
   scheduleRenderSettle(210);
 }
 function setZoom(z,clientX,clientY){
@@ -1889,16 +1993,17 @@ $("#fitBtn").addEventListener("click",fitPage);
 function updatePageUI(){
   const cur=S.cur;if(!cur)return;
   const label="صفحهٔ "+faNum(cur.page)+" از "+faNum(cur.pdf.numPages);
-  if(cur._label!==label){cur._label=label;$("#pageLabelText").textContent=label;}
-  $("#prevPageBtn").disabled=cur.page<=1&&cur.scrollY<4;
-  $("#nextPageBtn").disabled=cur.page>=cur.pdf.numPages&&cur.scrollY>=maxScrollY()-4;
+  if(cur._label!==label){cur._label=label;pageLabelTextEl.textContent=label;}
+  const pd=cur.page<=1&&cur.scrollY<4,nd=cur.page>=cur.pdf.numPages&&cur.scrollY>=maxScrollY()-4;
+  if(cur._pd!==pd){cur._pd=pd;prevPageBtnEl.disabled=pd;}
+  if(cur._nd!==nd){cur._nd=nd;nextPageBtnEl.disabled=nd;}
 }
 function updateCurrentPage(){
   const cur=S.cur;if(!cur)return;
   const{H}=stageSize();
   const y0=cur.scrollY,y1=y0+H;
   let best=cur.page,bestOverlap=-1;
-  for(let i=1;i<=cur.pdf.numPages;i++){
+  for(let i=pageIndexAtY(y0);i<=cur.pdf.numPages;i++){
     if(cur.offsets[i]>y1)break;
     const overlap=Math.min(cur.offsets[i]+cur.heights[i],y1)-Math.max(cur.offsets[i],y0);
     if(overlap>bestOverlap){bestOverlap=overlap;best=i;}
@@ -1906,7 +2011,10 @@ function updateCurrentPage(){
   if(best!==cur.page){
     cur.page=best;
     cur.notes.lastPage=best;
-    scheduleSave();
+    /* جابه‌جا کردن صفحه ذخیره نیست: شمارهٔ صفحه فقط در حافظه می‌ماند
+       و بی‌صدا همراه ذخیرهٔ بعدیِ نوشته‌ها، یا هنگام بستن/پس‌زمینه
+       رفتن برنامه نوشته می‌شود. نشان «ذخیره شد» برای اسکرول نمی‌آید. */
+    cur.pageDirty=true;
   }
   updatePageUI();
 }
@@ -1927,6 +2035,7 @@ function animateScrollTo(target,dur){
     const t=clamp((now-t0)/span,0,1);
     const e=1-Math.pow(1-t,3);
     cur.scrollY=start+(target-start)*e;
+    cur.motionUntil=Date.now()+120;
     onScroll();
     cur.scrollAnim=t<1?requestAnimationFrame(frame):null;
     if(t>=1)scheduleRenderSettle(200);
@@ -1942,6 +2051,7 @@ function startMomentum(v){
     const dt=Math.min(50,now-last);last=now;
     cur.scrollY+=v*dt;
     const hit=cur.scrollY<=0||cur.scrollY>=maxScrollY();
+    cur.motionUntil=Date.now()+120;
     onScroll();
     v*=Math.exp(-dt/300);
     cur.momentum=(!hit&&Math.abs(v)>0.02)?requestAnimationFrame(frame):null;
@@ -1961,7 +2071,7 @@ function goPage(n,opts){
   if(opts.instant||opts.resetZoom){
     cancelScrollMotion();
     cur.scrollY=target;
-    onScroll();
+    onScrollNow();
   }else animateScrollTo(target);
 }
 $("#prevPageBtn").addEventListener("click",()=>{
@@ -1970,42 +2080,77 @@ $("#prevPageBtn").addEventListener("click",()=>{
 });
 $("#nextPageBtn").addEventListener("click",()=>S.cur&&goPage(S.cur.page+1));
 
-/* ================= Saving ================= */
-function setSaveState(saving){
-  $("#saveState").classList.toggle("saving",!!saving);
-  $("#saveText").textContent=saving?"در حال ذخیره…":"ذخیره شد";
+/* ================= Saving =================
+   ذخیره فقط وقتی تغییر واقعی در نوشته‌ها ایجاد شده انجام می‌شود و
+   نشان «ذخیره شد» هم فقط همان موقع می‌آید. اسکرول و عوض‌شدن صفحه
+   هیچ نوشتنی و هیچ نشانی ندارند؛ شمارهٔ صفحه بی‌صدا همراه ذخیرهٔ
+   بعدی یا هنگام بستن سند/پس‌زمینه رفتن نوشته می‌شود تا دفعهٔ بعد
+   از همان صفحه باز شود. */
+function setSaveState(mode){
+  saveStateEl.classList.toggle("saving",mode==="saving");
+  saveStateEl.classList.toggle("idle",mode==="idle");
+  saveTextEl.textContent=mode==="saving"?"در حال ذخیره…":mode==="saved"?"ذخیره شد":"";
 }
 function scheduleSave(){
   const cur=S.cur;if(!cur)return;
-  setSaveState(true);
+  cur.dirty=true;
+  setSaveState("saving");
   clearTimeout(cur.saveTimer);
-  cur.saveTimer=setTimeout(()=>saveNotes().catch(()=>toast("ذخیره نشد؛ فضای دستگاه رو چک کن")),450);
+  cur.saveTimer=setTimeout(()=>{
+    /* وسط کشیدن خط ذخیره نکن؛ بعد از تمام‌شدن خط دوباره زمان‌بندی می‌شود */
+    if(typeof gesture!=="undefined"&&gesture&&
+       (gesture.kind==="draw"||gesture.kind==="erase")){scheduleSave();return;}
+    saveNotes().catch(()=>toast("ذخیره نشد؛ فضای دستگاه رو چک کن"));
+  },800);
 }
 async function saveNotes(curArg){
-  const cur=curArg||S.cur;if(!cur)return;
+  const cur=curArg||S.cur;if(!cur)return false;
+  if(!cur.dirty&&!cur.pageDirty)return false;
+  const wasDirty=cur.dirty;
+  cur.dirty=false;cur.pageDirty=false;
   const pages={};
   let annotated=0;
   for(const[k,v]of Object.entries(cur.notes.pages)){
     if(v&&v.length){pages[k]=v;annotated++;}
   }
-  cur.meta.updatedAt=Date.now();
-  cur.meta.annotatedPages=annotated;
-  const meta={...cur.meta};
-  await idbTx(["notes","meta"],"readwrite",tx=>{
-    tx.objectStore("notes").put({id:cur.meta.id,pages,lastPage:cur.page});
-    tx.objectStore("meta").put(meta);
-  });
-  if(S.cur===cur)setSaveState(false);
+  try{
+    if(wasDirty){
+      cur.meta.updatedAt=Date.now();
+      cur.meta.annotatedPages=annotated;
+      const meta={...cur.meta};
+      await idbTx(["notes","meta"],"readwrite",tx=>{
+        tx.objectStore("notes").put({id:cur.meta.id,pages,lastPage:cur.page});
+        tx.objectStore("meta").put(meta);
+      });
+    }else{
+      await idbTx(["notes"],"readwrite",tx=>{
+        tx.objectStore("notes").put({id:cur.meta.id,pages,lastPage:cur.page});
+      });
+    }
+  }catch(e){
+    cur.dirty=wasDirty||cur.dirty;
+    cur.pageDirty=true;
+    throw e;
+  }
+  if(wasDirty&&S.cur===cur&&!cur.dirty)setSaveState("saved");
+  return true;
 }
 document.addEventListener("visibilitychange",()=>{
-  if(document.hidden&&S.cur){clearTimeout(S.cur.saveTimer);saveNotes().catch(()=>{});}
+  if(document.hidden&&S.cur&&(S.cur.dirty||S.cur.pageDirty)){
+    clearTimeout(S.cur.saveTimer);saveNotes().catch(()=>{});
+  }
 });
 window.addEventListener("pagehide",()=>{
-  if(S.cur){clearTimeout(S.cur.saveTimer);saveNotes().catch(()=>{});}
+  if(S.cur&&(S.cur.dirty||S.cur.pageDirty)){
+    clearTimeout(S.cur.saveTimer);saveNotes().catch(()=>{});
+  }
 });
 
-/* ================= Pages drawer ================= */
-let drawerToken=0;
+/* ================= Pages drawer =================
+   بندانگشتی‌ها فقط برای خانه‌های نزدیکِ دید کشو و یکی‌یکی رندر
+   می‌شوند؛ قبلاً بازکردن کشوی یک کتاب بزرگ رندر همهٔ صفحه‌ها را
+   پشت سر هم شروع می‌کرد و منو و اسکرول را لگ‌دار می‌کرد. */
+let drawerToken=0,drawerObserver=null,thumbChain=Promise.resolve();
 async function openDrawer(){
   const cur=S.cur;if(!cur)return;
   $("#scrim").classList.add("on");$("#drawer").classList.add("on");
@@ -2025,22 +2170,41 @@ async function openDrawer(){
   }
   const curCell=cells[cur.page-1];
   if(curCell)curCell[1].scrollIntoView({block:"center"});
-  for(const[i,b]of cells){
-    if(token!==drawerToken||S.cur!==cur)return;
-    if(cur.thumbCache.has(i))continue;
-    try{
-      const url=await renderThumb(cur.pdf,i,260);
-      cur.thumbCache.set(i,url);
-      /* سقف کش بندانگشتی‌ها تا کتاب بزرگ حافظه را پر نکند */
-      while(cur.thumbCache.size>72)
-        cur.thumbCache.delete(cur.thumbCache.keys().next().value);
-      const box=b.querySelector(".pt-img");
-      if(box&&!box.querySelector("img"))box.innerHTML=`<img src="${url}" alt="">`;
-    }catch(e){}
+  const renderCell=(i,b)=>{
+    if(cur.thumbCache.has(i))return;
+    thumbChain=thumbChain.then(async()=>{
+      if(token!==drawerToken||S.cur!==cur||cur.thumbCache.has(i))return;
+      try{
+        const url=await renderThumb(cur.pdf,i,260);
+        cur.thumbCache.set(i,url);
+        while(cur.thumbCache.size>72)
+          cur.thumbCache.delete(cur.thumbCache.keys().next().value);
+        const box=b.querySelector(".pt-img");
+        if(box&&!box.querySelector("img"))
+          box.innerHTML=`<img src="${url}" alt="" decoding="async">`;
+      }catch(e){}
+    });
+  };
+  if(window.IntersectionObserver){
+    if(drawerObserver)drawerObserver.disconnect();
+    drawerObserver=new IntersectionObserver(entries=>{
+      for(const en of entries){
+        if(!en.isIntersecting)continue;
+        drawerObserver.unobserve(en.target);
+        renderCell(+en.target.dataset.page,en.target);
+      }
+    },{root:grid,rootMargin:"420px 0px"});
+    for(const[i,b]of cells){
+      b.dataset.page=i;
+      if(!cur.thumbCache.has(i))drawerObserver.observe(b);
+    }
+  }else{
+    for(const[i,b]of cells.slice(0,60))renderCell(i,b);
   }
 }
 function closeDrawer(){
   drawerToken++;
+  if(drawerObserver){drawerObserver.disconnect();drawerObserver=null;}
   $("#scrim").classList.remove("on");$("#drawer").classList.remove("on");
 }
 $("#pageLabel").addEventListener("click",openDrawer);
@@ -2077,6 +2241,7 @@ window.addEventListener("resize",()=>{
   resizeTimer=setTimeout(()=>{
     if(!S.cur)return;
     const a=captureAnchor();
+    invalidateStageSize();
     computeMetrics();
     /* در حالت جا شدن در عرض، زوم با عرض تازهٔ پنجره دوباره حساب
        می‌شود تا صفحه همچنان به دو طرف بچسبد؛ بعد متریک‌ها با زوم
@@ -2097,33 +2262,35 @@ window.addEventListener("resize",()=>{
 function eraserDiameter(){
   return S.cur?toolState.eraserWidth/600*pageCssW():toolState.eraserWidth;
 }
+const eraserCursorEl=$("#eraserCursor");
 function showEraserCursor(x,y){
-  const el=$("#eraserCursor");if(!el)return;
+  const el=eraserCursorEl;if(!el)return;
   const d=Math.max(10,eraserDiameter());
   el.style.width=d+"px";el.style.height=d+"px";
   el.style.left=x+"px";el.style.top=y+"px";
   el.classList.add("on");
 }
 function resizeEraserCursor(){
-  const el=$("#eraserCursor");
+  const el=eraserCursorEl;
   if(!el||!el.classList.contains("on"))return;
   const d=Math.max(10,eraserDiameter());
   el.style.width=d+"px";el.style.height=d+"px";
 }
 function hideEraserCursor(){
-  const el=$("#eraserCursor");
+  const el=eraserCursorEl;
   if(el)el.classList.remove("on");
 }
 function setTool(t){
   toolState.tool=t;
   if(t!=="eraser")hideEraserCursor();
-  document.querySelectorAll(".tool-btn").forEach(b=>b.classList.toggle("sel",b.dataset.tool===t));
+  toolBtnEls.forEach(b=>b.classList.toggle("sel",b.dataset.tool===t));
   stage.classList.toggle("hand",t==="hand");
   if(t!=="lasso"&&S.cur&&S.cur.selection)S.cur.selection=null;
   renderSelection();
   buildContextBar();
 }
-document.querySelectorAll(".tool-btn").forEach(b=>{
+const toolBtnEls=[...document.querySelectorAll(".tool-btn")];
+toolBtnEls.forEach(b=>{
   b.addEventListener("click",()=>setTool(b.dataset.tool));
 });
 /* ۵ خانهٔ رنگ: زدن = انتخاب همان رنگ؛ زدنِ دوباره روی خانهٔ انتخاب‌شده،
@@ -2274,12 +2441,16 @@ function strokesBBox(strokes){
   }
   return{minX,minY,maxX,maxY};
 }
+const selBoxEl=$("#selBox"),selActionsEl=$("#selActions"),selCountEl=$("#selCount");
+let selShown=false;
 function renderSelection(){
-  const box=$("#selBox"),act=$("#selActions"),cur=S.cur;
+  const box=selBoxEl,act=selActionsEl,cur=S.cur;
   if(!box||!act)return;
   if(!cur||!cur.selection||toolState.tool!=="lasso"){
-    box.style.display="none";act.style.display="none";return;
+    if(selShown){selShown=false;box.style.display="none";act.style.display="none";}
+    return;
   }
+  selShown=true;
   const strokes=selectionStrokes();
   if(!strokes.length){box.style.display="none";act.style.display="none";return;}
   const b=strokesBBox(strokes);cur.selection.bbox=b;
@@ -2291,9 +2462,11 @@ function renderSelection(){
   box.style.display="block";
   box.style.left=x+"px";box.style.top=y+"px";
   box.style.width=bw+"px";box.style.height=bh+"px";
-  $("#selCount").textContent=faNum(strokes.length)+" نوشته";
+  const cnt=faNum(strokes.length)+" نوشته";
+  if(cur._selCnt!==cnt){cur._selCnt=cnt;selCountEl.textContent=cnt;}
   act.style.display="flex";
-  const aw=act.offsetWidth,ah=act.offsetHeight;
+  if(!cur._selActW){cur._selActW=act.offsetWidth;cur._selActH=act.offsetHeight;}
+  const aw=cur._selActW,ah=cur._selActH;
   const ax=clamp(x+bw/2-aw/2,8,Math.max(8,W-aw-8));
   let ay=y-ah-10;
   if(ay<76)ay=y+bh+10;
@@ -2430,7 +2603,7 @@ function applyAction(action,dir){
     const byId=new Map(pageStrokes(action.page).map(s=>[s.id,s]));
     action.items.forEach(it=>{
       const s=byId.get(it.id);if(!s)return;
-      if(action.type==="move")s.points=(dir==="undo"?it.before:it.after).map(q=>({x:q.x,y:q.y}));
+      if(action.type==="move"){s.points=(dir==="undo"?it.before:it.after).map(q=>({x:q.x,y:q.y}));strokeBBoxCache.delete(s);}
       else s.color=dir==="undo"?it.before:it.after;
     });
   }
@@ -2535,15 +2708,12 @@ function activePointers(){
   return[...pointers.entries()].filter(([,v])=>v.role!=="ignored"&&v.role!=="pending");
 }
 function pageAtPoint(clientX,clientY){
-  const cur=S.cur,r=stage.getBoundingClientRect();
+  const cur=S.cur,r=stageRect();
   const contentY=cur.scrollY+(clientY-r.top);
-  let page=1,best=Infinity;
-  for(let i=1;i<=cur.pdf.numPages;i++){
-    const top=cur.offsets[i],bot=top+cur.heights[i];
-    if(contentY>=top&&contentY<=bot){page=i;break;}
-    const d=contentY<top?top-contentY:contentY-bot;
-    if(d<best){best=d;page=i;}
-  }
+  let page=pageIndexAtY(contentY);
+  if(page<cur.pdf.numPages&&contentY>cur.offsets[page]+cur.heights[page]&&
+     contentY-(cur.offsets[page]+cur.heights[page])>cur.offsets[page+1]-contentY)
+    page++;
   ensureVisiblePages();
   let rec=cur.pageEls.get(page);
   if(!rec){
@@ -2555,19 +2725,21 @@ function pageAtPoint(clientX,clientY){
   }
   return{page,rec};
 }
-function normPoint(e,rec){
-  const r=rec.el.getBoundingClientRect();
-  return{
-    x:clamp((e.clientX-r.left)/r.width,0,1),
-    y:clamp((e.clientY-r.top)/r.height,0,1)
-  };
-}
+/* مختصات نرمال از هندسهٔ معلوم صفحه حساب می‌شود، نه با خواندن
+   getBoundingClientRect در هر حرکت قلم (چیدمان اجباری وسط نوشتن). */
 function normPointRaw(e,rec){
-  const r=rec.el.getBoundingClientRect();
-  return{x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height};
+  const cur=S.cur,{W}=stageSize(),r=stageRect();
+  const pw=pageCssW(),ph=pageCssH(rec.page);
+  const left=r.left+(W-pw)/2+cur.panX;
+  const top=r.top+cur.offsets[rec.page]-cur.scrollY;
+  return{x:(e.clientX-left)/pw,y:(e.clientY-top)/ph};
+}
+function normPoint(e,rec){
+  const q=normPointRaw(e,rec);
+  return{x:clamp(q.x,0,1),y:clamp(q.y,0,1)};
 }
 function stagePoint(e){
-  const r=stage.getBoundingClientRect();
+  const r=stageRect();
   return{x:e.clientX-r.left,y:e.clientY-r.top};
 }
 function distToSeg(px,py,ax,ay,bx,by){
@@ -2583,19 +2755,23 @@ function eraseAt(p,page){
   const px=p.x,py=p.y/aspect;
   const hitIdx=[];
   arr.forEach((s,i)=>{
-    const pts=s.points.map(q=>[q.x,q.y/aspect]);
-    const lim=radius+s.width/2;
+    const lim=radius+s.width/2,b=strokeBBox(s);
+    if(px<b.minX-lim||px>b.maxX+lim||
+       py<b.minY/aspect-lim||py>b.maxY/aspect+lim)return;
     let hit=false;
-    if(pts.length===1)hit=Math.hypot(px-pts[0][0],py-pts[0][1])<=lim;
-    else for(let j=0;j<pts.length-1&&!hit;j++)
-      hit=distToSeg(px,py,pts[j][0],pts[j][1],pts[j+1][0],pts[j+1][1])<=lim;
+    if(s.points.length===1)
+      hit=Math.hypot(px-s.points[0].x,py-s.points[0].y/aspect)<=lim;
+    else for(let j=0;j<s.points.length-1&&!hit;j++)
+      hit=distToSeg(px,py,s.points[j].x,s.points[j].y/aspect,
+        s.points[j+1].x,s.points[j+1].y/aspect)<=lim;
     if(hit)hitIdx.push(i);
   });
-  if(!hitIdx.length)return;
+  if(!hitIdx.length)return false;
+  const hitSet=new Set(hitIdx);
   const items=hitIdx.map(i=>({stroke:arr[i],index:i}));
-  cur.notes.pages[page]=arr.filter((_,i)=>!hitIdx.includes(i));
+  cur.notes.pages[page]=arr.filter((_,i)=>!hitSet.has(i));
   gesture.removed.push(...items);
-  redrawInk(page);
+  return true;
 }
 function cancelGesture(){
   if(!gesture)return;
@@ -2610,7 +2786,7 @@ function cancelGesture(){
     const byId=new Map(gesture.orig.map(o=>[o.id,o.points]));
     selectionStrokes().forEach(s=>{
       const pts=byId.get(s.id);
-      if(pts)s.points=pts.map(q=>({x:q.x,y:q.y}));
+      if(pts){s.points=pts.map(q=>({x:q.x,y:q.y}));strokeBBoxCache.delete(s);}
     });
     redrawInk(gesture.page);renderSelection();
   }
@@ -2639,7 +2815,7 @@ function startGesture(e){
     refreshInk(pageRec,true);
     gesture={...base,kind:"erase",page,rec:pageRec,removed:[],last:normPoint(e,pageRec)};
     const sp=stagePoint(e);showEraserCursor(sp.x,sp.y);
-    eraseAt(gesture.last,page);
+    if(eraseAt(gesture.last,page))redrawInk(page);
   }else if(t==="lasso"){
     const{page,rec:pageRec}=pageAtPoint(e.clientX,e.clientY);
     refreshInk(pageRec,true);
@@ -2775,12 +2951,17 @@ stage.addEventListener("pointermove",e=>{
     const a=pointers.get(gesture.ids[0]),b=pointers.get(gesture.ids[1]);
     if(!a||!b)return;
     const dist=Math.max(10,Math.hypot(a.x-b.x,a.y-b.y));
-    const r=stage.getBoundingClientRect();
-    zoomToAnchor(
-      gesture.startZoom*dist/gesture.startDist,
-      gesture.anchor,
-      (a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top
-    );
+    const r=stageRect();
+    gesture._zoom=gesture.startZoom*dist/gesture.startDist;
+    gesture._sx=(a.x+b.x)/2-r.left;
+    gesture._sy=(a.y+b.y)/2-r.top;
+    if(!gesture._raf){
+      const g=gesture;
+      g._raf=requestAnimationFrame(()=>{
+        g._raf=null;
+        if(S.cur&&gesture===g)zoomToAnchor(g._zoom,g.anchor,g._sx,g._sy);
+      });
+    }
     return;
   }
   if(gesture.pointerId!==e.pointerId)return;
@@ -2805,9 +2986,12 @@ stage.addEventListener("pointermove",e=>{
     const byId=new Map(gesture.orig.map(o=>[o.id,o.points]));
     selectionStrokes().forEach(s=>{
       const pts=byId.get(s.id);
-      if(pts)s.points=pts.map(q=>({x:q.x+dx,y:q.y+dy}));
+      if(pts){s.points=pts.map(q=>({x:q.x+dx,y:q.y+dy}));strokeBBoxCache.delete(s);}
     });
-    redrawInk(gesture.page);renderSelection();
+    if(!gesture._raf){
+      const g=gesture;
+      g._raf=requestAnimationFrame(()=>{g._raf=null;redrawInk(g.page);renderSelection();});
+    }
   }else if(gesture.kind==="draw"){
     if(gesture.straight)updateStraightLive(gesture,normPoint(e,gesture.rec));
     else for(const ev of events)extendLive(gesture,normPoint(ev,gesture.rec));
@@ -2816,8 +3000,11 @@ stage.addEventListener("pointermove",e=>{
     for(const ev of events){
       const p=normPoint(ev,gesture.rec),last=gesture.last;
       const steps=Math.max(1,Math.ceil(Math.hypot(p.x-last.x,(p.y-last.y)/aspect)/0.01));
+      let erased=false;
       for(let i=1;i<=steps;i++)
-        eraseAt({x:last.x+(p.x-last.x)*i/steps,y:last.y+(p.y-last.y)*i/steps},gesture.page);
+        if(eraseAt({x:last.x+(p.x-last.x)*i/steps,y:last.y+(p.y-last.y)*i/steps},gesture.page))
+          erased=true;
+      if(erased)redrawInk(gesture.page);
       gesture.last=p;
     }
   }else if(gesture.kind==="pan"){
@@ -2828,6 +3015,7 @@ stage.addEventListener("pointermove",e=>{
     const now=performance.now();
     gesture.samples.push({t:now,y:e.clientY});
     while(gesture.samples.length>2&&now-gesture.samples[0].t>120)gesture.samples.shift();
+    cur.motionUntil=Date.now()+140;
     onScroll();
   }
 });
@@ -2962,6 +3150,7 @@ stage.addEventListener("wheel",e=>{
     const f=e.deltaMode===1?33:e.deltaMode===2?stageSize().H:1;
     cur.scrollY+=e.deltaY*f;
     cur.panX-=e.deltaX*f;
+    cur.motionUntil=Date.now()+160;
     onScroll();
     scheduleRenderSettle(240);
   }
@@ -2990,9 +3179,24 @@ function simplifyPts(pts,dispW,dispH){
   out.push(pts[pts.length-1]);
   return out;
 }
+let pdfLibPromise=null;
+function loadPdfLib(){
+  if(window.PDFLib)return Promise.resolve(window.PDFLib);
+  if(!pdfLibPromise){
+    pdfLibPromise=new Promise((resolve,reject)=>{
+      const sc=document.createElement("script");
+      sc.src="assets/pdf-lib.min.js";
+      sc.onload=()=>resolve(window.PDFLib);
+      sc.onerror=()=>{pdfLibPromise=null;reject(new Error("pdf-lib"));};
+      document.head.appendChild(sc);
+    });
+  }
+  return pdfLibPromise;
+}
 async function exportDoc(id){
-  if(!window.PDFLib){toast("ابزار خروجی لود نشد؛ صفحه رو تازه کن");return;}
   busy(true,"در حال آماده‌کردن خروجی…");
+  try{await loadPdfLib();}
+  catch(e){busy(false);toast("ابزار خروجی لود نشد؛ یه بار با اینترنت برنامه رو باز کن");return;}
   try{
     let meta,notes,fileRec;
     if(S.cur&&S.cur.meta.id===id){
@@ -3120,7 +3324,7 @@ window.addEventListener("keyup",e=>{
    ۳) روی آیفون/آیپد کتابخانهٔ تب مرورگر و آیکن صفحهٔ اصلی دو
       حافظهٔ جدا هستند؛ روی اندروید و کامپیوتر برنامهٔ نصب‌شده
       همان حافظهٔ مرورگر را دارد. */
-const SHELL_CACHE="pdf-notes-shell-v10";
+const SHELL_CACHE="pdf-notes-shell-v11";
 /* فقط فایل‌های متنی‌ای که واقعاً روی هاست هستند؛ فونت‌ها و آیکن
    داخل pdf-fonts-data.js جاسازی شده‌اند و آیکن مانیفست/تب مرورگر
    فایل متنی assets/icon.svg است؛ فایل باینری جدا لازم نیست. */
@@ -3300,7 +3504,7 @@ setupOffline();
    باز کند، openPdfDocument روی همان Promise صبر می‌کند. */
 setTimeout(()=>{
   const warm=()=>loadFontData().catch(()=>{});
-  if(window.requestIdleCallback)requestIdleCallback(warm,{timeout:5000});
+  if(window.requestIdleCallback)requestIdleCallback(warm);
   else warm();
 },1800);
 </script>
