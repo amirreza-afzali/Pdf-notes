@@ -178,7 +178,7 @@
   .cats .cats-sep{height:1px;background:var(--track);margin:10px 12px}
   .cat-btn{
     display:flex;align-items:center;gap:9px;width:100%;min-height:44px;padding:0 12px;
-    border-radius:14px;font-weight:700;font-size:14.5px;color:var(--ink2);text-align:right;
+    border-radius:14px;font-weight:700;font-size:14.5px;color:var(--ink2);text-align:start;
     transition:background .15s ease,color .15s ease,transform .12s ease;
   }
   .cat-btn svg{flex:none;color:var(--ink3)}
@@ -212,7 +212,14 @@
     border-radius:24px;padding:34px 24px;text-align:center;color:var(--ink2);
     font-size:14.5px;line-height:1.9;
   }
-  .lib-tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+  .lib-tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px;align-items:center}
+  .lang-switch{display:inline-flex;gap:3px;padding:3px;border-radius:999px}
+  .lang-switch button{
+    min-height:36px;padding:0 15px;border-radius:999px;font-weight:800;font-size:13px;
+    color:var(--ink2);transition:background .16s ease,color .16s ease,transform .12s ease;
+  }
+  .lang-switch button:active{transform:scale(.95)}
+  .lang-switch button.on{background:var(--accent);color:#fff;box-shadow:0 6px 16px rgba(10,132,255,.35)}
   .card-kind{
     position:absolute;top:18px;inset-inline-start:18px;z-index:2;
     padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:800;
@@ -294,7 +301,7 @@
   .about-credit b{unicode-bidi:isolate;direction:ltr}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(208px,1fr));gap:18px}
   .card{
-    position:relative;border-radius:24px;padding:12px 12px 14px;text-align:right;width:100%;
+    position:relative;border-radius:24px;padding:12px 12px 14px;text-align:start;width:100%;
     transition:transform .18s ease;
   }
   .card:active{transform:scale(.98)}
@@ -354,18 +361,18 @@
   .page-el .cv-ink{z-index:2}
   .page-el .cv-live{z-index:3}
   .topbar{
-    position:absolute;top:calc(12px + env(safe-area-inset-top,0px));inset-inline:12px;z-index:20;
-    border-radius:999px;padding:6px;display:flex;align-items:center;gap:4px;
-    max-width:980px;margin-inline:auto;
+    position:absolute;top:calc(8px + env(safe-area-inset-top,0px));inset-inline:10px;z-index:20;
+    border-radius:999px;padding:4px;display:flex;align-items:center;gap:2px;
+    max-width:920px;margin-inline:auto;
   }
   .icon-btn{
-    width:44px;height:44px;min-width:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    width:38px;height:38px;min-width:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;
     color:var(--ink);transition:background .15s ease,transform .12s ease;
   }
   .icon-btn:active{transform:scale(.92)}
   @media (hover:hover){.icon-btn:hover{background:var(--accent-soft)}}
   .doc-title{
-    font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
     max-width:34vw;padding-inline:2px;unicode-bidi:plaintext;
   }
   .save-state{display:flex;align-items:center;gap:5px;color:var(--ink2);font-size:12px;white-space:nowrap;padding-inline:4px;transition:opacity .25s ease}
@@ -374,7 +381,7 @@
   .save-state.saving .dot{background:#ff9f0a}
   .topbar .spacer{flex:1}
   .page-label{
-    min-height:44px;padding:0 14px;border-radius:999px;font-weight:700;font-size:14px;white-space:nowrap;
+    min-height:38px;padding:0 11px;border-radius:999px;font-weight:700;font-size:13px;white-space:nowrap;
     display:flex;align-items:center;gap:7px;
   }
   @media (hover:hover){.page-label:hover{background:var(--accent-soft)}}
@@ -384,17 +391,17 @@
   .bookmark-btn.on{color:var(--mark)}
   .bookmark-btn.on .bm-fill{display:block}
   .bookmark-btn.on .bm-line{display:none}
-  .zoom-label{min-width:52px;text-align:center;font-weight:700;font-size:13.5px;color:var(--ink2)}
+  .zoom-label{min-width:44px;text-align:center;font-weight:700;font-size:12.5px;color:var(--ink2)}
   .export-btn{
-    display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 18px;border-radius:999px;
-    background:var(--accent);color:#fff;font-weight:700;font-size:14.5px;
+    display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 14px;border-radius:999px;
+    background:var(--accent);color:#fff;font-weight:700;font-size:13.5px;
     box-shadow:0 8px 22px rgba(10,132,255,.36),inset 0 1px 0 rgba(255,255,255,.45);
     transition:transform .15s ease;
   }
   .export-btn:active{transform:scale(.95)}
   .side-nav{
     position:absolute;top:50%;transform:translateY(-50%);z-index:15;
-    width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;
     transition:transform .15s ease,opacity .2s ease;
   }
   .side-nav:active{transform:translateY(-50%) scale(.9)}
@@ -402,44 +409,49 @@
   .side-nav.next{inset-inline-end:14px}
   .side-nav:disabled{opacity:.35;pointer-events:none}
 
+  /* پنل پایینی یکپارچه: ردیف رنگ/ضخامت بالا، ابزارها پایین؛
+     هر دو کوچک‌تر از قبل تا روی جزوه جا کمتر بگیرند. */
   .dock{
-    position:absolute;bottom:calc(14px + var(--dock-bottom));left:50%;transform:translateX(-50%);
-    z-index:20;border-radius:999px;padding:6px;display:flex;align-items:center;gap:2px;
-    max-width:calc(100vw - 16px);
+    position:absolute;bottom:calc(10px + var(--dock-bottom));left:50%;transform:translateX(-50%);
+    z-index:20;border-radius:27px;padding:5px 8px 6px;display:flex;flex-direction:column;
+    align-items:center;gap:3px;max-width:calc(100vw - 14px);
   }
+  .dock-tools{display:flex;align-items:center;gap:2px}
+  .dock .ctx-divider{width:calc(100% - 14px);height:1px;background:var(--track);opacity:.65}
+  .dock .ctx-divider[hidden]{display:none}
   .tool-btn{
-    width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;
     color:var(--ink);transition:background .16s ease,color .16s ease,transform .12s ease;position:relative;
   }
   .tool-btn:active{transform:scale(.9)}
   .tool-btn.sel{background:var(--accent);color:#fff;box-shadow:0 8px 20px rgba(10,132,255,.4),inset 0 1px 0 rgba(255,255,255,.45)}
-  .dock .sep{width:1px;height:30px;background:var(--track);margin:0 5px;flex:none}
-  .dock .icon-btn{width:48px;height:48px;min-width:48px}
+  .dock .sep{width:1px;height:26px;background:var(--track);margin:0 3px;flex:none}
+  .dock .icon-btn{width:40px;height:40px;min-width:40px}
+  .tool-btn svg{width:22px;height:22px}
+  .dock .icon-btn svg{width:20px;height:20px}
 
   .context-bar{
-    position:absolute;bottom:calc(84px + var(--dock-bottom));left:50%;z-index:19;
-    transform:translateX(-50%);display:none;flex-direction:column;
-    border-radius:999px;padding:6px 10px;align-items:center;gap:2px;
-    max-width:calc(100vw - 16px);
+    display:none;flex-direction:column;align-items:center;gap:2px;
+    padding:2px 4px 0;max-width:100%;
   }
-  .context-bar.on{display:flex;animation:ctxIn .24s cubic-bezier(.3,1.4,.5,1)}
-  @keyframes ctxIn{from{opacity:0;transform:translate(-50%,10px)}}
-  .ctx-row{display:flex;align-items:center;justify-content:center;gap:10px;min-height:42px;flex-wrap:wrap}
+  .context-bar.on{display:flex;animation:ctxIn .22s cubic-bezier(.3,1.4,.5,1)}
+  @keyframes ctxIn{from{opacity:0;transform:translateY(6px)}}
+  .ctx-row{display:flex;align-items:center;justify-content:center;gap:8px;min-height:40px;flex-wrap:wrap}
   .ctx-label{font-weight:600;font-size:13px;color:var(--ink2);text-align:center;line-height:1.7;max-width:330px;padding:2px 8px}
   /* فقط ۵ خانهٔ رنگ؛ رنگ هر خانه با نگه‌داشتن یا زدنِ دوباره عوض و ذخیره می‌شود */
   .slots{display:flex;align-items:center;gap:2px}
   .slot-dot{
-    width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;
+    width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;
     touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
   }
   .slot-dot i{
-    width:30px;height:30px;border-radius:50%;display:block;pointer-events:none;
+    width:26px;height:26px;border-radius:50%;display:block;pointer-events:none;
     box-shadow:inset 0 0 0 1px rgba(0,0,0,.16),0 2px 6px rgba(10,20,40,.22);
     transition:transform .15s ease;
   }
   .slot-dot.sel i{transform:scale(1.14);box-shadow:0 0 0 2.5px var(--glass-strong),0 0 0 5px var(--accent)}
   .slot-edit{
-    width:38px;height:38px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;
+    width:34px;height:34px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;
     color:var(--ink2);background:var(--glass);border:1px solid var(--glass-border);
     transition:transform .12s ease,color .15s ease;
   }
@@ -454,8 +466,8 @@
   }
   .palette-dot.sel i{box-shadow:0 0 0 2.5px var(--glass-strong),0 0 0 5px var(--accent)}
   .pill-toggle{
-    display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 15px;border-radius:999px;
-    font-weight:700;font-size:13.5px;color:var(--ink2);white-space:nowrap;
+    display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:999px;
+    font-weight:700;font-size:13px;color:var(--ink2);white-space:nowrap;
     background:var(--glass);border:1px solid var(--glass-border);
     transition:background .16s ease,color .16s ease,transform .12s ease;
   }
@@ -488,13 +500,13 @@
   #selActions button.danger{color:var(--danger)}
   .size-wrap{display:flex;align-items:center;gap:10px;direction:ltr}
   .size-preview{
-    width:30px;height:30px;border-radius:50%;background:var(--glass-strong);flex:none;
+    width:28px;height:28px;border-radius:50%;background:var(--glass-strong);flex:none;
     display:flex;align-items:center;justify-content:center;
     box-shadow:inset 0 0 0 1px var(--track);
   }
   .size-preview i{border-radius:50%;display:block;background:var(--ink)}
   input[type=range]{
-    -webkit-appearance:none;appearance:none;width:118px;height:38px;background:transparent;cursor:pointer;margin:0;
+    -webkit-appearance:none;appearance:none;width:104px;height:34px;background:transparent;cursor:pointer;margin:0;
   }
   input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:99px;background:var(--track)}
   input[type=range]::-webkit-slider-thumb{
@@ -505,12 +517,59 @@
   input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(10,20,40,.3)}
 
   .hint-chip{
-    position:absolute;top:calc(76px + env(safe-area-inset-top,0px));left:50%;transform:translate(-50%,-8px);
+    position:absolute;top:calc(62px + env(safe-area-inset-top,0px));left:50%;transform:translate(-50%,-8px);
     z-index:18;border-radius:999px;padding:9px 18px;font-size:13.5px;font-weight:600;color:var(--ink2);
     opacity:0;pointer-events:none;transition:opacity .35s ease,transform .35s ease;white-space:nowrap;
     max-width:calc(100vw - 24px);overflow:hidden;text-overflow:ellipsis;
   }
   .hint-chip.on{opacity:1;transform:translate(-50%,0)}
+
+  /* ---------- برگهٔ چرک‌نویس روی صفحه ---------- */
+  .scratch{
+    position:absolute;z-index:4;border-radius:5px 5px 11px 11px;overflow:hidden;
+    background-color:#fff7d9;
+    background-image:linear-gradient(to bottom,transparent calc(100% - 1px),rgba(120,160,220,.45) calc(100% - 1px));
+    background-size:100% 9.09%;
+    border:1px solid rgba(176,144,64,.45);
+    box-shadow:0 14px 30px rgba(60,44,4,.28),0 3px 9px rgba(60,44,4,.20);
+    touch-action:none;-webkit-user-select:none;user-select:none;
+  }
+  .scratch.active{box-shadow:0 14px 30px rgba(60,44,4,.30),0 0 0 2px rgba(10,132,255,.55),0 3px 9px rgba(60,44,4,.20)}
+  .scratch::before{
+    content:"";position:absolute;top:-2px;left:50%;width:34%;height:15px;z-index:3;
+    transform:translateX(-50%) rotate(-1.2deg);border-radius:2px;pointer-events:none;
+    background:rgba(255,224,130,.55);box-shadow:inset 0 0 0 1px rgba(190,150,60,.25);
+  }
+  .scratch canvas{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+  .scratch-head{
+    position:absolute;top:0;inset-inline:0;z-index:2;height:max(29px,10.5%);
+    display:flex;align-items:center;gap:6px;padding:0 6px;cursor:grab;
+    background:linear-gradient(to bottom,rgba(255,214,90,.55),rgba(255,214,90,.12));
+    color:#7a5c12;font-size:11.5px;font-weight:800;touch-action:none;
+  }
+  .scratch-head:active{cursor:grabbing}
+  .scratch-head .grip{flex:none;display:flex;gap:3px;opacity:.75}
+  .scratch-head .grip i{width:4px;height:4px;border-radius:50%;background:#a67c1a;display:block}
+  .scratch-head .scratch-title{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+  .scratch-del{
+    flex:none;width:25px;height:25px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    background:rgba(255,255,255,.75);color:#b3261e;box-shadow:inset 0 0 0 1px rgba(179,38,30,.30);
+    transition:transform .12s ease;
+  }
+  .scratch-del:active{transform:scale(.88)}
+  .scratch-resize{
+    position:absolute;bottom:0;inset-inline-end:0;z-index:2;width:30px;height:30px;
+    cursor:nwse-resize;touch-action:none;
+    background:linear-gradient(315deg,transparent 0 46%,rgba(166,124,26,.65) 46% 54%,transparent 54% 66%,rgba(166,124,26,.65) 66% 74%,transparent 74%);
+  }
+  html[dir="ltr"] .scratch-resize{
+    background:linear-gradient(45deg,transparent 0 46%,rgba(166,124,26,.65) 46% 54%,transparent 54% 66%,rgba(166,124,26,.65) 66% 74%,transparent 74%);
+  }
+  /* جهت چپ‌چین: کشو از چپ می‌آید و دکمه‌های برگشت/صفحه برعکس می‌شوند */
+  html[dir="ltr"] .drawer.on{animation:drawerInLtr .34s cubic-bezier(.32,.9,.3,1)}
+  @keyframes drawerInLtr{from{transform:translateX(-106%)}}
+  html[dir="ltr"] #backBtn svg,
+  html[dir="ltr"] .side-nav svg{transform:scaleX(-1)}
 
   /* ---------- Pages drawer ---------- */
   .scrim{
@@ -627,12 +686,12 @@
   .sheet-actions{display:flex;flex-direction:column;gap:4px;margin-top:6px}
   .sheet-actions button{
     display:flex;align-items:center;gap:12px;min-height:54px;padding:0 14px;border-radius:16px;
-    font-size:15.5px;font-weight:600;text-align:right;width:100%;
+    font-size:15.5px;font-weight:600;text-align:start;width:100%;
   }
   @media (hover:hover){.sheet-actions button:hover{background:var(--accent-soft)}}
   .sheet-actions button.danger{color:var(--danger)}
   .toast{
-    position:fixed;bottom:calc(222px + var(--dock-bottom));left:50%;transform:translate(-50%,14px);
+    position:fixed;bottom:calc(188px + var(--dock-bottom));left:50%;transform:translate(-50%,14px);
     z-index:70;border-radius:999px;padding:12px 22px;font-size:14px;font-weight:600;
     background:rgba(20,30,48,.88);color:#fff;opacity:0;pointer-events:none;max-width:calc(100vw - 32px);
     text-align:center;transition:opacity .25s ease,transform .25s ease;
@@ -687,7 +746,8 @@
     .cats .cats-sep{display:none}
     .cat-btn{width:auto;min-height:40px;padding:0 13px;border-radius:999px;background:var(--glass);border:1px solid var(--glass-border)}
     .cat-btn.on{border-color:transparent}
-    .topbar .bookmark-btn{width:40px;height:40px;min-width:40px}
+    .topbar .bookmark-btn{width:36px;height:36px;min-width:36px}
+    .topbar .icon-btn{width:36px;height:36px;min-width:36px}
     .grid{grid-template-columns:repeat(2,1fr);gap:13px}
     .btn-primary{padding:0 15px;min-height:46px}
     .doc-title{flex:1;min-width:0;max-width:none}
@@ -697,20 +757,25 @@
     #zoomInBtn,#zoomOutBtn{display:none}
     .export-btn{padding:0 13px}
     .export-btn span{display:none}
-    .tool-btn{width:40px;height:40px}
-    .dock .icon-btn{width:38px;height:38px;min-width:38px}
-    .dock{gap:1px;padding:5px}
-    .dock .sep{margin:0 2px}
-    .side-nav{width:44px;height:44px}
+    .tool-btn{width:36px;height:36px}
+    .tool-btn svg{width:20px;height:20px}
+    .dock .icon-btn{width:34px;height:34px;min-width:34px}
+    .dock{gap:2px;padding:4px 5px 5px;border-radius:23px}
+    .dock-tools{gap:0}
+    .dock .sep{margin:0 1px;height:22px}
+    .side-nav{width:40px;height:40px}
     .side-nav.prev{inset-inline-start:8px}
     .side-nav.next{inset-inline-end:8px}
-    input[type=range]{width:82px}
-    .context-bar{gap:2px;padding:5px 8px;border-radius:26px}
-    .ctx-row{gap:7px;min-height:40px}
-    .slot-dot{width:38px;height:38px}
-    .slot-dot i{width:27px;height:27px}
-    .slot-edit{width:35px;height:35px}
-    .pill-toggle{min-height:38px;padding:0 12px;font-size:13px}
+    input[type=range]{width:70px}
+    .context-bar{gap:2px;padding:1px 2px 0}
+    .ctx-row{gap:5px;min-height:36px}
+    .slot-dot{width:34px;height:34px}
+    .slot-dot i{width:24px;height:24px}
+    .slot-edit{width:31px;height:31px}
+    .pill-toggle{min-height:34px;padding:0 10px;font-size:12.5px}
+    .pill-toggle .pill-text{display:none}
+    .ctx-label.eraser-label{display:none}
+    .size-preview{width:24px;height:24px}
     #selActions button{padding:0 10px;font-size:13px}
     #selActions .sel-count{padding:0 6px}
     .size-preview{width:26px;height:26px}
@@ -728,17 +793,17 @@
   <div class="lib-wrap">
     <header class="home-top">
       <div>
-        <h1>یادداشت‌ها</h1>
+        <h1 id="libTitle">یادداشت‌ها</h1>
         <div class="lib-count" id="libCount"></div>
       </div>
       <div class="home-actions">
         <button class="btn-blank glass" id="blankBtn" type="button">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-          جزوهٔ خالی
+          <span id="blankBtnText">جزوهٔ خالی</span>
         </button>
         <button class="btn-primary" id="addBtn" type="button">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-          افزودن PDF
+          <span id="addBtnText">افزودن PDF</span>
         </button>
       </div>
     </header>
@@ -758,17 +823,21 @@
           <div class="e-icon">
             <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6M9 15h6"/></svg>
           </div>
-          <h2>هنوز یادداشتی نداری</h2>
-          <p>یه جزوهٔ خالی بساز یا یه PDF اضافه کن.</p>
+          <h2 id="emptyTitle">هنوز یادداشتی نداری</h2>
+          <p id="emptyText">یه جزوهٔ خالی بساز یا یه PDF اضافه کن.</p>
           <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
             <button class="btn-blank glass" id="emptyBlankBtn" type="button">جزوهٔ خالی</button>
             <button class="btn-primary" id="emptyAddBtn" type="button">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-              انتخاب PDF
+              <span id="emptyAddText">انتخاب PDF</span>
             </button>
           </div>
         </div>
         <div class="lib-tools">
+          <div class="lang-switch glass" role="group" aria-label="زبان برنامه / App language">
+            <button type="button" id="langFaBtn">فارسی</button>
+            <button type="button" id="langEnBtn">English</button>
+          </div>
           <button class="btn-soft glass" id="backupBtn" type="button">پشتیبان‌گیری</button>
           <button class="btn-soft glass" id="restoreBtn" type="button">بازیابی پشتیبان</button>
           <button class="btn-soft glass" id="changelogBtn" type="button">گزارش تغییرات</button>
@@ -777,8 +846,8 @@
       </main>
     </div>
     <footer class="credit-footer">
-      <div class="credit-main"><b>PDF Notes</b> — ساختهٔ <b>Ar_8</b> با کمک <b>Muse</b></div>
-      <p>© <b>Ar_8</b> — استفادهٔ شخصی از نسخهٔ منتشرشده آزاد است؛ بازنشر، فروش یا انتشار نسخهٔ تغییریافته بدون اجازهٔ <b>Ar_8</b> مجاز نیست.</p>
+      <div class="credit-main" id="creditMain"><b>PDF Notes</b> — ساختهٔ <b>Ar_8</b> با کمک <b>Muse</b></div>
+      <p id="creditText">© <b>Ar_8</b> — استفادهٔ شخصی از نسخهٔ منتشرشده آزاد است؛ بازنشر، فروش یا انتشار نسخهٔ تغییریافته بدون اجازهٔ <b>Ar_8</b> مجاز نیست.</p>
       <button class="about-link" id="aboutBtn2" type="button">دربارهٔ برنامه و شرایط استفاده</button>
       <button class="about-link" id="changelogBtn2" type="button">گزارش تغییرات نسخه‌ها</button>
     </footer>
@@ -818,7 +887,7 @@
     </button>
     <button class="export-btn" id="exportBtn" aria-label="خروجی PDF" title="خروجی PDF با حاشیه‌نویسی">
       <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
-      <span>خروجی</span>
+      <span id="exportBtnText">خروجی</span>
     </button>
   </div>
 
@@ -831,11 +900,11 @@
     <span class="sel-count" id="selCount"></span>
     <button type="button" id="selCopy">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-      کپی
+      <span id="selCopyText">کپی</span>
     </button>
     <button type="button" id="selDelete" class="danger">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m3 0-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
-      حذف
+      <span id="selDeleteText">حذف</span>
     </button>
     <button type="button" id="selClose" aria-label="لغو انتخاب">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
@@ -849,9 +918,10 @@
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>
   </button>
 
-  <div class="context-bar glass" id="contextBar"></div>
-
   <div class="dock glass" id="dock">
+    <div class="context-bar" id="contextBar"></div>
+    <div class="ctx-divider" id="ctxDivider" hidden></div>
+    <div class="dock-tools">
     <button class="tool-btn sel" data-tool="pen" aria-label="قلم" title="قلم">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
     </button>
@@ -867,6 +937,9 @@
     <button class="tool-btn" data-tool="hand" aria-label="اسکرول صفحه" title="اسکرول صفحه">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/></svg>
     </button>
+    <button class="tool-btn" id="scratchBtn" aria-label="افزودن برگهٔ چرک‌نویس" title="برگهٔ چرک‌نویس">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M16 3v3h3"/><path d="M7 12h7M7 16h5"/></svg>
+    </button>
     <div class="sep"></div>
     <button class="icon-btn" id="undoBtn" aria-label="برگردان" title="برگردان" disabled>
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5A5.5 5.5 0 0 1 20 14.5v.5a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>
@@ -878,6 +951,7 @@
     <button class="icon-btn" id="moreBtn" aria-label="گزینه‌های بیشتر" title="بیشتر">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>
     </button>
+    </div>
   </div>
 </section>
 
@@ -885,7 +959,7 @@
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" aria-label="همهٔ صفحه‌ها">
   <div class="drawer-head">
-    <h2>صفحه‌ها</h2>
+    <h2 id="drawerTitle">صفحه‌ها</h2>
     <button class="icon-btn" id="drawerClose" aria-label="بستن">
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
     </button>
@@ -894,13 +968,13 @@
     <input id="jumpInput" type="text" inputmode="numeric" enterkeyhint="go" autocomplete="off"
       aria-label="شمارهٔ صفحه" placeholder="شمارهٔ صفحه" />
     <span class="of" id="jumpOf"></span>
-    <button type="submit">برو</button>
+    <button type="submit" id="jumpGoBtn">برو</button>
   </form>
   <div class="drawer-tabs" role="tablist" aria-label="نمایش صفحه‌ها">
-    <button type="button" class="drawer-tab on" id="drawerTabAll" role="tab" aria-selected="true">همهٔ صفحه‌ها</button>
+    <button type="button" class="drawer-tab on" id="drawerTabAll" role="tab" aria-selected="true"><span id="drawerTabAllText">همهٔ صفحه‌ها</span></button>
     <button type="button" class="drawer-tab" id="drawerTabMarks" role="tab" aria-selected="false">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M6 3.5h12V21l-6-4.2L6 21z"/></svg>
-      مارک‌شده‌ها<span class="tab-count" id="drawerMarkCount">۰</span>
+      <span id="drawerTabMarksText">مارک‌شده‌ها</span><span class="tab-count" id="drawerMarkCount">۰</span>
     </button>
   </div>
   <div class="drawer-grid" id="drawerGrid"></div>
@@ -919,24 +993,383 @@
 "use strict";
 /* ================= Helpers ================= */
 const $=s=>document.querySelector(s);
-const faNum=n=>Number(n).toLocaleString("fa-IR");
-/* شمارهٔ نسخه مثل «۱٫۷»؛ صفرِ نسخهٔ ۱٫۰ هم باید دیده شود */
-const faVer=v=>String(v).split(".").map(x=>faNum(+x)).join("٫");
+/* ================= زبان رابط: فارسی / English =================
+   متن‌ها از یک فرهنگ مرکزی خوانده می‌شوند؛ تغییر زبان فقط متن و
+   جهت صفحه (rtl/ltr) را عوض می‌کند و به رندر، ذخیره و آفلاین دست
+   نمی‌زند. انتخاب کاربر در تنظیمات (IndexedDB) ذخیره می‌شود و یک
+   نسخهٔ سبک هم برای اعمال فوری هنگام بازشدن نگه داشته می‌شود. */
+const I18N={
+fa:{
+  notes:"یادداشت‌ها",blankNotebook:"جزوهٔ خالی",addPdf:"افزودن PDF",installApp:"نصب برنامه",
+  categories:"دسته‌بندی‌ها",searchPlaceholder:"جست‌وجو در یادداشت‌ها…",
+  noNotesYet:"هنوز یادداشتی نداری",noNotesText:"یه جزوهٔ خالی بساز یا یه PDF اضافه کن.",
+  choosePdf:"انتخاب PDF",backup:"پشتیبان‌گیری",restoreBackup:"بازیابی پشتیبان",
+  changelog:"گزارش تغییرات",about:"دربارهٔ برنامه",
+  creditMainHtml:'<b>PDF Notes</b> — ساختهٔ <b>Ar_8</b> با کمک <b>Muse</b>',
+  creditTextHtml:'© <b>Ar_8</b> — استفادهٔ شخصی از نسخهٔ منتشرشده آزاد است؛ بازنشر، فروش یا انتشار نسخهٔ تغییریافته بدون اجازهٔ <b>Ar_8</b> مجاز نیست.',
+  aboutTerms:"دربارهٔ برنامه و شرایط استفاده",changelogVersions:"گزارش تغییرات نسخه‌ها",
+  backLibrary:"برگشت به کتابخانه",library:"کتابخانه",allPagesGo:"همهٔ صفحه‌ها و رفتن به صفحه",
+  bookmarkPage:"مارک کردن این صفحه",unbookmarkPage:"برداشتن مارک این صفحه",
+  zoomOut:"کوچک‌نمایی",zoomIn:"بزرگ‌نمایی",fitWidth:"جا شدن در عرض نمایشگر",
+  exportPdf:"خروجی PDF",exportPdfTitle:"خروجی PDF با حاشیه‌نویسی",export:"خروجی",
+  hint:"با قلم بنویس؛ آخر خط یا شکل نگه دار تا مرتب بشه؛ کف دست نادیده گرفته می‌شه",
+  selectionActions:"کارهای انتخاب",copy:"کپی",delete:"حذف",cancelSelection:"لغو انتخاب",
+  prevPage:"صفحهٔ قبل",nextPage:"صفحهٔ بعد",pen:"قلم",highlighter:"هایلایتر",
+  lasso:"انتخاب نوشته‌ها (Lasso)",lassoTitle:"انتخاب نوشته‌ها",eraser:"پاک‌کن",
+  scrollPage:"اسکرول صفحه",scratchAdd:"افزودن برگهٔ چرک‌نویس",scratchTitle:"برگهٔ چرک‌نویس",
+  scratchDelete:"حذف برگه",scratchAdded:"برگهٔ چرک‌نویس اضافه شد؛ روش بنویس، از نوار بالاش جابه‌جاش کن",
+  scratchDeleted:"برگه حذف شد؛ با «برگردان» برمی‌گرده",
+  undo:"برگردان",redo:"دوباره",moreOptions:"گزینه‌های بیشتر",more:"بیشتر",
+  pages:"صفحه‌ها",close:"بستن",pageNumber:"شمارهٔ صفحه",go:"برو",showPages:"نمایش صفحه‌ها",
+  allPages:"همهٔ صفحه‌ها",markedPages:"مارک‌شده‌ها",addBlankPageBtn:"+ افزودن صفحهٔ خالی",
+  dropPdf:"PDF رو اینجا رها کن",preparing:"در حال آماده‌سازی…",
+  bytes:"بایت",kb:"کیلوبایت",mb:"مگابایت",today:"امروز",yesterday:"دیروز",
+  storageUnavailable:"حافظهٔ دستگاه در دسترس نیست",
+  allNotes:"همهٔ یادداشت‌ها",notebooks:"جزوه‌ها",pdfFiles:"فایل‌های PDF",markedOnes:"مارک‌دارها",
+  myGroups:"دسته‌های من",newGroup:"دستهٔ جدید",groupNamePlaceholder:"اسم دسته، مثلاً ریاضی",
+  cancel:"انصراف",createGroup:"ساختن دسته",groupCreated:"دستهٔ «{name}» ساخته شد",
+  docMovedToGroup:"«{name}» رفت توی دستهٔ «{group}»",docRemovedGroup:"«{name}» از دسته دراومد",
+  groupOfDoc:"دستهٔ «{name}»",noGroup:"بدون دسته",newGroupEllipsis:"دستهٔ جدید…",
+  renameGroup:"تغییر نام دسته",save:"ذخیره",groupRenamed:"اسم دسته عوض شد",
+  deleteGroupQ:"دستهٔ «{name}» حذف بشه؟",
+  deleteGroupText:"خود دسته حذف می‌شه؛ یادداشت‌هاش پاک نمی‌شن و بدون دسته می‌مونن.",
+  deleteGroup:"حذف دسته",groupDeleted:"دسته حذف شد",
+  fileNotSaved:"فایلش ذخیره نشده؛ حذفش کن و دوباره اضافه کن",
+  annotatedPages:"{n} صفحهٔ نوشته‌شده",markedPagesCount:"{n} صفحهٔ مارک‌شده",
+  notebookKind:"جزوه",optionsOf:"گزینه‌های {name}",librarySize:"حجم کتابخانه: {size}",
+  noGroupSection:"بدون دسته",searchResults:"نتیجهٔ جست‌وجو",notesCount:"{n} یادداشت",pagesCount:"{n} صفحه",pagesCountOne:"{n} صفحه",annotatedPagesOne:"{n} صفحهٔ نوشته‌شده",markedPagesCountOne:"{n} صفحهٔ مارک‌شده",notesCountOne:"{n} یادداشت",
+  noResultsSearch:"چیزی با این اسم پیدا نشد.",
+  noNotebookYet:"هنوز جزوه‌ای نساختی؛ از دکمهٔ «جزوهٔ خالی» شروع کن.",
+  noMarkedYet:"هنوز یادداشتی صفحهٔ مارک‌شده نداره.",nothingHere:"اینجا هنوز چیزی نیست.",
+  exportAnnotated:"خروجی PDF با حاشیه‌نویسی",moveToGroup:"انتقال به دسته…",rename:"تغییر نام",
+  deleteFromLibrary:"حذف از کتابخانه",renameTitle:"تغییر نام",nameSaved:"نام فایل عوض شد",
+  deleteDocQ:"«{name}» حذف بشه؟",
+  deleteDocText:"فایل و همهٔ حاشیه‌نویسی‌هاش از روی این دستگاه پاک می‌شن و برگشتی نداره.",
+  deleted:"حذف شد",untitled:"بدون نام",
+  changelogTitle:"گزارش تغییرات",
+  changelogIntro:"نسخهٔ ۱٫۰ همان انتشار رسمی روی GitHub Pages است؛ مراحل پیش از آن با شمارهٔ ۰٫x آمده‌اند.",
+  version:"نسخهٔ {v}",currentVersion:"نسخهٔ فعلی",closeBtn:"بستن",
+  aboutTitleHtml:'دربارهٔ <span dir="ltr">PDF Notes</span>',
+  madeByHtml:'ساختهٔ <b>Ar_8</b> با کمک <b>Muse</b>',
+  rightsHtml:'© <b>Ar_8</b> — همهٔ حقوق این برنامه برای <b>Ar_8</b> محفوظ است.',
+  aboutVersion:"نسخهٔ {v} — فایل‌ها و نوشته‌ها فقط روی دستگاه خودت می‌مونن و برنامه آفلاین هم کار می‌کنه.",
+  termsHtml:'<b>شرایط استفاده:</b> استفادهٔ شخصی از نسخهٔ منتشرشده آزاد است. بازنشر، فروش، حذف نام سازنده یا انتشار نسخهٔ تغییریافته بدون اجازهٔ Ar_8 مجاز نیست. کتابخانه‌های شخص ثالث به‌کاررفته (<span dir="ltr">pdf.js</span> و <span dir="ltr">pdf-lib</span>) تابع مجوزهای خودشان‌اند.',
+  choosePdfFile:"فایل PDF انتخاب کن",
+  pdfLibNotLoaded:"کتابخانهٔ PDF لود نشد؛ یک بار با اینترنت صفحه رو تازه کن",
+  addingFiles:"در حال افزودن فایل‌ها…",addingFile:"در حال افزودن فایل…",
+  fileAdded:"فایل اضافه شد",filesAdded:"{n} فایل اضافه شد",
+  errPassword:"«{name}» رمز داره و باز نمی‌شه",errNotPdf:"«{name}» فایل PDF نیست",
+  errQuota:"فضای ذخیره‌سازی دستگاه برای «{name}» کافی نیست",
+  errSave:"«{name}» روی دستگاه ذخیره نشد؛ دوباره تلاش کن",errRead:"«{name}» خونده نشد",
+  paperWhite:"سفید",paperBlack:"مشکی",paperYellow:"زرد",
+  paperPlain:"ساده",paperLined:"خط‌دار",paperGrid:"شطرنجی",
+  paperColor:"رنگ کاغذ",paperShape:"شکل کاغذ",
+  creatingNotebook:"در حال ساختن جزوه…",newNotebook:"جزوهٔ جدید",
+  darkPaperHint:"برای کاغذ مشکی، از خانه‌های رنگ قلم یه رنگ روشن انتخاب کن",
+  notebookFailed:"جزوه ساخته نشد؛ فضای دستگاه رو چک کن و دوباره تلاش کن",
+  createNotebook:"ساختن جزوه",addBlankPageTitle:"افزودن صفحهٔ خالی",
+  addPageText:"رنگ و شکل صفحهٔ تازه رو انتخاب کن؛ بعد از صفحهٔ {page} اضافه می‌شه.",
+  addPage:"افزودن صفحه",addingPage:"در حال افزودن صفحه…",
+  pageAdded:"صفحهٔ {n} اضافه شد",
+  pageAddedDark:"صفحهٔ {n} اضافه شد؛ برای کاغذ مشکی رنگ روشن قلم رو انتخاب کن",
+  pageAddFailed:"صفحه اضافه نشد؛ دوباره تلاش کن",
+  libraryEmptyBackup:"کتابخانه خالیه؛ چیزی برای پشتیبان‌گیری نیست",
+  makingBackup:"در حال ساخت فایل پشتیبان…",
+  backupDownloaded:"فایل پشتیبان دانلود شد؛ یه جای امن نگهش دار",
+  backupFailed:"پشتیبان‌گیری نشد؛ فضای دستگاه رو چک کن و دوباره تلاش کن",
+  notBackup:"این فایل پشتیبان PDF Notes نیست",restoringBackup:"در حال بازیابی پشتیبان…",
+  restoredSuffix:" (بازیابی)",restoredCount:"{n} فایل از پشتیبان برگشت",
+  restoreNone:"چیزی از پشتیبان برنگشت؛ فایل رو چک کن",
+  opening:"در حال باز کردن…",pdfLibFailedOpen:"کتابخانهٔ PDF لود نشد؛ صفحه رو تازه کن",
+  blobLost:"این فایل در نسخهٔ قبلی ناقص ذخیره شده و دیگه خونده نمی‌شه؛ حذفش کن و دوباره اضافه‌اش کن",
+  fileMissing:"فایل این کارت روی دستگاه نیست؛ حذفش کن و دوباره اضافه‌اش کن",
+  passwordPdf:"این PDF رمز داره و باز نمی‌شه",openFailed:"فایل باز نشد؛ دوباره روش بزن",
+  saveFailedSpace:"آخرین نوشته‌ها ذخیره نشد؛ فضای دستگاه رو چک کن",
+  saving:"در حال ذخیره…",saved:"ذخیره شد",saveFailed:"ذخیره نشد؛ فضای دستگاه رو چک کن",
+  bookmarkedPage:"صفحهٔ {n} مارک شد",unbookmarkedPage:"مارک صفحهٔ {n} برداشته شد",
+  pageOf:"صفحهٔ {page} از {total}",ofTotal:"از {total}",
+  pageAria:"صفحهٔ {n}",pageAriaMarked:"صفحهٔ {n}، مارک‌شده",
+  noMarkedPagesHtml:"هنوز صفحه‌ای رو مارک نکردی.<br/>روی صفحهٔ مهم، دکمهٔ مارک بالای برنامه رو بزن تا اینجا پیداش کنی.",
+  pageRange:"شمارهٔ صفحه باید بین {from} تا {to} باشه",
+  slotsAria:"پنج خانهٔ رنگ",slotAria:"خانهٔ رنگ {n}؛ برای تغییر رنگش نگه دار یا دوباره بزن",
+  slotTitle:"برای تغییر رنگ این خانه نگه دار یا دوباره بزن",editSlotColor:"تغییر رنگ خانهٔ انتخاب‌شده",
+  chooseSlotColor:"رنگ خانهٔ {n} رو انتخاب کن",
+  slotColorSavedHint:"همین رنگ برای این خانه ذخیره می‌شه و دفعه‌های بعد هم سر جاشه.",
+  slotSaved:"رنگ خانهٔ {n} ذخیره شد",
+  lassoHint:"دور نوشته‌ها یه حلقهٔ خط‌چین بکش تا انتخاب بشن",
+  eraserSize:"اندازهٔ پاک‌کن",eraserAuto:"بازگشت خودکار",
+  eraserAutoTitle:"بعد از پاک‌کردن، خودکار به ابزار قبلی برگرد",
+  straightOnly:"فقط افقی",straightTitle:"هایلایتر فقط خط افقی صاف بکشد",thickness:"ضخامت",
+  hlStraightOn:"هایلایتر فقط خط افقی صاف می‌کشه",hlStraightOff:"هایلایتر آزاد شد",
+  strokesCount:"{n} نوشته",copiedDrag:"کپی شد؛ بکشش هرجا می‌خوای",
+  selectionDeleted:"انتخاب‌شده‌ها حذف شدن؛ با «برگردان» برمی‌گردن",
+  unbookmarkPageN:"برداشتن مارک صفحهٔ {n}",bookmarkPageN:"مارک کردن صفحهٔ {n}",
+  addPageAfter:"افزودن صفحهٔ خالی بعد از این صفحه",
+  palmGuard:"رد کف دست: {state}",on:"روشن",off:"خاموش",
+  clearPageAnnotations:"پاک کردن حاشیه‌های این صفحه",
+  palmOnToast:"رد کف دست روشن شد؛ کف دستت خط رو قطع نمی‌کنه",
+  palmOffToast:"رد کف دست خاموش شد؛ رفتار لمسی معمولی برگشت",
+  annotationsCleared:"حاشیه‌های این صفحه پاک شد؛ با «برگردان» برمی‌گرده",
+  selectedCount:"{n} نوشته انتخاب شد؛ بکشش تا جابه‌جا بشه",
+  nothingSelected:"چیزی انتخاب نشد؛ دور نوشته‌ها حلقه بکش",
+  exporting:"در حال آماده‌کردن خروجی…",
+  exportLibFailed:"ابزار خروجی لود نشد؛ یه بار با اینترنت برنامه رو باز کن",
+  annotatedSuffix:"حاشیه‌نویسی",exportDownloaded:"خروجی دانلود شد",
+  exportPassword:"این PDF رمز داره و خروجی گرفته نمی‌شه",
+  exportFailed:"خروجی گرفته نشد؛ دوباره تلاش کن",
+  installedToast:"PDF Notes نصب شد؛ از آیکن خودش بازش کن",
+  installHintButton:"دکمهٔ «نصب برنامه» رو بزن تا با آیکن خودش نصب بشه",
+  installHintIos:"از دکمهٔ اشتراک‌گذاری (Share) گزینهٔ Add to Home Screen رو بزن",
+  installHintAndroid:"از منوی مرورگر (⋮) گزینهٔ «نصب برنامه» یا «افزودن به صفحهٔ اصلی» رو بزن",
+  installHintDesktop:"از آیکن نصب توی نوار آدرس مرورگر، یا از منوی مرورگر گزینهٔ «نصب PDF Notes» رو بزن",
+  offlineWiped:"فایل‌هایی که قبلاً اینجا بودن از حافظهٔ مرورگر پاک شدن. اگه فایل پشتیبان داری از «بازیابی پشتیبان» برگردونشون؛ و برای اینکه دوباره پیش نیاد، برنامه رو از لینک مستقیمش باز کن، میان‌بر قدیمی رو حذف کن و از همین صفحه دوباره نصبش کن: {hint}.",
+  offlineEmbedded:"این نما داخل یه صفحهٔ دیگه باز شده؛ اینجا فایل‌ها بعد از بستن پاک می‌شن و آفلاین هم کار نمی‌کنه. برنامه رو از لینک مستقیمش توی مرورگر دستگاهت باز کن و از همون‌جا نصبش کن یا به صفحهٔ اصلی اضافه‌اش کن.",
+  offlineNow:"آفلاین هستی و برنامه باز شده — نوشتن، ذخیره و خروجی روی همین دستگاه کار می‌کنه.",
+  offlineFailed:"آفلاین روی این آدرس فعال نشد. برنامه رو از لینک مستقیمش توی مرورگر دستگاهت (مثل کروم، سافاری یا اج) باز کن، میان‌بر قدیمی رو حذف کن و از همین صفحه دوباره نصبش کن: {hint}؛ بعد یه بار با اینترنت از آیکن تازه بازش کن.",
+  offlineReadyStandalone:"آفلاین آماده‌ست و از برنامهٔ نصب‌شده باز شدی. فایل‌ها و نوشته‌ها همین‌جا می‌مونن؛ همیشه از همین آیکن باز کن. هر چند وقت یه بار هم از کتابخانه پشتیبان بگیر.",
+  offlineReadyIos:"آفلاین آماده‌ست، ولی الان داخل مرورگری، نه از آیکن برنامه. اگه آیکن قدیمی داری اول حذفش کن، بعد {hint} و بعدش همیشه از آیکن تازه باز کن؛ کتابخانهٔ مرورگر و آیکن جدا هستن.",
+  offlineReadyBrowser:"آفلاین آماده‌ست و الان داخل مرورگری. برای اینکه مثل یه برنامهٔ جدا با آیکن خودش باز بشه، {hint}؛ فایل‌ها و نوشته‌هات همین‌جا می‌مونن.",
+  offlinePreparing:"در حال آماده‌سازی برای آفلاین… یه بار با اینترنت همین صفحه رو باز نگه دار تا آماده بشه؛ بعدش برای باز شدن و نوشتن اینترنت لازم نیست.",
+  offlineToast:"اینترنت قطع شد؛ نوشتن و ذخیره روی دستگاه ادامه داره",
+  updateReadyToast:"نسخهٔ تازهٔ برنامه آماده‌ست؛ دفعهٔ بعد که بازش کنی اعمال می‌شه",
+  langMenu:"زبان: English"
+},
+en:{
+  notes:"Notes",blankNotebook:"Blank notebook",addPdf:"Add PDF",installApp:"Install app",
+  categories:"Categories",searchPlaceholder:"Search notes…",
+  noNotesYet:"No notes yet",noNotesText:"Create a blank notebook or add a PDF.",
+  choosePdf:"Choose PDF",backup:"Back up",restoreBackup:"Restore backup",
+  changelog:"What's new",about:"About",
+  creditMainHtml:'<b>PDF Notes</b> — made by <b>Ar_8</b> with help from <b>Muse</b>',
+  creditTextHtml:'© <b>Ar_8</b> — personal use of the published version is free; republishing, selling, or publishing a modified version without Ar_8\u2019s permission is not allowed.',
+  aboutTerms:"About & terms of use",changelogVersions:"Version history",
+  backLibrary:"Back to library",library:"Library",allPagesGo:"All pages & go to page",
+  bookmarkPage:"Bookmark this page",unbookmarkPage:"Remove this page's bookmark",
+  zoomOut:"Zoom out",zoomIn:"Zoom in",fitWidth:"Fit to screen width",
+  exportPdf:"Export PDF",exportPdfTitle:"Export PDF with annotations",export:"Export",
+  hint:"Write with the pen; hold at the end of a line or shape to tidy it; your palm is ignored",
+  selectionActions:"Selection actions",copy:"Copy",delete:"Delete",cancelSelection:"Cancel selection",
+  prevPage:"Previous page",nextPage:"Next page",pen:"Pen",highlighter:"Highlighter",
+  lasso:"Select writing (Lasso)",lassoTitle:"Select writing",eraser:"Eraser",
+  scrollPage:"Scroll page",scratchAdd:"Add a scratch sheet",scratchTitle:"Scratch sheet",
+  scratchDelete:"Delete sheet",scratchAdded:"Scratch sheet added — write on it, drag its top bar to move it",
+  scratchDeleted:"Sheet deleted; Undo brings it back",
+  undo:"Undo",redo:"Redo",moreOptions:"More options",more:"More",
+  pages:"Pages",close:"Close",pageNumber:"Page number",go:"Go",showPages:"Show pages",
+  allPages:"All pages",markedPages:"Bookmarked",addBlankPageBtn:"+ Add blank page",
+  dropPdf:"Drop the PDF here",preparing:"Preparing…",
+  bytes:"bytes",kb:"KB",mb:"MB",today:"Today",yesterday:"Yesterday",
+  storageUnavailable:"Device storage is unavailable",
+  allNotes:"All notes",notebooks:"Notebooks",pdfFiles:"PDF files",markedOnes:"Bookmarked",
+  myGroups:"My groups",newGroup:"New group",groupNamePlaceholder:"Group name, e.g. Math",
+  cancel:"Cancel",createGroup:"Create group",groupCreated:"Group \u201C{name}\u201D created",
+  docMovedToGroup:"\u201C{name}\u201D moved to \u201C{group}\u201D",docRemovedGroup:"\u201C{name}\u201D removed from its group",
+  groupOfDoc:"Group for \u201C{name}\u201D",noGroup:"No group",newGroupEllipsis:"New group…",
+  renameGroup:"Rename group",save:"Save",groupRenamed:"Group renamed",
+  deleteGroupQ:"Delete group \u201C{name}\u201D?",
+  deleteGroupText:"The group is deleted; its notes stay and become ungrouped.",
+  deleteGroup:"Delete group",groupDeleted:"Group deleted",
+  fileNotSaved:"Its file wasn't saved; delete it and add it again",
+  annotatedPages:"{n} annotated pages",markedPagesCount:"{n} bookmarked pages",
+  notebookKind:"Notebook",optionsOf:"Options for {name}",librarySize:"Library size: {size}",
+  noGroupSection:"Ungrouped",searchResults:"Search results",notesCount:"{n} notes",pagesCount:"{n} pages",pagesCountOne:"{n} page",annotatedPagesOne:"{n} annotated page",markedPagesCountOne:"{n} bookmarked page",notesCountOne:"{n} note",
+  noResultsSearch:"Nothing found with that name.",
+  noNotebookYet:"No notebooks yet; start with the \u201CBlank notebook\u201D button.",
+  noMarkedYet:"No note has bookmarked pages yet.",nothingHere:"Nothing here yet.",
+  exportAnnotated:"Export PDF with annotations",moveToGroup:"Move to group…",rename:"Rename",
+  deleteFromLibrary:"Delete from library",renameTitle:"Rename",nameSaved:"Name changed",
+  deleteDocQ:"Delete \u201C{name}\u201D?",
+  deleteDocText:"The file and all its annotations are removed from this device, with no way back.",
+  deleted:"Deleted",untitled:"Untitled",
+  changelogTitle:"What's new",
+  changelogIntro:"Version 1.0 is the official GitHub Pages release; earlier steps are numbered 0.x.",
+  version:"Version {v}",currentVersion:"Current version",closeBtn:"Close",
+  aboutTitleHtml:'About <span dir="ltr">PDF Notes</span>',
+  madeByHtml:'Made by <b>Ar_8</b> with help from <b>Muse</b>',
+  rightsHtml:'© <b>Ar_8</b> — all rights to this app are reserved by <b>Ar_8</b>.',
+  aboutVersion:"Version {v} — your files and writing stay only on your device, and the app works offline.",
+  termsHtml:'<b>Terms of use:</b> personal use of the published version is free. Republishing, selling, removing the maker\u2019s name, or publishing a modified version without Ar_8\u2019s permission is not allowed. Third-party libraries used (<span dir="ltr">pdf.js</span> and <span dir="ltr">pdf-lib</span>) remain under their own licences.',
+  choosePdfFile:"Choose a PDF file",
+  pdfLibNotLoaded:"The PDF library didn't load; refresh the page once with internet",
+  addingFiles:"Adding files…",addingFile:"Adding file…",
+  fileAdded:"File added",filesAdded:"{n} files added",
+  errPassword:"\u201C{name}\u201D is password-protected and can't be opened",
+  errNotPdf:"\u201C{name}\u201D is not a PDF file",
+  errQuota:"Not enough device storage for \u201C{name}\u201D",
+  errSave:"\u201C{name}\u201D wasn't saved on the device; try again",
+  errRead:"\u201C{name}\u201D couldn't be read",
+  paperWhite:"White",paperBlack:"Black",paperYellow:"Yellow",
+  paperPlain:"Plain",paperLined:"Lined",paperGrid:"Grid",
+  paperColor:"Paper colour",paperShape:"Paper style",
+  creatingNotebook:"Creating notebook…",newNotebook:"New notebook",
+  darkPaperHint:"For black paper, pick a light pen colour from the colour slots",
+  notebookFailed:"The notebook wasn't created; check device storage and try again",
+  createNotebook:"Create notebook",addBlankPageTitle:"Add a blank page",
+  addPageText:"Choose the new page's colour and style; it goes after page {page}.",
+  addPage:"Add page",addingPage:"Adding page…",
+  pageAdded:"Page {n} added",
+  pageAddedDark:"Page {n} added; pick a light pen colour for black paper",
+  pageAddFailed:"The page wasn't added; try again",
+  libraryEmptyBackup:"The library is empty; nothing to back up",
+  makingBackup:"Making the backup file…",
+  backupDownloaded:"Backup downloaded; keep it somewhere safe",
+  backupFailed:"Backup failed; check device storage and try again",
+  notBackup:"This is not a PDF Notes backup file",restoringBackup:"Restoring backup…",
+  restoredSuffix:" (restored)",restoredCount:"{n} files restored from backup",
+  restoreNone:"Nothing was restored; check the file",
+  opening:"Opening…",pdfLibFailedOpen:"The PDF library didn't load; refresh the page",
+  blobLost:"This file was saved incompletely in an older version and can't be read; delete it and add it again",
+  fileMissing:"This card's file isn't on the device; delete it and add it again",
+  passwordPdf:"This PDF is password-protected and can't be opened",
+  openFailed:"The file didn't open; tap it again",
+  saveFailedSpace:"The latest writing wasn't saved; check device storage",
+  saving:"Saving…",saved:"Saved",saveFailed:"Couldn't save; check device storage",
+  bookmarkedPage:"Page {n} bookmarked",unbookmarkedPage:"Bookmark removed from page {n}",
+  pageOf:"Page {page} of {total}",ofTotal:"of {total}",
+  pageAria:"Page {n}",pageAriaMarked:"Page {n}, bookmarked",
+  noMarkedPagesHtml:"No pages bookmarked yet.<br/>On an important page, tap the bookmark button at the top to find it here.",
+  pageRange:"Page number must be between {from} and {to}",
+  slotsAria:"Five colour slots",slotAria:"Colour slot {n}; hold or tap again to change its colour",
+  slotTitle:"Hold or tap again to change this slot's colour",
+  editSlotColor:"Change the selected slot's colour",
+  chooseSlotColor:"Choose a colour for slot {n}",
+  slotColorSavedHint:"This colour is saved for the slot and stays for next time.",
+  slotSaved:"Colour for slot {n} saved",
+  lassoHint:"Draw a dashed loop around writing to select it",
+  eraserSize:"Eraser size",eraserAuto:"Auto-deselect",
+  eraserAutoTitle:"After erasing, automatically return to the previous tool",
+  straightOnly:"Horizontal only",straightTitle:"Highlighter draws only straight horizontal lines",
+  thickness:"Thickness",
+  hlStraightOn:"Highlighter now draws only straight horizontal lines",
+  hlStraightOff:"Highlighter is free again",
+  strokesCount:"{n} strokes",copiedDrag:"Copied; drag it wherever you like",
+  selectionDeleted:"Selection deleted; Undo brings it back",
+  unbookmarkPageN:"Remove bookmark from page {n}",bookmarkPageN:"Bookmark page {n}",
+  addPageAfter:"Add a blank page after this page",
+  palmGuard:"Palm rejection: {state}",on:"On",off:"Off",
+  clearPageAnnotations:"Clear this page's annotations",
+  palmOnToast:"Palm rejection on; your palm won't break the line",
+  palmOffToast:"Palm rejection off; normal touch behaviour is back",
+  annotationsCleared:"This page's annotations cleared; Undo brings them back",
+  selectedCount:"{n} strokes selected; drag to move them",
+  nothingSelected:"Nothing selected; draw a loop around writing",
+  exporting:"Preparing export…",
+  exportLibFailed:"The export tool didn't load; open the app once with internet",
+  annotatedSuffix:"annotated",exportDownloaded:"Export downloaded",
+  exportPassword:"This PDF is password-protected and can't be exported",
+  exportFailed:"Export failed; try again",
+  installedToast:"PDF Notes installed; open it from its icon",
+  installHintButton:"tap the \u201CInstall app\u201D button to install it with its own icon",
+  installHintIos:"tap Share, then Add to Home Screen",
+  installHintAndroid:"from the browser menu (⋮) tap \u201CInstall app\u201D or \u201CAdd to Home screen\u201D",
+  installHintDesktop:"use the install icon in the browser address bar, or \u201CInstall PDF Notes\u201D in the browser menu",
+  offlineWiped:"Files that were here before were cleared from browser storage. If you have a backup file, restore it with \u201CRestore backup\u201D; to stop it happening again, open the app from its direct link, delete the old shortcut, and install it again from this page: {hint}.",
+  offlineEmbedded:"This view is embedded in another page; here files are cleared when you close it and offline doesn't work. Open the app from its direct link in your device browser and install it or add it to your home screen from there.",
+  offlineNow:"You're offline and the app opened — writing, saving, and export work on this device.",
+  offlineFailed:"Offline couldn't be enabled at this address. Open the app from its direct link in your device browser (such as Chrome, Safari, or Edge), delete the old shortcut, and install it again from this page: {hint}; then open it once with internet from the new icon.",
+  offlineReadyStandalone:"Offline is ready and you opened the installed app. Files and writing stay here; always open it from this icon. Back up from the library every so often.",
+  offlineReadyIos:"Offline is ready, but you're in the browser, not the app icon. If you have an old icon, delete it first, then {hint}, and always open from the new icon after that; the browser library and the icon are separate.",
+  offlineReadyBrowser:"Offline is ready and you're in the browser. To open it like a separate app with its own icon, {hint}; your files and writing stay here.",
+  offlinePreparing:"Preparing for offline… keep this page open once with internet until it's ready; after that, opening and writing need no internet.",
+  offlineToast:"Internet disconnected; writing and saving on the device continue",
+  updateReadyToast:"A fresh version of the app is ready; it applies next time you open it",
+  langMenu:"Language: فارسی"
+}};
+let LANG="fa";
+try{const savedLang=localStorage.getItem("pdf-notes-lang");if(savedLang==="en"||savedLang==="fa")LANG=savedLang;}catch(e){}
+function t(key,vars){
+  let str=(I18N[LANG]&&I18N[LANG][key])||I18N.fa[key]||key;
+  if(vars)for(const k of Object.keys(vars))str=str.split("{"+k+"}").join(String(vars[k]));
+  return str;
+}
+function applyLanguage(lang,opts){
+  LANG=lang==="en"?"en":"fa";
+  const en=LANG==="en";
+  document.documentElement.lang=LANG;
+  document.documentElement.dir=en?"ltr":"rtl";
+  const setText=(id,key)=>{const el=document.getElementById(id);if(el)el.textContent=t(key);};
+  const setHtml=(id,key)=>{const el=document.getElementById(id);if(el)el.innerHTML=t(key);};
+  const setAttr=(id,attr,key)=>{const el=document.getElementById(id);if(el)el.setAttribute(attr,t(key));};
+  const setTitle=(id,key)=>{const el=document.getElementById(id);if(el)el.title=t(key);};
+  setText("libTitle","notes");setText("blankBtnText","blankNotebook");
+  setText("emptyBlankBtn","blankNotebook");setText("addBtnText","addPdf");
+  setText("installBtn","installApp");setText("emptyTitle","noNotesYet");
+  setText("emptyText","noNotesText");setText("emptyAddText","choosePdf");
+  setText("backupBtn","backup");setText("restoreBtn","restoreBackup");
+  setText("changelogBtn","changelog");setText("aboutBtn","about");
+  setHtml("creditMain","creditMainHtml");setHtml("creditText","creditTextHtml");
+  setText("aboutBtn2","aboutTerms");setText("changelogBtn2","changelogVersions");
+  setAttr("catBar","aria-label","categories");
+  setAttr("searchInput","placeholder","searchPlaceholder");
+  setAttr("backBtn","aria-label","backLibrary");setTitle("backBtn","library");
+  setAttr("pageLabel","aria-label","allPagesGo");setTitle("pageLabel","allPagesGo");
+  setAttr("bookmarkBtn","aria-label","bookmarkPage");setTitle("bookmarkBtn","bookmarkPage");
+  setAttr("zoomOutBtn","aria-label","zoomOut");setTitle("zoomOutBtn","zoomOut");
+  setAttr("zoomInBtn","aria-label","zoomIn");setTitle("zoomInBtn","zoomIn");
+  setAttr("fitBtn","aria-label","fitWidth");setTitle("fitBtn","fitWidth");
+  setAttr("exportBtn","aria-label","exportPdf");setTitle("exportBtn","exportPdfTitle");
+  setText("exportBtnText","export");setText("hintChip","hint");
+  setAttr("selActions","aria-label","selectionActions");
+  setText("selCopyText","copy");setText("selDeleteText","delete");
+  setAttr("selClose","aria-label","cancelSelection");
+  setAttr("prevPageBtn","aria-label","prevPage");
+  setAttr("nextPageBtn","aria-label","nextPage");
+  document.querySelectorAll(".tool-btn[data-tool]").forEach(b=>{
+    const key={pen:"pen",hl:"highlighter",lasso:"lasso",eraser:"eraser",hand:"scrollPage"}[b.dataset.tool];
+    if(key){b.setAttribute("aria-label",t(key));
+      b.title=b.dataset.tool==="lasso"?t("lassoTitle"):t(key);}
+  });
+  setAttr("scratchBtn","aria-label","scratchAdd");setTitle("scratchBtn","scratchTitle");
+  setAttr("undoBtn","aria-label","undo");setTitle("undoBtn","undo");
+  setAttr("redoBtn","aria-label","redo");setTitle("redoBtn","redo");
+  setAttr("moreBtn","aria-label","moreOptions");setTitle("moreBtn","more");
+  setAttr("drawer","aria-label","allPages");setText("drawerTitle","pages");
+  setAttr("drawerClose","aria-label","close");
+  setAttr("jumpInput","aria-label","pageNumber");
+  setAttr("jumpInput","placeholder","pageNumber");
+  setText("jumpGoBtn","go");
+  const tabs=document.querySelector(".drawer-tabs");
+  if(tabs)tabs.setAttribute("aria-label",t("showPages"));
+  setText("drawerTabAllText","allPages");setText("drawerTabMarksText","markedPages");
+  setText("drawerAddPage","addBlankPageBtn");setText("dropHint","dropPdf");
+  setText("busyText","preparing");
+  const faBtn=document.getElementById("langFaBtn"),enBtn=document.getElementById("langEnBtn");
+  if(faBtn){faBtn.classList.toggle("on",!en);faBtn.setAttribute("aria-pressed",!en?"true":"false");}
+  if(enBtn){enBtn.classList.toggle("on",en);enBtn.setAttribute("aria-pressed",en?"true":"false");}
+  if(typeof toolState!=="undefined")toolState.lang=LANG;
+  if(!opts||opts.save!==false){
+    try{localStorage.setItem("pdf-notes-lang",LANG);}catch(e){}
+    if(typeof saveSettings==="function")saveSettings();
+  }
+  if(typeof renderLibrary==="function"&&typeof S!=="undefined")renderLibrary();
+  if(typeof updateOfflineUI==="function")updateOfflineUI();
+  if(typeof S!=="undefined"&&S.cur){
+    S.cur._label=undefined;S.cur._bmShown=undefined;S.cur._selCnt=undefined;S.cur._zp=undefined;
+    if(typeof updatePageUI==="function")updatePageUI();
+    if(typeof applyTransform==="function")applyTransform();
+    if(typeof buildContextBar==="function")buildContextBar();
+    if(typeof renderSelection==="function")renderSelection();
+    if(typeof syncAllScratch==="function")syncAllScratch();
+  }
+}
+/* عدد و شمارهٔ نسخه با رقم‌های همان زبان رابط */
+const faNum=n=>Number(n).toLocaleString(LANG==="en"?"en-US":"fa-IR");
+const faVer=v=>String(v).split(".").map(x=>faNum(+x)).join(LANG==="en"?".":"٫");
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,9);
 function fmtSize(b){
-  if(b<1024)return faNum(b)+" بایت";
-  if(b<1024*1024)return faNum(Math.round(b/1024))+" کیلوبایت";
-  return (b/1048576).toLocaleString("fa-IR",{maximumFractionDigits:1})+" مگابایت";
+  if(b<1024)return faNum(b)+" "+t("bytes");
+  if(b<1024*1024)return faNum(Math.round(b/1024))+" "+t("kb");
+  return (b/1048576).toLocaleString(LANG==="en"?"en-US":"fa-IR",{maximumFractionDigits:1})+" "+t("mb");
 }
 function fmtWhen(ts){
   const d=new Date(ts),now=new Date();
   const day=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime();
   const diff=Math.round((day(now)-day(d))/86400000);
-  if(diff===0)return"امروز";
-  if(diff===1)return"دیروز";
-  return new Intl.DateTimeFormat("fa-IR",{day:"numeric",month:"long",year:diff>300?"numeric":undefined}).format(d);
+  if(diff===0)return t("today");
+  if(diff===1)return t("yesterday");
+  return new Intl.DateTimeFormat(LANG==="en"?"en-GB":"fa-IR",{day:"numeric",month:"long",year:diff>300?"numeric":undefined}).format(d);
 }
 let toastTimer=null;
 function toast(msg,ms){
@@ -1045,16 +1478,16 @@ async function fileBytes(fileRec){
 /* ================= State ================= */
 /* ۱۶ رنگ اصلی برای قلم و ۱۶ رنگ روشن برای هایلایتر */
 const PEN_COLORS=[
-  {c:"#1c1c1e",n:"مشکی"},{c:"#8e8e93",n:"خاکستری"},{c:"#ffffff",n:"سفید"},{c:"#e8321e",n:"قرمز"},
-  {c:"#f26d00",n:"نارنجی"},{c:"#f5b800",n:"زرد"},{c:"#34c759",n:"سبز روشن"},{c:"#0a7d4f",n:"سبز"},
-  {c:"#00a8a8",n:"فیروزه‌ای"},{c:"#32ade6",n:"آبی آسمانی"},{c:"#0a5cff",n:"آبی"},{c:"#243b8f",n:"سرمه‌ای"},
-  {c:"#8e2de2",n:"بنفش"},{c:"#ff2d92",n:"صورتی"},{c:"#8b5a2b",n:"قهوه‌ای"},{c:"#9b1b30",n:"زرشکی"}
+  {c:"#1c1c1e",n:"مشکی",e:"Black"},{c:"#8e8e93",n:"خاکستری",e:"Grey"},{c:"#ffffff",n:"سفید",e:"White"},{c:"#e8321e",n:"قرمز",e:"Red"},
+  {c:"#f26d00",n:"نارنجی",e:"Orange"},{c:"#f5b800",n:"زرد",e:"Yellow"},{c:"#34c759",n:"سبز روشن",e:"Light green"},{c:"#0a7d4f",n:"سبز",e:"Green"},
+  {c:"#00a8a8",n:"فیروزه‌ای",e:"Turquoise"},{c:"#32ade6",n:"آبی آسمانی",e:"Sky blue"},{c:"#0a5cff",n:"آبی",e:"Blue"},{c:"#243b8f",n:"سرمه‌ای",e:"Navy"},
+  {c:"#8e2de2",n:"بنفش",e:"Purple"},{c:"#ff2d92",n:"صورتی",e:"Pink"},{c:"#8b5a2b",n:"قهوه‌ای",e:"Brown"},{c:"#9b1b30",n:"زرشکی",e:"Burgundy"}
 ];
 const HL_COLORS=[
-  {c:"#ffd60a",n:"زرد"},{c:"#ffcf4d",n:"طلایی"},{c:"#ff9f0a",n:"نارنجی"},{c:"#ffb38a",n:"هلویی"},
-  {c:"#ff6b5e",n:"قرمز روشن"},{c:"#ff7ab8",n:"صورتی"},{c:"#ff5da2",n:"سرخابی"},{c:"#bf8fff",n:"بنفش روشن"},
-  {c:"#5e9bff",n:"آبی"},{c:"#64d2ff",n:"آبی آسمانی"},{c:"#40c8e0",n:"فیروزه‌ای"},{c:"#63e6be",n:"نعنایی"},
-  {c:"#30d158",n:"سبز"},{c:"#c6f542",n:"لیمویی"},{c:"#c7cbd1",n:"خاکستری روشن"},{c:"#d9b48a",n:"کرم"}
+  {c:"#ffd60a",n:"زرد",e:"Yellow"},{c:"#ffcf4d",n:"طلایی",e:"Gold"},{c:"#ff9f0a",n:"نارنجی",e:"Orange"},{c:"#ffb38a",n:"هلویی",e:"Peach"},
+  {c:"#ff6b5e",n:"قرمز روشن",e:"Light red"},{c:"#ff7ab8",n:"صورتی",e:"Pink"},{c:"#ff5da2",n:"سرخابی",e:"Magenta"},{c:"#bf8fff",n:"بنفش روشن",e:"Light purple"},
+  {c:"#5e9bff",n:"آبی",e:"Blue"},{c:"#64d2ff",n:"آبی آسمانی",e:"Sky blue"},{c:"#40c8e0",n:"فیروزه‌ای",e:"Turquoise"},{c:"#63e6be",n:"نعنایی",e:"Mint"},
+  {c:"#30d158",n:"سبز",e:"Green"},{c:"#c6f542",n:"لیمویی",e:"Lime"},{c:"#c7cbd1",n:"خاکستری روشن",e:"Light grey"},{c:"#d9b48a",n:"کرم",e:"Cream"}
 ];
 /* فقط ۵ خانهٔ رنگ برای هر ابزار؛ رنگ هر خانه از پالت ۱۶تایی بالا انتخاب
    و در IndexedDB ذخیره می‌شود تا بعد از بستن برنامه هم بماند. */
@@ -1066,7 +1499,7 @@ const toolState={
   tool:"pen",
   penSlots:DEFAULT_SLOTS.pen.slice(),penSlot:0,penColor:DEFAULT_SLOTS.pen[0],penWidth:2.4,
   hlSlots:DEFAULT_SLOTS.hl.slice(),hlSlot:0,hlColor:DEFAULT_SLOTS.hl[0],hlWidth:15,hlStraight:false,
-  eraserWidth:22,palmGuard:true
+  eraserWidth:22,palmGuard:true,eraserAuto:true,lastTool:"pen",lang:LANG
 };
 function syncSlotColors(){
   toolState.penSlot=clamp(toolState.penSlot|0,0,4);
@@ -1083,7 +1516,7 @@ function saveSettings(){
       penSlots:toolState.penSlots.slice(),penSlot:toolState.penSlot,penWidth:toolState.penWidth,
       hlSlots:toolState.hlSlots.slice(),hlSlot:toolState.hlSlot,hlWidth:toolState.hlWidth,
       hlStraight:toolState.hlStraight,eraserWidth:toolState.eraserWidth,
-      palmGuard:toolState.palmGuard
+      palmGuard:toolState.palmGuard,eraserAuto:toolState.eraserAuto,lang:toolState.lang
     }).catch(()=>{});
   },350);
 }
@@ -1102,8 +1535,10 @@ async function loadSettings(){
     if(Number.isFinite(s.eraserWidth))toolState.eraserWidth=clamp(s.eraserWidth,10,46);
     toolState.hlStraight=!!s.hlStraight;
     if(typeof s.palmGuard==="boolean")toolState.palmGuard=s.palmGuard;
+    if(typeof s.eraserAuto==="boolean")toolState.eraserAuto=s.eraserAuto;
     syncSlotColors();
-    if(S.cur)buildContextBar();
+    if((s.lang==="en"||s.lang==="fa")&&s.lang!==LANG)applyLanguage(s.lang,{save:false});
+    else if(S.cur)buildContextBar();
   }catch(e){/* پیش‌فرض‌ها می‌مانند */}
 }
 const S={docs:[],cur:null,hintShown:false,missingIds:new Set(),opening:false,closing:false,filter:"all",query:"",groups:[]};
@@ -1261,7 +1696,7 @@ async function loadLibrary(){
       try{if(!(await idbHas("files",d.id)))S.missingIds.add(d.id);}catch(e){}
     }));
   }
-  catch(e){S.docs=[];toast("حافظهٔ دستگاه در دسترس نیست");}
+  catch(e){S.docs=[];toast(t("storageUnavailable"));}
   renderLibrary();
 }
 /* دسته‌بندی صفحهٔ اول: فیلترهای ثابت (همه/جزوه‌ها/PDFها/مارک‌دارها)
@@ -1273,7 +1708,7 @@ const isBlank=d=>d.kind==="blank";
 function allGroups(){
   const set=new Set(S.groups);
   for(const d of S.docs){const g=groupOf(d);if(g)set.add(g);}
-  return[...set].sort((a,b)=>a.localeCompare(b,"fa"));
+  return[...set].sort((a,b)=>a.localeCompare(b,LANG==="en"?"en":"fa"));
 }
 async function saveGroups(){
   try{await idbPut("settings",{id:"library",groups:allGroups()});}catch(e){}
@@ -1290,22 +1725,22 @@ function renderCats(){
   const bar=$("#catBar");if(!bar)return;
   const docs=S.docs;
   const cats=[
-    {id:"all",name:"همهٔ یادداشت‌ها",icon:CAT_ICONS.all,count:docs.length},
-    {id:"blank",name:"جزوه‌ها",icon:CAT_ICONS.blank,count:docs.filter(isBlank).length},
-    {id:"pdf",name:"فایل‌های PDF",icon:CAT_ICONS.pdf,count:docs.filter(d=>!isBlank(d)).length},
-    {id:"marked",name:"مارک‌دارها",icon:CAT_ICONS.marked,count:docs.filter(d=>d.bookmarkCount>0).length}
+    {id:"all",name:t("allNotes"),icon:CAT_ICONS.all,count:docs.length},
+    {id:"blank",name:t("notebooks"),icon:CAT_ICONS.blank,count:docs.filter(isBlank).length},
+    {id:"pdf",name:t("pdfFiles"),icon:CAT_ICONS.pdf,count:docs.filter(d=>!isBlank(d)).length},
+    {id:"marked",name:t("markedOnes"),icon:CAT_ICONS.marked,count:docs.filter(d=>d.bookmarkCount>0).length}
   ];
   const groups=allGroups();
   if(S.filter.startsWith("group:")&&!groups.includes(S.filter.slice(6)))S.filter="all";
-  let html="<h2>دسته‌بندی‌ها</h2>";
+  let html="<h2>"+esc(t("categories"))+"</h2>";
   for(const c of cats)
     html+=`<button type="button" class="cat-btn${S.filter===c.id?" on":""}" data-filter="${c.id}">${c.icon}<span class="cat-name">${c.name}</span><span class="cat-count">${faNum(c.count)}</span></button>`;
-  html+='<div class="cats-sep"></div><h2>دسته‌های من</h2>';
+  html+='<div class="cats-sep"></div><h2>'+esc(t("myGroups"))+"</h2>";
   for(const g of groups){
     const id="group:"+g;
     html+=`<button type="button" class="cat-btn${S.filter===id?" on":""}" data-filter="${esc(id)}">${CAT_ICONS.group}<span class="cat-name">${esc(g)}</span><span class="cat-count">${faNum(docs.filter(d=>groupOf(d)===g).length)}</span></button>`;
   }
-  html+=`<button type="button" class="cat-btn new-cat" id="newGroupBtn">${CAT_ICONS.plus}<span class="cat-name">دستهٔ جدید</span></button>`;
+  html+=`<button type="button" class="cat-btn new-cat" id="newGroupBtn">${CAT_ICONS.plus}<span class="cat-name">${esc(t("newGroup"))}</span></button>`;
   bar.innerHTML=html;
   bar.querySelectorAll("[data-filter]").forEach(b=>
     b.addEventListener("click",()=>{S.filter=b.dataset.filter;renderLibrary();}));
@@ -1313,11 +1748,11 @@ function renderCats(){
   if(nb)nb.addEventListener("click",()=>openGroupModal(null));
 }
 function openGroupModal(assignDoc){
-  openModal(`<h2>دستهٔ جدید</h2>
-    <input type="text" id="groupInput" placeholder="اسم دسته، مثلاً ریاضی" maxlength="60" />
+  openModal(`<h2>${esc(t("newGroup"))}</h2>
+    <input type="text" id="groupInput" placeholder="${esc(t("groupNamePlaceholder"))}" maxlength="60" />
     <div class="modal-actions">
-      <button class="btn-ghost" id="groupCancel">انصراف</button>
-      <button class="btn-primary" style="flex:1;justify-content:center" id="groupSave">ساختن دسته</button>
+      <button class="btn-ghost" id="groupCancel">${esc(t("cancel"))}</button>
+      <button class="btn-primary" style="flex:1;justify-content:center" id="groupSave">${esc(t("createGroup"))}</button>
     </div>`);
   const inp=$("#groupInput");inp.focus();
   $("#groupCancel").onclick=closeModal;
@@ -1328,7 +1763,7 @@ function openGroupModal(assignDoc){
     closeModal();
     if(assignDoc)await setDocGroup(assignDoc,name);
     else{S.filter="group:"+name;renderLibrary();}
-    toast("دستهٔ «"+name+"» ساخته شد");
+    toast(t("groupCreated",{name}));
   };
   $("#groupSave").onclick=save;
   inp.addEventListener("keydown",e=>{if(e.key==="Enter")save();});
@@ -1337,14 +1772,14 @@ async function setDocGroup(d,group){
   d.group=group||"";
   await idbPut("meta",d);
   renderLibrary();
-  toast(group?"«"+d.name+"» رفت توی دستهٔ «"+group+"»":"«"+d.name+"» از دسته دراومد");
+  toast(group?t("docMovedToGroup",{name:d.name,group}):t("docRemovedGroup",{name:d.name}));
 }
 function docGroupMenu(d){
   const groups=allGroups(),cur=groupOf(d);
-  openModal(`<h2>دستهٔ «${esc(d.name)}»</h2><div class="sheet-actions">
-    <button id="gNone">${CAT_ICONS.all}بدون دسته${cur?"":" ✓"}</button>
+  openModal(`<h2>${esc(t("groupOfDoc",{name:d.name}))}</h2><div class="sheet-actions">
+    <button id="gNone">${CAT_ICONS.all}${esc(t("noGroup"))}${cur?"":" ✓"}</button>
     ${groups.map((g,i)=>`<button data-group="${i}">${CAT_ICONS.group}${esc(g)}${g===cur?" ✓":""}</button>`).join("")}
-    <button id="gNew">${CAT_ICONS.plus}دستهٔ جدید…</button>
+    <button id="gNew">${CAT_ICONS.plus}${esc(t("newGroupEllipsis"))}</button>
   </div>`);
   $("#gNone").onclick=()=>{closeModal();setDocGroup(d,"");};
   document.querySelectorAll("[data-group]").forEach(b=>
@@ -1352,11 +1787,11 @@ function docGroupMenu(d){
   $("#gNew").onclick=()=>openGroupModal(d);
 }
 async function renameGroup(oldName){
-  openModal(`<h2>تغییر نام دسته</h2>
+  openModal(`<h2>${esc(t("renameGroup"))}</h2>
     <input type="text" id="groupRenameInput" value="${esc(oldName)}" maxlength="60" />
     <div class="modal-actions">
-      <button class="btn-ghost" id="grCancel">انصراف</button>
-      <button class="btn-primary" style="flex:1;justify-content:center" id="grSave">ذخیره</button>
+      <button class="btn-ghost" id="grCancel">${esc(t("cancel"))}</button>
+      <button class="btn-primary" style="flex:1;justify-content:center" id="grSave">${esc(t("save"))}</button>
     </div>`);
   const inp=$("#groupRenameInput");inp.focus();inp.select();
   $("#grCancel").onclick=closeModal;
@@ -1367,15 +1802,15 @@ async function renameGroup(oldName){
     for(const d of S.docs)if(groupOf(d)===oldName){d.group=name;await idbPut("meta",d);}
     await saveGroups();
     S.filter="group:"+name;
-    closeModal();renderLibrary();toast("اسم دسته عوض شد");
+    closeModal();renderLibrary();toast(t("groupRenamed"));
   };
 }
 async function deleteGroup(name){
-  openModal(`<h2>دستهٔ «${esc(name)}» حذف بشه؟</h2>
-    <p>خود دسته حذف می‌شه؛ یادداشت‌هاش پاک نمی‌شن و بدون دسته می‌مونن.</p>
+  openModal(`<h2>${esc(t("deleteGroupQ",{name}))}</h2>
+    <p>${esc(t("deleteGroupText"))}</p>
     <div class="modal-actions">
-      <button class="btn-ghost" id="gdCancel">انصراف</button>
-      <button class="btn-danger" id="gdYes">حذف دسته</button>
+      <button class="btn-ghost" id="gdCancel">${esc(t("cancel"))}</button>
+      <button class="btn-danger" id="gdYes">${esc(t("deleteGroup"))}</button>
     </div>`);
   $("#gdCancel").onclick=closeModal;
   $("#gdYes").onclick=async()=>{
@@ -1383,30 +1818,30 @@ async function deleteGroup(name){
     for(const d of S.docs)if(groupOf(d)===name){d.group="";await idbPut("meta",d);}
     await saveGroups();
     S.filter="all";
-    closeModal();renderLibrary();toast("دسته حذف شد");
+    closeModal();renderLibrary();toast(t("groupDeleted"));
   };
 }
 function makeCard(d){
   const card=document.createElement("button");
   card.className="card glass";card.type="button";
   const ann=S.missingIds.has(d.id)
-    ?`<span>•</span><span style="color:var(--danger);font-weight:700">فایلش ذخیره نشده؛ حذفش کن و دوباره اضافه کن</span>`
-    :d.annotatedPages?`<span>•</span><span>${faNum(d.annotatedPages)} صفحهٔ نوشته‌شده</span>`:"";
+    ?`<span>•</span><span style="color:var(--danger);font-weight:700">${esc(t("fileNotSaved"))}</span>`
+    :d.annotatedPages?`<span>•</span><span>${esc(t(d.annotatedPages===1?"annotatedPagesOne":"annotatedPages",{n:faNum(d.annotatedPages)}))}</span>`:"";
   const bm=!S.missingIds.has(d.id)&&d.bookmarkCount
-    ?`<span>•</span><span class="bm-count"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M6 3.5h12V21l-6-4.2L6 21z"/></svg>${faNum(d.bookmarkCount)} صفحهٔ مارک‌شده</span>`:"";
+    ?`<span>•</span><span class="bm-count"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M6 3.5h12V21l-6-4.2L6 21z"/></svg>${esc(t(d.bookmarkCount===1?"markedPagesCountOne":"markedPagesCount",{n:faNum(d.bookmarkCount)}))}</span>`:"";
   const grp=groupOf(d)&&S.filter!=="group:"+groupOf(d)
     ?`<span>•</span><span class="card-group">${esc(groupOf(d))}</span>`:"";
   card.innerHTML=`
-    <span class="card-kind">${isBlank(d)?"جزوه":"PDF"}</span>
+    <span class="card-kind">${isBlank(d)?esc(t("notebookKind")):"PDF"}</span>
     <span class="thumb">${isSafeThumb(d.thumb)?`<img src="${d.thumb}" alt="" loading="lazy" decoding="async">`:
       `<svg class="ph" width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>`}
     </span>
     <span class="card-name">${esc(d.name)}</span>
-    <span class="card-meta"><span>${faNum(d.pageCount)} صفحه</span>${grp}${ann}${bm}<span>•</span><span>${fmtWhen(d.updatedAt)}</span></span>`;
+    <span class="card-meta"><span>${esc(t(d.pageCount===1?"pagesCountOne":"pagesCount",{n:faNum(d.pageCount)}))}</span>${grp}${ann}${bm}<span>•</span><span>${fmtWhen(d.updatedAt)}</span></span>`;
   card.addEventListener("click",()=>openDoc(d.id));
   const menu=document.createElement("span");
   menu.className="card-menu glass";menu.setAttribute("role","button");
-  menu.setAttribute("aria-label","گزینه‌های "+d.name);menu.tabIndex=0;
+  menu.setAttribute("aria-label",t("optionsOf",{name:d.name}));menu.tabIndex=0;
   menu.innerHTML=`<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg>`;
   const openMenu=e=>{e.stopPropagation();e.preventDefault();docMenu(d);};
   menu.addEventListener("click",openMenu);
@@ -1418,10 +1853,10 @@ function renderLibrary(){
   const docs=S.docs;
   renderCats();
   $("#emptyState").hidden=docs.length>0;
-  $("#libCount").textContent=docs.length?faNum(docs.length)+" یادداشت":"";
+  $("#libCount").textContent=docs.length?t(docs.length===1?"notesCountOne":"notesCount",{n:faNum(docs.length)}):"";
   if(docs.length){
     const total=docs.reduce((s,d)=>s+(d.size||0),0);
-    $("#libNote").textContent="حجم کتابخانه: "+fmtSize(total);
+    $("#libNote").textContent=t("librarySize",{size:fmtSize(total)});
   }else $("#libNote").textContent="";
   const norm=t=>String(t).toLowerCase().replace(/ي/g,"ی").replace(/ك/g,"ک").trim();
   const q=norm(S.query);
@@ -1443,25 +1878,25 @@ function renderLibrary(){
     if(groups.length){
       sections=groups.map(g=>({title:g,docs:shown.filter(d=>groupOf(d)===g)}));
       const rest=shown.filter(d=>!groupOf(d));
-      if(rest.length)sections.push({title:"بدون دسته",docs:rest});
+      if(rest.length)sections.push({title:t("noGroupSection"),docs:rest});
     }else if(shown.some(isBlank)&&shown.some(d=>!isBlank(d))){
       sections=[
-        {title:"جزوه‌ها",docs:shown.filter(isBlank)},
-        {title:"فایل‌های PDF",docs:shown.filter(d=>!isBlank(d))}
+        {title:t("notebooks"),docs:shown.filter(isBlank)},
+        {title:t("pdfFiles"),docs:shown.filter(d=>!isBlank(d))}
       ];
-    }else sections=[{title:"همهٔ یادداشت‌ها",docs:shown}];
+    }else sections=[{title:t("allNotes"),docs:shown}];
   }else{
-    const titles={blank:"جزوه‌ها",pdf:"فایل‌های PDF",marked:"مارک‌دارها"};
-    const title=q?"نتیجهٔ جست‌وجو"
+    const titles={blank:t("notebooks"),pdf:t("pdfFiles"),marked:t("markedOnes")};
+    const title=q?t("searchResults")
       :S.filter.startsWith("group:")?S.filter.slice(6)
-      :(titles[S.filter]||"همهٔ یادداشت‌ها");
+      :(titles[S.filter]||t("allNotes"));
     sections=[{title,docs:shown}];
   }
   if(S.filter.startsWith("group:")&&!q){
     const tools=document.createElement("div");
     tools.className="group-tools";
-    tools.innerHTML=`<button class="btn-soft glass" id="renameGroupBtn" type="button">تغییر نام دسته</button>
-      <button class="btn-soft glass" id="deleteGroupBtn" type="button" style="color:var(--danger)">حذف دسته</button>`;
+    tools.innerHTML=`<button class="btn-soft glass" id="renameGroupBtn" type="button">${esc(t("renameGroup"))}</button>
+      <button class="btn-soft glass" id="deleteGroupBtn" type="button" style="color:var(--danger)">${esc(t("deleteGroup"))}</button>`;
     wrap.appendChild(tools);
     const name=S.filter.slice(6);
     tools.querySelector("#renameGroupBtn").onclick=()=>renameGroup(name);
@@ -1470,10 +1905,10 @@ function renderLibrary(){
   if(!shown.length){
     const empty=document.createElement("div");
     empty.className="no-results glass";
-    empty.textContent=q?"چیزی با این اسم پیدا نشد."
-      :S.filter==="blank"?"هنوز جزوه‌ای نساختی؛ از دکمهٔ «جزوهٔ خالی» شروع کن."
-      :S.filter==="marked"?"هنوز یادداشتی صفحهٔ مارک‌شده نداره."
-      :"اینجا هنوز چیزی نیست.";
+    empty.textContent=q?t("noResultsSearch")
+      :S.filter==="blank"?t("noNotebookYet")
+      :S.filter==="marked"?t("noMarkedYet")
+      :t("nothingHere");
     wrap.appendChild(empty);
     return;
   }
@@ -1496,39 +1931,40 @@ const ICONS={
   clear:`<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/></svg>`,
   fit:`<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>`,
   bookmark:`<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h12V21l-6-4.2L6 21z"/></svg>`,
-  bookmarkFill:`<svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M6 3.5h12V21l-6-4.2L6 21z"/></svg>`
+  bookmarkFill:`<svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M6 3.5h12V21l-6-4.2L6 21z"/></svg>`,
+  lang:`<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg>`
 };
 function docMenu(d){
   openModal(`<h2>${esc(d.name)}</h2><div class="sheet-actions">
-    <button id="mExport">${ICONS.export}خروجی PDF با حاشیه‌نویسی</button>
-    <button id="mGroup">${CAT_ICONS.group}انتقال به دسته…</button>
-    <button id="mRename">${ICONS.rename}تغییر نام</button>
-    <button id="mDelete" class="danger">${ICONS.trash}حذف از کتابخانه</button>
+    <button id="mExport">${ICONS.export}${esc(t("exportAnnotated"))}</button>
+    <button id="mGroup">${CAT_ICONS.group}${esc(t("moveToGroup"))}</button>
+    <button id="mRename">${ICONS.rename}${esc(t("rename"))}</button>
+    <button id="mDelete" class="danger">${ICONS.trash}${esc(t("deleteFromLibrary"))}</button>
   </div>`);
   $("#mExport").onclick=()=>{closeModal();exportDoc(d.id);};
   $("#mGroup").onclick=()=>docGroupMenu(d);
   $("#mRename").onclick=()=>{
-    openModal(`<h2>تغییر نام</h2>
+    openModal(`<h2>${esc(t("renameTitle"))}</h2>
       <input type="text" id="renameInput" value="${esc(d.name)}" maxlength="120" />
       <div class="modal-actions">
-        <button class="btn-ghost" id="renameCancel">انصراف</button>
-        <button class="btn-primary" style="flex:1;justify-content:center" id="renameSave">ذخیره</button>
+        <button class="btn-ghost" id="renameCancel">${esc(t("cancel"))}</button>
+        <button class="btn-primary" style="flex:1;justify-content:center" id="renameSave">${esc(t("save"))}</button>
       </div>`);
     const inp=$("#renameInput");inp.focus();inp.select();
     $("#renameCancel").onclick=closeModal;
     const save=async()=>{
       const name=inp.value.trim();if(!name)return;
-      d.name=name;await idbPut("meta",d);closeModal();renderLibrary();toast("نام فایل عوض شد");
+      d.name=name;await idbPut("meta",d);closeModal();renderLibrary();toast(t("nameSaved"));
     };
     $("#renameSave").onclick=save;
     inp.addEventListener("keydown",e=>{if(e.key==="Enter")save();});
   };
   $("#mDelete").onclick=()=>{
-    openModal(`<h2>«${esc(d.name)}» حذف بشه؟</h2>
-      <p>فایل و همهٔ حاشیه‌نویسی‌هاش از روی این دستگاه پاک می‌شن و برگشتی نداره.</p>
+    openModal(`<h2>${esc(t("deleteDocQ",{name:d.name}))}</h2>
+      <p>${esc(t("deleteDocText"))}</p>
       <div class="modal-actions">
-        <button class="btn-ghost" id="delCancel">انصراف</button>
-        <button class="btn-danger" id="delYes">حذف</button>
+        <button class="btn-ghost" id="delCancel">${esc(t("cancel"))}</button>
+        <button class="btn-danger" id="delYes">${esc(t("delete"))}</button>
       </div>`);
     $("#delCancel").onclick=closeModal;
     $("#delYes").onclick=async()=>{
@@ -1537,7 +1973,7 @@ function docMenu(d){
         tx.objectStore("files").delete(d.id);
         tx.objectStore("notes").delete(d.id);
       });
-      closeModal();suppressWipeOnce=true;await loadLibrary();toast("حذف شد");
+      closeModal();suppressWipeOnce=true;await loadLibrary();toast(t("deleted"));
     };
   };
 }
@@ -1551,8 +1987,14 @@ function docMenu(d){
    CHANGELOG.md ریپازیتوری هم هست و با هر نسخه به‌روز می‌شود. شمارهٔ
    کش آفلاین (SHELL_CACHE) جدا از شمارهٔ نسخه است و فقط برای تازه‌شدن
    کش بالا می‌رود. */
-const APP_VERSION="1.7";
+const APP_VERSION="1.8";
 const CHANGELOG=[
+  {v:"1.8",title:"برگهٔ چرک‌نویس، نوارهای کوچک‌تر و زبان انگلیسی",items:[
+    "برگهٔ کوچک چرک‌نویس به هر صفحه اضافه می‌شود تا سؤال را رویش حل کنی و خود جزوه کثیف نشود: با قلم و هایلایتر رویش می‌نویسی، از نوار بالایش جابه‌جایش می‌کنی، از گوشه‌اش اندازه‌اش را عوض می‌کنی و با یک دکمه حذفش می‌کنی. برگه‌ها روی دستگاه و داخل پشتیبان ذخیره می‌شوند، ولی در خروجی PDF نمی‌آیند.",
+    "پاک‌کن بازگشت خودکار (auto-deselect) گرفت: بعد از پاک‌کردن، خودکار به ابزار قبلی برمی‌گردد؛ از پنل پاک‌کن می‌شود خاموشش کرد.",
+    "نوار ابزار بالا و پایین کوچک‌تر شدند و رنگ قلم‌ها، ضخامت و گزینه‌ها داخل همان پنل پایینی آمدند.",
+    "رابط برنامه دوزبانه شد، فارسی و انگلیسی، با دکمهٔ تغییر زبان در صفحهٔ اول و منوی «بیشتر» ویرایشگر؛ انتخابت ذخیره می‌شود و چیدمان بین راست‌چین و چپ‌چین جابه‌جا می‌شود."
+  ]},
   {v:"1.7",title:"کاغذ مشکی و زرد و مرتب‌شدن خط و شکل",items:[
     "شماره‌گذاری نسخه‌ها از نو شد: انتشار روی GitHub Pages نسخهٔ ۱٫۰ است و تغییرهای بعدش تا ۱٫۷ آمده‌اند؛ مراحل پیش از انتشار رسمی ۰٫۱ تا ۰٫۶ هستند.",
     "کاغذ مشکی و زرد اضافه و کاغذ نقطه‌ای حذف شد؛ رنگ کاغذ (سفید، مشکی یا زرد) و شکلش (ساده، خط‌دار یا شطرنجی) هنگام ساختن جزوه و افزودن صفحه انتخاب می‌شود.",
@@ -1620,16 +2062,91 @@ const CHANGELOG=[
     "ظاهر شیشه‌ای و ذخیرهٔ فایل‌ها و نوشته‌ها فقط روی دستگاه خود کاربر."
   ]}
 ];
+const CHANGELOG_EN=[
+  {v:"1.8",title:"Scratch sheet, smaller toolbars, and English",items:[
+    "A small scratch sheet can be added to any page to solve a question without dirtying the notebook: write on it with the pen and highlighter, drag its top bar to move it, resize it from the corner, and delete it with one tap. Sheets are saved on the device and in backups, but stay out of the exported PDF.",
+    "The eraser gained auto-deselect: after erasing, it automatically returns to the previous tool. It can be turned off in the eraser panel.",
+    "The top and bottom toolbars are smaller, and the pen colours, size, and options now live inside the single bottom panel.",
+    "The interface is now bilingual, Persian and English, with a language switch on the home screen and in the editor's More menu; the choice is saved and the layout flips between right-to-left and left-to-right."
+  ]},
+  {v:"1.7",title:"Black and yellow paper, tidied lines and shapes",items:[
+    "Version numbering restarted: the GitHub Pages release is version 1.0 and later changes reached 1.7; pre-release steps are 0.1 to 0.6.",
+    "Black and yellow paper added and dotted paper removed; paper colour (white, black, or yellow) and style (plain, lined, or grid) are chosen when creating a notebook and when adding a page.",
+    "The empty dark strip at the bottom of the iPad screen was fixed; the app now fills to the bottom edge of the display.",
+    "Holding the pen at the end of a line straightens it; quadrilaterals, circles/ellipses, and triangles are tidied by holding too, then resized by dragging the pen."
+  ]},
+  {v:"1.6",title:"New home screen and blank notebooks",items:[
+    "The home screen works like note-taking apps: categories (all, notebooks, PDF files, bookmarked), personal groups with create/rename/delete and moving notes between them, grouping, and search.",
+    "Blank notebooks from scratch: white, lined, grid, or dotted paper; blank pages can be added after the current page from the More menu and the pages drawer.",
+    "Feature-promotion text was removed from the home screen and the maker credit moved to the bottom.",
+    "Version history was added inside the app and in CHANGELOG.md."
+  ]},
+  {v:"1.5",title:"Maker credit and page bookmarks",items:[
+    "The credit \u201CMade by Ar_8 with help from Muse\u201D and the ownership and terms notice are shown in the app.",
+    "Important pages can be bookmarked, with a Bookmarked tab in the pages drawer and a count on the note card.",
+    "Bookmarks are saved on the device and kept in backup files."
+  ]},
+  {v:"1.4",title:"Smoothness",items:[
+    "Severe mobile lag, menu lag, and the multi-second black screen offline on computer were fixed.",
+    "Saving and the \u201CSaved\u201D indicator now happen only when something actually changes; scrolling and moving between pages no longer save.",
+    "Pages-drawer thumbnails are built lazily, one by one, so the menu doesn't stall."
+  ]},
+  {v:"1.3",title:"Every device and fit-to-width",items:[
+    "The app icon and name are consistent on every device: PDF Notes.",
+    "Install guidance is separate per device (iPhone/iPad, Android, and computer) and an Install app button was added.",
+    "\u201CFit to screen width\u201D is computed from that window's width; on a laptop the page grows close to both edges."
+  ]},
+  {v:"1.2",title:"Page number, eraser, and zoom quality",items:[
+    "Jump straight to a page by typing its number.",
+    "An eraser guide circle, exactly the size of the erased area.",
+    "Higher PDF and writing quality while zooming, without heavier memory use."
+  ]},
+  {v:"1.1",title:"Missing fonts and symbols",items:[
+    "Latin letters, decimal numbers, and maths symbols that were invisible in some files came back; pdf.js standard fonts and character maps are embedded in the app itself.",
+    "Render memory and the offline cache got lighter, so lag and the app being pushed out happen less."
+  ]},
+  {v:"1.0",title:"Official release on GitHub Pages",items:[
+    "The app moved to its own direct address so files persist and it opens offline; it no longer depends on a temporary link.",
+    "The file structure was fixed for direct hosting and subpaths, and every path became relative."
+  ]},
+  {v:"0.6",title:"Page-render stability",items:[
+    "Only pages near the view stay in memory and the rest are virtualised, so large files don't push the app out.",
+    "Image and canvas memory caps were set for heavy scanned PDFs."
+  ]},
+  {v:"0.5",title:"Offline and installing the app",items:[
+    "A service worker and manifest were added so the app installs like a separate app with its own icon and opens offline.",
+    "Offline-status and install guidance appeared on the home screen."
+  ]},
+  {v:"0.4",title:"Palm rejection",items:[
+    "For a capacitive stylus that looks like a finger, palm rejection was added so resting your hand doesn't break the line.",
+    "It can be turned on and off from the More menu."
+  ]},
+  {v:"0.3",title:"Library backup",items:[
+    "Back up all files and writing into one file and restore it on any device.",
+    "If browser storage was cleared, the app says so plainly and shows the restore path."
+  ]},
+  {v:"0.2",title:"Files persisting on the device",items:[
+    "Files are stored as raw bytes in IndexedDB and verified after saving, so no card is left without its file.",
+    "Multiple PDFs at once and drag-and-drop onto the page are supported."
+  ]},
+  {v:"0.1",title:"First version, before the official release",items:[
+    "Open a PDF and write on it with pen and highlighter, eraser, lasso to move and copy writing, and undo/redo.",
+    "Five colour slots per tool from a 16-colour palette, with chosen colours saved.",
+    "Continuous vertical scrolling, two-finger zoom, straight horizontal highlighter, and PDF export with writing.",
+    "A glassy look, with files and writing saved only on the user's own device."
+  ]}
+];
 function openChangelog(){
-  openModal(`<h2>گزارش تغییرات</h2>
-    <p>نسخهٔ ۱٫۰ همان انتشار رسمی روی GitHub Pages است؛ مراحل پیش از آن با شمارهٔ ۰٫x آمده‌اند.</p>
+  const entries=LANG==="en"?CHANGELOG_EN:CHANGELOG;
+  openModal(`<h2>${esc(t("changelogTitle"))}</h2>
+    <p>${esc(t("changelogIntro"))}</p>
     <div class="changelog">
-      ${CHANGELOG.map(e=>`<div class="ver">
-        <div class="ver-head"><span class="ver-num">نسخهٔ ${faVer(e.v)}</span><span class="ver-title">${esc(e.title)}</span>${e.v===APP_VERSION?'<span class="ver-now">نسخهٔ فعلی</span>':""}</div>
+      ${entries.map(e=>`<div class="ver">
+        <div class="ver-head"><span class="ver-num">${esc(t("version",{v:faVer(e.v)}))}</span><span class="ver-title">${esc(e.title)}</span>${e.v===APP_VERSION?'<span class="ver-now">'+esc(t("currentVersion"))+"</span>":""}</div>
         <ul>${e.items.map(i=>`<li>${esc(i)}</li>`).join("")}</ul>
       </div>`).join("")}
     </div>
-    <div class="modal-actions"><button class="btn-primary" style="flex:1;justify-content:center" id="changelogClose">بستن</button></div>`);
+    <div class="modal-actions"><button class="btn-primary" style="flex:1;justify-content:center" id="changelogClose">${esc(t("closeBtn"))}</button></div>`);
   $("#changelogClose").onclick=closeModal;
 }
 $("#changelogBtn").addEventListener("click",openChangelog);
@@ -1637,16 +2154,16 @@ $("#changelogBtn2").addEventListener("click",openChangelog);
 
 /* ================= دربارهٔ برنامه و مالکیت ================= */
 function openAbout(){
-  openModal(`<h2>دربارهٔ <span dir="ltr">PDF Notes</span></h2>
+  openModal(`<h2>${t("aboutTitleHtml")}</h2>
     <div class="about-credit">
-      <div class="credit-main">ساختهٔ <b>Ar_8</b> با کمک <b>Muse</b></div>
-      <div>© <b>Ar_8</b> — همهٔ حقوق این برنامه برای <b>Ar_8</b> محفوظ است.</div>
+      <div class="credit-main">${t("madeByHtml")}</div>
+      <div>${t("rightsHtml")}</div>
     </div>
-    <p>نسخهٔ ${faVer(APP_VERSION)} — فایل‌ها و نوشته‌ها فقط روی دستگاه خودت می‌مونن و برنامه آفلاین هم کار می‌کنه.</p>
-    <p><b>شرایط استفاده:</b> استفادهٔ شخصی از نسخهٔ منتشرشده آزاد است. بازنشر، فروش، حذف نام سازنده یا انتشار نسخهٔ تغییریافته بدون اجازهٔ Ar_8 مجاز نیست. کتابخانه‌های شخص ثالث به‌کاررفته (<span dir="ltr">pdf.js</span> و <span dir="ltr">pdf-lib</span>) تابع مجوزهای خودشان‌اند.</p>
+    <p>${esc(t("aboutVersion",{v:faVer(APP_VERSION)}))}</p>
+    <p>${t("termsHtml")}</p>
     <div class="modal-actions">
-      <button class="btn-ghost" id="aboutChangelog">گزارش تغییرات</button>
-      <button class="btn-primary" style="flex:1;justify-content:center" id="aboutClose">بستن</button>
+      <button class="btn-ghost" id="aboutChangelog">${esc(t("changelog"))}</button>
+      <button class="btn-primary" style="flex:1;justify-content:center" id="aboutClose">${esc(t("closeBtn"))}</button>
     </div>`);
   $("#aboutClose").onclick=closeModal;
   $("#aboutChangelog").onclick=openChangelog;
@@ -1683,7 +2200,7 @@ async function importOne(file){
   let thumb=null;
   try{thumb=await renderThumb(pdf,1,440);}catch(e){}
   const meta={
-    id,name:file.name.replace(/\.pdf$/i,"")||"بدون نام",
+    id,name:file.name.replace(/\.pdf$/i,"")||t("untitled"),
     size:buf.byteLength,pageCount:pdf.numPages,thumb,
     createdAt:now,updatedAt:now,annotatedPages:0,bookmarkCount:0
   };
@@ -1714,24 +2231,24 @@ async function importOne(file){
 }
 async function importFiles(fileList){
   const files=[...fileList].filter(f=>/\.pdf$/i.test(f.name)||f.type==="application/pdf");
-  if(!files.length){toast("فایل PDF انتخاب کن");return;}
-  if(!window.pdfjsLib){toast("کتابخانهٔ PDF لود نشد؛ یک بار با اینترنت صفحه رو تازه کن");return;}
-  busy(true,files.length>1?"در حال افزودن فایل‌ها…":"در حال افزودن فایل…");
+  if(!files.length){toast(t("choosePdfFile"));return;}
+  if(!window.pdfjsLib){toast(t("pdfLibNotLoaded"));return;}
+  busy(true,files.length>1?t("addingFiles"):t("addingFile"));
   let ok=0;const errors=[];
   for(const f of files){
     try{await importOne(f);ok++;}
     catch(e){
-      errors.push(e.message==="password"?`«${f.name}» رمز داره و باز نمی‌شه`
-        :e.message==="notpdf"?`«${f.name}» فایل PDF نیست`
-        :e.message==="quota"?`فضای ذخیره‌سازی دستگاه برای «${f.name}» کافی نیست`
-        :e.message==="save"?`«${f.name}» روی دستگاه ذخیره نشد؛ دوباره تلاش کن`
-        :`«${f.name}» خونده نشد`);
+      errors.push(e.message==="password"?t("errPassword",{name:f.name})
+        :e.message==="notpdf"?t("errNotPdf",{name:f.name})
+        :e.message==="quota"?t("errQuota",{name:f.name})
+        :e.message==="save"?t("errSave",{name:f.name})
+        :t("errRead",{name:f.name}));
     }
   }
   busy(false);
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
   await loadLibrary();
-  if(ok)toast(ok===1?"فایل اضافه شد":faNum(ok)+" فایل اضافه شد");
+  if(ok)toast(ok===1?t("fileAdded"):t("filesAdded",{n:faNum(ok)}));
   if(errors.length)setTimeout(()=>toast(errors[0],4200),ok?900:0);
 }
 $("#addBtn").addEventListener("click",()=>$("#fileInput").click());
@@ -1763,17 +2280,17 @@ window.addEventListener("drop",e=>{
    نسخه‌های قبل دیگر ساخته نمی‌شود (صفحه‌های قبلی سر جایشان‌اند و
    پیش‌فرض افزودن صفحه برایشان سفید ساده می‌شود). */
 const PAPER_COLORS=[
-  {id:"white",name:"سفید",css:"#ffffff",bg:null,
+  {id:"white",name:"paperWhite",css:"#ffffff",bg:null,
    line:[0.76,0.83,0.93],margin:[0.94,0.62,0.62]},
-  {id:"black",name:"مشکی",css:"#14161a",bg:[0.078,0.086,0.102],
+  {id:"black",name:"paperBlack",css:"#14161a",bg:[0.078,0.086,0.102],
    line:[0.25,0.30,0.39],margin:[0.66,0.33,0.33]},
-  {id:"yellow",name:"زرد",css:"#fff1a6",bg:[1,0.945,0.651],
+  {id:"yellow",name:"paperYellow",css:"#fff1a6",bg:[1,0.945,0.651],
    line:[0.66,0.75,0.89],margin:[0.90,0.60,0.53]}
 ];
 const PAPER_PATTERNS=[
-  {id:"plain",name:"ساده"},
-  {id:"lined",name:"خط‌دار"},
-  {id:"grid",name:"شطرنجی"}
+  {id:"plain",name:"paperPlain"},
+  {id:"lined",name:"paperLined"},
+  {id:"grid",name:"paperGrid"}
 ];
 function parsePaper(paper){
   if(paper==="lined")return{color:"white",pattern:"lined"};
@@ -1794,8 +2311,8 @@ function isValidPaper(paper){
 }
 function paperName(paper){
   const{color,pattern}=parsePaper(paper);
-  return PAPER_COLORS.find(c=>c.id===color).name+" "+
-    PAPER_PATTERNS.find(x=>x.id===pattern).name;
+  return t(PAPER_COLORS.find(c=>c.id===color).name)+" "+
+    t(PAPER_PATTERNS.find(x=>x.id===pattern).name);
 }
 /* رنگ قلم آن‌قدر تیره هست که روی کاغذ مشکی دیده نشود؟ */
 function isDarkHex(hex){
@@ -1831,12 +2348,12 @@ function paperPickerHtml(paper){
   const{color,pattern}=parsePaper(paper);
   return `<div class="paper-preview pp-${color} pp-${pattern}" id="paperPreview"></div>
     <div class="paper-selected" id="paperSelected">${paperName(paper)}</div>
-    <p class="field-label">رنگ کاغذ</p>
+    <p class="field-label">${esc(t("paperColor"))}</p>
     <div class="paper-row">${PAPER_COLORS.map(c=>
-      `<button type="button" class="paper-opt${c.id===color?" on":""}" data-paper-color="${c.id}"><span class="paper-swatch" style="background:${c.css}"></span>${c.name}</button>`).join("")}</div>
-    <p class="field-label">شکل کاغذ</p>
+      `<button type="button" class="paper-opt${c.id===color?" on":""}" data-paper-color="${c.id}"><span class="paper-swatch" style="background:${c.css}"></span>${esc(t(c.name))}</button>`).join("")}</div>
+    <p class="field-label">${esc(t("paperShape"))}</p>
     <div class="paper-row">${PAPER_PATTERNS.map(x=>
-      `<button type="button" class="paper-opt${x.id===pattern?" on":""}" data-paper-pattern="${x.id}">${x.name}</button>`).join("")}</div>`;
+      `<button type="button" class="paper-opt${x.id===pattern?" on":""}" data-paper-pattern="${x.id}">${esc(t(x.name))}</button>`).join("")}</div>`;
 }
 function wirePaperPicker(paper){
   let{color,pattern}=parsePaper(paper);
@@ -1865,7 +2382,7 @@ async function makeBlankPdfBytes(paper){
   return doc.save();
 }
 async function createBlankNotebook(name,paper){
-  busy(true,"در حال ساختن جزوه…");
+  busy(true,t("creatingNotebook"));
   try{
     const bytes=await makeBlankPdfBytes(paper);
     const buf=bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength);
@@ -1877,7 +2394,7 @@ async function createBlankNotebook(name,paper){
     }catch(e){}
     const group=S.filter.startsWith("group:")?S.filter.slice(6):"";
     const meta={
-      id,name:name||"جزوهٔ جدید",size:buf.byteLength,pageCount:1,thumb,
+      id,name:name||t("newNotebook"),size:buf.byteLength,pageCount:1,thumb,
       createdAt:now,updatedAt:now,annotatedPages:0,bookmarkCount:0,
       kind:"blank",paper,group
     };
@@ -1893,25 +2410,25 @@ async function createBlankNotebook(name,paper){
     await loadLibrary();
     openDoc(id);
     if(parsePaper(paper).color==="black"&&isDarkHex(toolState.penColor))
-      toast("برای کاغذ مشکی، از خانه‌های رنگ قلم یه رنگ روشن انتخاب کن",4600);
+      toast(t("darkPaperHint"),4600);
   }catch(e){
     busy(false);
-    toast("جزوه ساخته نشد؛ فضای دستگاه رو چک کن و دوباره تلاش کن",4200);
+    toast(t("notebookFailed"),4200);
   }
 }
 function openBlankModal(){
-  openModal(`<h2>جزوهٔ خالی</h2>
-    <input type="text" id="blankName" value="جزوهٔ جدید" maxlength="120" />
+  openModal(`<h2>${esc(t("blankNotebook"))}</h2>
+    <input type="text" id="blankName" value="${esc(t("newNotebook"))}" maxlength="120" />
     ${paperPickerHtml("lined")}
     <div class="modal-actions">
-      <button class="btn-ghost" id="blankCancel">انصراف</button>
-      <button class="btn-primary" style="flex:1;justify-content:center" id="blankCreate">ساختن جزوه</button>
+      <button class="btn-ghost" id="blankCancel">${esc(t("cancel"))}</button>
+      <button class="btn-primary" style="flex:1;justify-content:center" id="blankCreate">${esc(t("createNotebook"))}</button>
     </div>`);
   const getPaper=wirePaperPicker("lined");
   const inp=$("#blankName");inp.focus();inp.select();
   $("#blankCancel").onclick=closeModal;
   const create=()=>{
-    const name=inp.value.trim()||"جزوهٔ جدید";
+    const name=inp.value.trim()||t("newNotebook");
     const paper=getPaper();
     closeModal();createBlankNotebook(name,paper);
   };
@@ -1929,12 +2446,12 @@ function openAddPageModal(){
   const cur=S.cur;
   if(!cur||!isBlank(cur.meta))return;
   const current=isValidPaper(cur.meta.paper)?cur.meta.paper:"white";
-  openModal(`<h2>افزودن صفحهٔ خالی</h2>
-    <p>رنگ و شکل صفحهٔ تازه رو انتخاب کن؛ بعد از صفحهٔ ${faNum(cur.page)} اضافه می‌شه.</p>
+  openModal(`<h2>${esc(t("addBlankPageTitle"))}</h2>
+    <p>${esc(t("addPageText",{page:faNum(cur.page)}))}</p>
     ${paperPickerHtml(current)}
     <div class="modal-actions">
-      <button class="btn-ghost" id="addPageCancel">انصراف</button>
-      <button class="btn-primary" style="flex:1;justify-content:center" id="addPageOk">افزودن صفحه</button>
+      <button class="btn-ghost" id="addPageCancel">${esc(t("cancel"))}</button>
+      <button class="btn-primary" style="flex:1;justify-content:center" id="addPageOk">${esc(t("addPage"))}</button>
     </div>`);
   const getPaper=wirePaperPicker(current);
   $("#addPageCancel").onclick=closeModal;
@@ -1950,7 +2467,7 @@ async function addBlankPage(paper){
   const chosen=isValidPaper(paper)?paper:
     (isValidPaper(cur.meta.paper)?cur.meta.paper:"white");
   addingPage=true;
-  busy(true,"در حال افزودن صفحه…");
+  busy(true,t("addingPage"));
   try{
     clearTimeout(cur.saveTimer);
     await saveNotes(cur).catch(()=>{});
@@ -1972,9 +2489,14 @@ async function addBlankPage(paper){
     }
     const bookmarks=cleanBookmarks(
       [...cur.bookmarks].map(n=>n>=newPageNum?n+1:n),doc.getPageCount());
+    const scratch={};
+    for(const[k,v]of Object.entries(cur.notes.scratch||{})){
+      const n=+k;
+      if(v&&v.length)scratch[n>=newPageNum?n+1:n]=v;
+    }
     const meta={...cur.meta,size:buf.byteLength,pageCount:doc.getPageCount(),
       bookmarkCount:bookmarks.length,updatedAt:Date.now(),paper:chosen};
-    const notesRec={id:cur.meta.id,pages,lastPage:newPageNum,bookmarks};
+    const notesRec={id:cur.meta.id,pages,lastPage:newPageNum,bookmarks,scratch};
     await idbTx(["meta","files","notes"],"readwrite",tx=>{
       tx.objectStore("meta").put(meta);
       tx.objectStore("files").put({id:cur.meta.id,bytes:buf,size:buf.byteLength,type:"application/pdf"});
@@ -1995,11 +2517,11 @@ async function addBlankPage(paper){
     busy(false);
     await openDoc(id);
     toast(parsePaper(chosen).color==="black"&&isDarkHex(toolState.penColor)
-      ?"صفحهٔ "+faNum(newPageNum)+" اضافه شد؛ برای کاغذ مشکی رنگ روشن قلم رو انتخاب کن"
-      :"صفحهٔ "+faNum(newPageNum)+" اضافه شد",4600);
+      ?t("pageAddedDark",{n:faNum(newPageNum)})
+      :t("pageAdded",{n:faNum(newPageNum)}),4600);
   }catch(e){
     busy(false);
-    toast("صفحه اضافه نشد؛ دوباره تلاش کن",4200);
+    toast(t("pageAddFailed"),4200);
   }finally{addingPage=false;}
 }
 
@@ -2022,14 +2544,14 @@ function base64ToBytes(b64){
 async function exportBackup(){
   try{
     const metas=await idbAll("meta");
-    if(!metas.length){toast("کتابخانه خالیه؛ چیزی برای پشتیبان‌گیری نیست");return;}
-    busy(true,"در حال ساخت فایل پشتیبان…");
+    if(!metas.length){toast(t("libraryEmptyBackup"));return;}
+    busy(true,t("makingBackup"));
     const docs=[];
     for(const meta of metas){
       const[fileRec,notesRec]=await Promise.all([idbGet("files",meta.id),idbGet("notes",meta.id)]);
       if(!fileRec)continue;
       const buf=await fileBytes(fileRec);
-      docs.push({meta,notes:notesRec||{id:meta.id,pages:{},lastPage:1,bookmarks:[]},pdf:bytesToBase64(buf)});
+      docs.push({meta,notes:notesRec||{id:meta.id,pages:{},lastPage:1,bookmarks:[],scratch:{}},pdf:bytesToBase64(buf)});
     }
     const payload=JSON.stringify({app:"pdf-notes-backup",version:1,exportedAt:Date.now(),docs});
     const blob=new Blob([payload],{type:"application/json"});
@@ -2051,21 +2573,21 @@ async function exportBackup(){
       a.href=url;a.download=fileName;
       document.body.appendChild(a);a.click();a.remove();
       setTimeout(()=>URL.revokeObjectURL(url),4000);
-      toast("فایل پشتیبان دانلود شد؛ یه جای امن نگهش دار",3600);
+      toast(t("backupDownloaded"),3600);
     }
   }catch(e){
     busy(false);
-    toast("پشتیبان‌گیری نشد؛ فضای دستگاه رو چک کن و دوباره تلاش کن",4200);
+    toast(t("backupFailed"),4200);
   }
 }
 async function importBackup(file){
   let data;
   try{data=JSON.parse(await file.text());}
-  catch(e){toast("این فایل پشتیبان PDF Notes نیست",4200);return;}
+  catch(e){toast(t("notBackup"),4200);return;}
   if(!data||data.app!=="pdf-notes-backup"||!Array.isArray(data.docs)||!data.docs.length){
-    toast("این فایل پشتیبان PDF Notes نیست",4200);return;
+    toast(t("notBackup"),4200);return;
   }
-  busy(true,"در حال بازیابی پشتیبان…");
+  busy(true,t("restoringBackup"));
   let ok=0;
   try{
     const existing=new Set((await idbAll("meta")).map(d=>d.id));
@@ -2077,7 +2599,7 @@ async function importBackup(file){
         let id=typeof item.meta.id==="string"&&item.meta.id?item.meta.id:uid();
         const meta={
           id,
-          name:typeof item.meta.name==="string"&&item.meta.name?item.meta.name.slice(0,200):"بدون نام",
+          name:typeof item.meta.name==="string"&&item.meta.name?item.meta.name.slice(0,200):t("untitled"),
           size:0,
           pageCount:Number.isFinite(item.meta.pageCount)?item.meta.pageCount:0,
           thumb:isSafeThumb(item.meta.thumb)?item.meta.thumb:null,
@@ -2090,14 +2612,15 @@ async function importBackup(file){
           group:typeof item.meta.group==="string"?item.meta.group.trim().slice(0,60):""
         };
         if(existing.has(id)){
-          id=uid();meta.id=id;meta.name=(meta.name||"بدون نام")+" (بازیابی)";
+          id=uid();meta.id=id;meta.name=(meta.name||t("untitled"))+t("restoredSuffix");
         }
         meta.size=buf.byteLength;
         meta.updatedAt=Date.now();
         const notes=item.notes&&typeof item.notes==="object"
           ?{id,pages:item.notes.pages||{},lastPage:item.notes.lastPage||1,
-            bookmarks:cleanBookmarks(item.notes.bookmarks,meta.pageCount||undefined)}
-          :{id,pages:{},lastPage:1,bookmarks:[]};
+            bookmarks:cleanBookmarks(item.notes.bookmarks,meta.pageCount||undefined),
+            scratch:cleanScratchData(item.notes.scratch,meta.pageCount||undefined)}
+          :{id,pages:{},lastPage:1,bookmarks:[],scratch:{}};
         meta.bookmarkCount=notes.bookmarks.length;
         await idbTx(["meta","files","notes"],"readwrite",tx=>{
           tx.objectStore("meta").put(meta);
@@ -2113,7 +2636,7 @@ async function importBackup(file){
   storageWiped=false;
   await loadLibrary();
   if(typeof updateOfflineUI==="function")updateOfflineUI();
-  toast(ok?faNum(ok)+" فایل از پشتیبان برگشت":"چیزی از پشتیبان برنگشت؛ فایل رو چک کن",4200);
+  toast(ok?t("restoredCount",{n:faNum(ok)}):t("restoreNone"),4200);
 }
 $("#backupBtn").addEventListener("click",exportBackup);
 $("#restoreBtn").addEventListener("click",()=>$("#backupInput").click());
@@ -2152,16 +2675,16 @@ function pageIndexAtY(contentY){
   }
   return ans;
 }
-const TOP_PAD=84,BOTTOM_PAD=150,PAGE_GAP=18;
+const TOP_PAD=72,BOTTOM_PAD=178,PAGE_GAP=18;
 function showView(id){
   $("#library").classList.toggle("on",id==="library");
   $("#editor").classList.toggle("on",id==="editor");
 }
 async function openDoc(id){
   if(S.opening||S.cur)return;
-  if(!window.pdfjsLib){toast("کتابخانهٔ PDF لود نشد؛ صفحه رو تازه کن");return;}
+  if(!window.pdfjsLib){toast(t("pdfLibFailedOpen"));return;}
   S.opening=true;
-  busy(true,"در حال باز کردن…");
+  busy(true,t("opening"));
   let pdf=null;
   try{
     const [meta,fileRec,notesRec]=await Promise.all([idbGet("meta",id),idbGet("files",id),idbGet("notes",id)]);
@@ -2177,6 +2700,7 @@ async function openDoc(id){
     const notes=notesRec||{id,pages:{},lastPage:1,bookmarks:[]};
     if(!notes.pages||typeof notes.pages!=="object")notes.pages={};
     notes.bookmarks=cleanBookmarks(notes.bookmarks,pdf.numPages);
+    notes.scratch=cleanScratchData(notes.scratch,pdf.numPages);
     S.cur={
       meta,pdf,
       notes,
@@ -2205,11 +2729,11 @@ async function openDoc(id){
   }catch(e){
     if(pdf&&!S.cur){try{pdf.destroy();}catch(err){}}
     if(e&&e.message==="blob-lost")
-      toast("این فایل در نسخهٔ قبلی ناقص ذخیره شده و دیگه خونده نمی‌شه؛ حذفش کن و دوباره اضافه‌اش کن",5200);
+      toast(t("blobLost"),5200);
     else if(e&&e.message==="missing")
-      toast("فایل این کارت روی دستگاه نیست؛ حذفش کن و دوباره اضافه‌اش کن",5200);
+      toast(t("fileMissing"),5200);
     else
-      toast(e&&e.name==="PasswordException"?"این PDF رمز داره و باز نمی‌شه":"فایل باز نشد؛ دوباره روش بزن",4200);
+      toast(e&&e.name==="PasswordException"?t("passwordPdf"):t("openFailed"),4200);
   }finally{S.opening=false;busy(false);}
 }
 async function closeDoc(){
@@ -2222,7 +2746,7 @@ async function closeDoc(){
     cur.selection=null;renderSelection();clearLassoPath();
     /* فقط اگر نوشته‌ای عوض شده یا صفحهٔ فعلی فرق کرده ذخیره می‌شود؛
        بستنِ بدون تغییر هیچ نوشتنی در حافظه ندارد. */
-    await saveNotes(cur).catch(()=>toast("آخرین نوشته‌ها ذخیره نشد؛ فضای دستگاه رو چک کن",4200));
+    await saveNotes(cur).catch(()=>toast(t("saveFailedSpace"),4200));
   }finally{
     hideEraserCursor();
     closeDrawer();
@@ -2272,7 +2796,7 @@ function applyTransform(){
   clampScroll();
   column.style.transform="translate3d(calc(-50% + "+cur.panX+"px),"+(-cur.scrollY)+"px,0)";
   const zp=Math.round(cur.zoom*100);
-  if(cur._zp!==zp){cur._zp=zp;zoomLabelEl.textContent=faNum(zp)+"٪";}
+  if(cur._zp!==zp){cur._zp=zp;zoomLabelEl.textContent=faNum(zp)+(LANG==="en"?"%":"٪");}
   resizeEraserCursor();
   renderSelection();
 }
@@ -2364,7 +2888,8 @@ function createPageEl(i){
   el.append(pdfCanvas,inkCanvas,liveCanvas);
   column.appendChild(el);
   return{page:i,el,pdfCanvas,inkCanvas,liveCanvas,token:0,renderTask:null,renderedW:0,
-    pdfCrop:null,inkCrop:null,pdfScale:0,inkScale:0,pdfPageW:0,inkPageW:0};
+    pdfCrop:null,inkCrop:null,pdfScale:0,inkScale:0,pdfPageW:0,inkPageW:0,
+    scratchEls:new Map()};
 }
 function removePageEl(i,rec){
   rec.token++;
@@ -2407,6 +2932,7 @@ function ensureVisiblePages(){
     if(!moving&&Date.now()>=cur.renderDeferUntil)refreshInk(rec);
     else if(moving&&pageStrokes(i).length&&rec.inkCanvas.width<=1)redrawInk(i);
     if(moving&&i===last)scheduleRenderSettle(220);
+    syncScratch(i);
     if(needsRender(rec))queueRender(i);
   }
 }
@@ -2525,11 +3051,13 @@ function scheduleRenderSettle(ms){
     if(S.cur!==cur)return;
     /* وسط کشیدن خط، برش جوهر/صفحه عوض نشود؛ کمی بعد دوباره تلاش کن */
     if(typeof gesture!=="undefined"&&gesture&&
-       (gesture.kind==="draw"||gesture.kind==="erase")){
+       (gesture.kind==="draw"||gesture.kind==="erase"||
+        gesture.kind==="scratchDraw"||gesture.kind==="scratchErase")){
       scheduleRenderSettle(300);return;
     }
     for(const rec of cur.pageEls.values()){
       refreshInk(rec,true);
+      syncScratch(rec.page,true);
       if(needsRender(rec,true))queueRender(rec.page);
     }
     ensureVisiblePages();
@@ -2983,6 +3511,282 @@ function commitLive(g){
   clearLive(g.rec);
 }
 
+/* ================= برگهٔ چرک‌نویس =================
+   یک برگهٔ کوچک روی صفحه برای حل‌کردن سؤال، بدون کثیف‌کردن خود
+   جزوه: رویش با همان قلم/هایلایتر/پاک‌کن نوشته می‌شود، از نوار
+   بالایش جابه‌جا و از گوشه‌اش بزرگ‌وصغر می‌شود و با دکمهٔ × راحت
+   حذف می‌شود. برگه‌ها همراه نوشته‌های همان سند روی دستگاه ذخیره و
+   داخل پشتیبان هم حفظ می‌شوند، ولی در خروجی PDF نمی‌آیند تا جزوه
+   تمیز بماند. مختصات برگه نسبت به صفحه و مختصات خط‌هایش نسبت به
+   خود برگه است، پس با زوم و جابه‌جایی سر جایشان می‌مانند. */
+let activeScratchId=null;
+function cleanScratchData(raw,maxPage){
+  const out={};
+  if(!raw||typeof raw!=="object")return out;
+  const cap=Number.isFinite(maxPage)&&maxPage>0?maxPage:100000;
+  for(const[k,v]of Object.entries(raw)){
+    const page=Math.floor(Number(k));
+    if(!Number.isFinite(page)||page<1||page>cap||!Array.isArray(v))continue;
+    const sheets=[];
+    for(const sh of v.slice(0,24)){
+      if(!sh||typeof sh!=="object")continue;
+      const w=clamp(Number(sh.w)||0.46,0.15,0.95);
+      const h=clamp(Number(sh.h)||0.4,0.12,0.95);
+      const strokes=[];
+      if(Array.isArray(sh.strokes))for(const st of sh.strokes.slice(0,2000)){
+        if(!st||!Array.isArray(st.points)||!st.points.length)continue;
+        strokes.push({
+          id:typeof st.id==="string"&&st.id?st.id:uid(),
+          tool:st.tool==="hl"?"hl":"pen",
+          color:/^#[0-9a-f]{6}$/i.test(st.color||"")?st.color.toLowerCase():"#1c1c1e",
+          width:clamp(Number(st.width)||0.006,0.0005,0.08),
+          points:st.points.slice(0,4000)
+            .filter(q=>q&&Number.isFinite(q.x)&&Number.isFinite(q.y))
+            .map(q=>({x:clamp(q.x,0,1),y:clamp(q.y,0,1)}))
+        });
+      }
+      sheets.push({
+        id:typeof sh.id==="string"&&sh.id?sh.id:uid(),
+        x:clamp(Number(sh.x)||0,0,1-w),y:clamp(Number(sh.y)||0,0,1-h),
+        w,h,strokes:strokes.filter(st=>st.points.length)
+      });
+    }
+    if(sheets.length)out[page]=sheets;
+  }
+  return out;
+}
+function pageScratch(page){
+  const cur=S.cur;if(!cur)return[];
+  if(!cur.notes.scratch||typeof cur.notes.scratch!=="object")cur.notes.scratch={};
+  return cur.notes.scratch[page]||(cur.notes.scratch[page]=[]);
+}
+function scratchById(page,id){
+  return pageScratch(page).find(sh=>sh.id===id)||null;
+}
+function scratchCssSize(page,sheet){
+  return{w:sheet.w*pageCssW(),h:sheet.h*pageCssH(page)};
+}
+function redrawScratch(page,sheet,el){
+  if(!el)return;
+  const canvas=el.querySelector("canvas");if(!canvas)return;
+  const{w:cssW,h:cssH}=scratchCssSize(page,sheet);
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  let bw=Math.max(40,Math.round(cssW*dpr)),bh=Math.max(40,Math.round(cssH*dpr));
+  const maxArea=2600000;
+  if(bw*bh>maxArea){
+    const k=Math.sqrt(maxArea/(bw*bh));
+    bw=Math.max(40,Math.round(bw*k));bh=Math.max(40,Math.round(bh*k));
+  }
+  if(canvas.width!==bw||canvas.height!==bh){canvas.width=bw;canvas.height=bh;}
+  el._cw=cssW;el._ch=cssH;
+  const ctx=canvas.getContext("2d");
+  const k=bw/cssW;
+  ctx.setTransform(k,0,0,k,0,0);
+  ctx.clearRect(0,0,cssW,cssH);
+  for(const st of sheet.strokes)drawStroke(ctx,st,cssW,cssH);
+  ctx.setTransform(1,0,0,1,0,0);
+}
+function positionScratchEl(sheet,el){
+  const key=[sheet.x,sheet.y,sheet.w,sheet.h].map(v=>v.toFixed(4)).join(",");
+  if(el._posKey===key)return;
+  el._posKey=key;
+  el.style.left=(sheet.x*100)+"%";el.style.top=(sheet.y*100)+"%";
+  el.style.width=(sheet.w*100)+"%";el.style.height=(sheet.h*100)+"%";
+}
+function createScratchEl(page,sheet){
+  const el=document.createElement("div");
+  el.className="scratch";el.dataset.scratchId=sheet.id;
+  el.innerHTML=`<canvas></canvas>
+    <div class="scratch-head">
+      <span class="grip"><i></i><i></i><i></i></span>
+      <span class="scratch-title"></span>
+      <button type="button" class="scratch-del" aria-label="">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="scratch-resize" aria-hidden="true"></div>`;
+  const head=el.querySelector(".scratch-head");
+  const del=el.querySelector(".scratch-del");
+  const resize=el.querySelector(".scratch-resize");
+  el.addEventListener("pointerdown",()=>{
+    activeScratchId=sheet.id;
+    document.querySelectorAll(".scratch.active").forEach(x=>{
+      if(x!==el)x.classList.remove("active");
+    });
+    el.classList.add("active");
+  });
+  del.addEventListener("pointerdown",e=>{e.stopPropagation();e.preventDefault();});
+  del.addEventListener("click",e=>{e.stopPropagation();deleteScratch(page,sheet.id);});
+  const startDrag=(e,mode)=>{
+    e.stopPropagation();e.preventDefault();
+    if(!S.cur)return;
+    cancelScrollMotion();
+    const target=mode==="resize"?resize:head;
+    try{target.setPointerCapture(e.pointerId);}catch(err){}
+    const startX=e.clientX,startY=e.clientY;
+    const orig={x:sheet.x,y:sheet.y,w:sheet.w,h:sheet.h};
+    let moved=false;
+    const onMove=ev=>{
+      if(ev.pointerId!==e.pointerId)return;
+      const dx=(ev.clientX-startX)/pageCssW();
+      const dy=(ev.clientY-startY)/pageCssH(page);
+      if(Math.abs(ev.clientX-startX)+Math.abs(ev.clientY-startY)>3)moved=true;
+      if(mode==="move"){
+        sheet.x=clamp(orig.x+dx,0,1-sheet.w);
+        sheet.y=clamp(orig.y+dy,0,1-sheet.h);
+      }else{
+        sheet.w=clamp(orig.w+dx,0.18,1-sheet.x);
+        sheet.h=clamp(orig.h+dy,0.14,1-sheet.y);
+        redrawScratch(page,sheet,el);
+      }
+      positionScratchEl(sheet,el);
+    };
+    const onUp=ev=>{
+      if(ev.pointerId!==e.pointerId)return;
+      target.removeEventListener("pointermove",onMove);
+      target.removeEventListener("pointerup",onUp);
+      target.removeEventListener("pointercancel",onUp);
+      if(moved){
+        pushUndo({type:mode==="move"?"scratchMove":"scratchResize",
+          page,scratchId:sheet.id,before:orig,
+          after:{x:sheet.x,y:sheet.y,w:sheet.w,h:sheet.h}});
+        scheduleSave();
+      }
+      redrawScratch(page,sheet,el);
+    };
+    target.addEventListener("pointermove",onMove);
+    target.addEventListener("pointerup",onUp);
+    target.addEventListener("pointercancel",onUp);
+  };
+  head.addEventListener("pointerdown",e=>{
+    if(e.target.closest(".scratch-del"))return;
+    startDrag(e,"move");
+  });
+  resize.addEventListener("pointerdown",e=>startDrag(e,"resize"));
+  return el;
+}
+function syncScratch(page,force){
+  const cur=S.cur;if(!cur)return;
+  const rec=cur.pageEls.get(page);if(!rec)return;
+  if(!rec.scratchEls)rec.scratchEls=new Map();
+  const sheets=(cur.notes.scratch&&cur.notes.scratch[page])||[];
+  if(!sheets.length&&!rec.scratchEls.size)return;
+  const seen=new Set();
+  const moving=cur.pinching||Date.now()<cur.motionUntil;
+  for(const sheet of sheets){
+    seen.add(sheet.id);
+    let el=rec.scratchEls.get(sheet.id);
+    if(!el){
+      el=createScratchEl(page,sheet);
+      rec.scratchEls.set(sheet.id,el);
+      rec.el.appendChild(el);
+      positionScratchEl(sheet,el);
+      redrawScratch(page,sheet,el);
+    }else{
+      positionScratchEl(sheet,el);
+      const{w:cssW}=scratchCssSize(page,sheet);
+      if(force||(!moving&&el._cw&&Math.abs(cssW-el._cw)/el._cw>0.04))
+        redrawScratch(page,sheet,el);
+    }
+    el.classList.toggle("active",sheet.id===activeScratchId);
+    const title=el.querySelector(".scratch-title");
+    if(title&&title.textContent!==t("scratchTitle"))title.textContent=t("scratchTitle");
+    const del=el.querySelector(".scratch-del");
+    if(del&&del.getAttribute("aria-label")!==t("scratchDelete"))
+      del.setAttribute("aria-label",t("scratchDelete"));
+  }
+  for(const[id,el]of[...rec.scratchEls]){
+    if(!seen.has(id)){el.remove();rec.scratchEls.delete(id);}
+  }
+}
+function syncAllScratch(){
+  const cur=S.cur;if(!cur)return;
+  for(const page of cur.pageEls.keys())syncScratch(page,true);
+}
+function addScratch(){
+  const cur=S.cur;if(!cur)return;
+  const page=cur.page;
+  const sheets=pageScratch(page);
+  const aspect=cur.sizes[page].aspect;
+  const w=0.46,h=clamp(w*1.22*aspect,0.2,0.85);
+  const off=(sheets.length%4)*0.045;
+  const sheet={
+    id:uid(),
+    x:clamp(0.27+off,0,1-w),y:clamp(0.16+off,0,1-h),
+    w,h,strokes:[]
+  };
+  sheets.push(sheet);
+  activeScratchId=sheet.id;
+  ensureVisiblePages();
+  syncScratch(page,true);
+  pushUndo({type:"scratchAdd",page,scratchId:sheet.id,
+    index:sheets.length-1,sheet});
+  scheduleSave();
+  if(toolState.tool!=="pen"&&toolState.tool!=="hl")setTool("pen");
+  toast(t("scratchAdded"),3400);
+}
+function deleteScratch(page,id){
+  const cur=S.cur;if(!cur)return;
+  const sheets=pageScratch(page);
+  const index=sheets.findIndex(sh=>sh.id===id);
+  if(index<0)return;
+  const[sheet]=sheets.splice(index,1);
+  if(activeScratchId===id)activeScratchId=null;
+  syncScratch(page,true);
+  pushUndo({type:"scratchDelete",page,scratchId:id,index,sheet});
+  scheduleSave();
+  toast(t("scratchDeleted"));
+}
+/* برگه‌ای که نقطهٔ صفحه روی بدنه‌اش است (نوار بالا برای جابه‌جایی است) */
+function scratchAt(page,p){
+  const cur=S.cur;
+  const sheets=(cur&&cur.notes.scratch&&cur.notes.scratch[page])||[];
+  const headerNorm=32/pageCssH(page);
+  for(let i=sheets.length-1;i>=0;i--){
+    const sh=sheets[i];
+    if(p.x>=sh.x&&p.x<=sh.x+sh.w&&
+       p.y>=sh.y+headerNorm&&p.y<=sh.y+sh.h)return sh;
+  }
+  return null;
+}
+function scratchPoint(sheet,p){
+  return{x:clamp((p.x-sheet.x)/sheet.w,0,1),
+         y:clamp((p.y-sheet.y)/sheet.h,0,1)};
+}
+function eraseScratchAt(g,p){
+  const sheet=g.sheet,arr=sheet.strokes;
+  if(!arr.length)return false;
+  const{w:cssW,h:cssH}=scratchCssSize(g.page,sheet);
+  const radius=toolState.eraserWidth/600*pageCssW()/cssW;
+  const ratio=cssH/cssW;
+  const px=p.x,py=p.y*ratio;
+  const hitIdx=[];
+  arr.forEach((st,i)=>{
+    const lim=radius+st.width/2,b=strokeBBox(st);
+    if(px<b.minX-lim||px>b.maxX+lim||
+       py<b.minY*ratio-lim||py>b.maxY*ratio+lim)return;
+    let hit=false;
+    if(st.points.length===1)
+      hit=Math.hypot(px-st.points[0].x,py-st.points[0].y*ratio)<=lim;
+    else for(let j=0;j<st.points.length-1&&!hit;j++)
+      hit=distToSeg(px,py,st.points[j].x,st.points[j].y*ratio,
+        st.points[j+1].x,st.points[j+1].y*ratio)<=lim;
+    if(hit)hitIdx.push(i);
+  });
+  if(!hitIdx.length)return false;
+  const hitSet=new Set(hitIdx);
+  g.removed.push(...hitIdx.map(i=>({stroke:arr[i],index:i})));
+  sheet.strokes=arr.filter((_,i)=>!hitSet.has(i));
+  return true;
+}
+function maybeAutoDeselectEraser(removedCount){
+  if(!removedCount||!toolState.eraserAuto)return;
+  if(toolState.tool!=="eraser")return;
+  const back=toolState.lastTool&&toolState.lastTool!=="eraser"
+    ?toolState.lastTool:"pen";
+  setTool(back);
+}
+
 /* ----- Zoom / scroll navigation ----- */
 function captureAnchor(clientX,clientY){
   const cur=S.cur,{W,H}=stageSize();
@@ -3052,13 +3856,13 @@ function updateBookmarkBtn(){
   cur._bmShown=on;cur._bmPage=cur.page;
   bookmarkBtnEl.classList.toggle("on",on);
   bookmarkBtnEl.setAttribute("aria-pressed",on?"true":"false");
-  const text=on?"برداشتن مارک صفحهٔ "+faNum(cur.page):"مارک کردن صفحهٔ "+faNum(cur.page);
+  const text=on?t("unbookmarkPageN",{n:faNum(cur.page)}):t("bookmarkPageN",{n:faNum(cur.page)});
   bookmarkBtnEl.setAttribute("aria-label",text);
   bookmarkBtnEl.title=text+" (B)";
 }
 function updatePageUI(){
   const cur=S.cur;if(!cur)return;
-  const label="صفحهٔ "+faNum(cur.page)+" از "+faNum(cur.pdf.numPages);
+  const label=t("pageOf",{page:faNum(cur.page),total:faNum(cur.pdf.numPages)});
   if(cur._label!==label){cur._label=label;pageLabelTextEl.textContent=label;}
   updateBookmarkBtn();
   const pd=cur.page<=1&&cur.scrollY<4,nd=cur.page>=cur.pdf.numPages&&cur.scrollY>=maxScrollY()-4;
@@ -3156,7 +3960,7 @@ $("#nextPageBtn").addEventListener("click",()=>S.cur&&goPage(S.cur.page+1));
 function setSaveState(mode){
   saveStateEl.classList.toggle("saving",mode==="saving");
   saveStateEl.classList.toggle("idle",mode==="idle");
-  saveTextEl.textContent=mode==="saving"?"در حال ذخیره…":mode==="saved"?"ذخیره شد":"";
+  saveTextEl.textContent=mode==="saving"?t("saving"):mode==="saved"?t("saved"):"";
 }
 function queueSave(){
   const cur=S.cur;if(!cur)return;
@@ -3165,8 +3969,9 @@ function queueSave(){
   cur.saveTimer=setTimeout(()=>{
     /* وسط کشیدن خط ذخیره نکن؛ بعد از تمام‌شدن خط دوباره زمان‌بندی می‌شود */
     if(typeof gesture!=="undefined"&&gesture&&
-       (gesture.kind==="draw"||gesture.kind==="erase")){queueSave();return;}
-    saveNotes().catch(()=>toast("ذخیره نشد؛ فضای دستگاه رو چک کن"));
+       (gesture.kind==="draw"||gesture.kind==="erase"||
+        gesture.kind==="scratchDraw"||gesture.kind==="scratchErase")){queueSave();return;}
+    saveNotes().catch(()=>toast(t("saveFailed")));
   },800);
 }
 function scheduleSave(){
@@ -3189,7 +3994,7 @@ function toggleBookmark(page){
   cur.notes.bookmarks=[...cur.bookmarks].sort((a,b)=>a-b);
   cur._bmShown=undefined;updateBookmarkBtn();
   scheduleBookmarkSave();
-  toast(on?"صفحهٔ "+faNum(n)+" مارک شد":"مارک صفحهٔ "+faNum(n)+" برداشته شد");
+  toast(on?t("bookmarkedPage",{n:faNum(n)}):t("unbookmarkedPage",{n:faNum(n)}));
 }
 if(bookmarkBtnEl)bookmarkBtnEl.addEventListener("click",()=>toggleBookmark());
 async function saveNotes(curArg){
@@ -3204,7 +4009,9 @@ async function saveNotes(curArg){
   }
   const bookmarks=cleanBookmarks([...cur.bookmarks],cur.pdf.numPages);
   cur.notes.bookmarks=bookmarks;
-  const notesRec={id:cur.meta.id,pages,lastPage:cur.page,bookmarks};
+  const scratch=cleanScratchData(cur.notes.scratch,cur.pdf.numPages);
+  cur.notes.scratch=scratch;
+  const notesRec={id:cur.meta.id,pages,lastPage:cur.page,bookmarks,scratch};
   try{
     if(wasDirty||wasBookmark){
       /* فقط تغییر نوشته‌ها سند را به بالای کتابخانه می‌برد؛ مارک تنها
@@ -3269,7 +4076,7 @@ async function openDrawer(){
   const cur=S.cur;if(!cur)return;
   $("#scrim").classList.add("on");$("#drawer").classList.add("on");
   $("#jumpInput").value=faNum(cur.page);
-  $("#jumpOf").textContent="از "+faNum(cur.pdf.numPages);
+  $("#jumpOf").textContent=t("ofTotal",{total:faNum(cur.pdf.numPages)});
   $("#drawerMarkCount").textContent=faNum(cur.bookmarks.size);
   $("#drawerAddPage").classList.toggle("on",isBlank(cur.meta));
   const grid=$("#drawerGrid");grid.innerHTML="";
@@ -3280,8 +4087,8 @@ async function openDrawer(){
     const marked=cur.bookmarks.has(i);
     b.className="page-thumb"+(i===cur.page?" cur":"");
     b.dataset.page=i;
-    b.setAttribute("aria-label","صفحهٔ "+faNum(i)+(marked?"، مارک‌شده":""));
-    const has=(cur.notes.pages[i]||[]).length>0;
+    b.setAttribute("aria-label",marked?t("pageAriaMarked",{n:faNum(i)}):t("pageAria",{n:faNum(i)}));
+    const has=(cur.notes.pages[i]||[]).length>0||((cur.notes.scratch||{})[i]||[]).length>0;
     b.innerHTML=`<span class="pt-img">${cur.thumbCache.has(i)?`<img src="${cur.thumbCache.get(i)}" alt="">`:""}</span>
       ${marked?'<span class="pt-bookmark"><svg width="17" height="21" viewBox="0 0 24 28" fill="currentColor" stroke="rgba(255,255,255,.9)" stroke-width="1.4" stroke-linejoin="round"><path d="M5 2.5h14V26l-7-4.6L5 26z"/></svg></span>':""}
       ${has?'<span class="pt-dot"></span>':""}<span class="pt-num">${faNum(i)}</span>`;
@@ -3290,7 +4097,7 @@ async function openDrawer(){
   }
   const empty=document.createElement("div");
   empty.className="drawer-empty";empty.id="drawerEmpty";empty.hidden=true;
-  empty.innerHTML="هنوز صفحه‌ای رو مارک نکردی.<br/>روی صفحهٔ مهم، دکمهٔ مارک بالای برنامه رو بزن تا اینجا پیداش کنی.";
+  empty.innerHTML=t("noMarkedPagesHtml");
   grid.appendChild(empty);
   setDrawerFilter(drawerFilter);
   const curCell=cells[cur.page-1];
@@ -3348,7 +4155,7 @@ $("#jumpForm").addEventListener("submit",e=>{
   const cur=S.cur;if(!cur)return;
   const n=parsePageNum($("#jumpInput").value);
   if(!Number.isFinite(n)||n<1||n>cur.pdf.numPages){
-    toast("شمارهٔ صفحه باید بین "+faNum(1)+" تا "+faNum(cur.pdf.numPages)+" باشه");
+    toast(t("pageRange",{from:faNum(1),to:faNum(cur.pdf.numPages)}));
     $("#jumpInput").select();
     return;
   }
@@ -3409,6 +4216,7 @@ function hideEraserCursor(){
   if(el)el.classList.remove("on");
 }
 function setTool(t){
+  if(t!=="eraser")toolState.lastTool=t;
   toolState.tool=t;
   if(t!=="eraser")hideEraserCursor();
   toolBtnEls.forEach(b=>b.classList.toggle("sel",b.dataset.tool===t));
@@ -3417,10 +4225,11 @@ function setTool(t){
   renderSelection();
   buildContextBar();
 }
-const toolBtnEls=[...document.querySelectorAll(".tool-btn")];
+const toolBtnEls=[...document.querySelectorAll(".tool-btn[data-tool]")];
 toolBtnEls.forEach(b=>{
   b.addEventListener("click",()=>setTool(b.dataset.tool));
 });
+$("#scratchBtn").addEventListener("click",addScratch);
 /* ۵ خانهٔ رنگ: زدن = انتخاب همان رنگ؛ زدنِ دوباره روی خانهٔ انتخاب‌شده،
    نگه‌داشتن خانه، یا دکمهٔ پالت = انتخاب رنگ تازه برای همان خانه و ذخیره‌اش. */
 const EDIT_ICON=`<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.15" fill="currentColor" stroke="none"/><circle cx="12" cy="7.5" r="1.15" fill="currentColor" stroke="none"/><circle cx="15.5" cy="10" r="1.15" fill="currentColor" stroke="none"/><path d="M12 21c4 0 9-2.2 9-6"/></svg>`;
@@ -3428,22 +4237,22 @@ function slotsOf(kind){return kind==="hl"?toolState.hlSlots:toolState.penSlots;}
 function slotIndexOf(kind){return kind==="hl"?toolState.hlSlot:toolState.penSlot;}
 function slotsHtml(kind,selIndex){
   const slots=slotsOf(kind);
-  return `<div class="slots" role="group" aria-label="پنج خانهٔ رنگ">${slots.map((c,i)=>
+  return `<div class="slots" role="group" aria-label="${esc(t("slotsAria"))}">${slots.map((c,i)=>
     `<button type="button" class="slot-dot${i===selIndex?" sel":""}" data-slot="${i}" data-kind="${kind}"
-      aria-label="خانهٔ رنگ ${faNum(i+1)}؛ برای تغییر رنگش نگه دار یا دوباره بزن"
-      title="برای تغییر رنگ این خانه نگه دار یا دوباره بزن"><i style="background:${c}"></i></button>`).join("")}
-    <button type="button" class="slot-edit" data-edit-kind="${kind}" aria-label="تغییر رنگ خانهٔ انتخاب‌شده" title="تغییر رنگ خانهٔ انتخاب‌شده">${EDIT_ICON}</button>
+      aria-label="${esc(t("slotAria",{n:faNum(i+1)}))}"
+      title="${esc(t("slotTitle"))}"><i style="background:${c}"></i></button>`).join("")}
+    <button type="button" class="slot-edit" data-edit-kind="${kind}" aria-label="${esc(t("editSlotColor"))}" title="${esc(t("editSlotColor"))}">${EDIT_ICON}</button>
   </div>`;
 }
 function openSlotPicker(kind,index,onDone){
   const palette=kind==="hl"?HL_COLORS:PEN_COLORS;
   const cur=slotsOf(kind)[index];
-  openModal(`<h2>رنگ خانهٔ ${faNum(index+1)} رو انتخاب کن</h2>
-    <p>همین رنگ برای این خانه ذخیره می‌شه و دفعه‌های بعد هم سر جاشه.</p>
+  openModal(`<h2>${esc(t("chooseSlotColor",{n:faNum(index+1)}))}</h2>
+    <p>${esc(t("slotColorSavedHint"))}</p>
     <div class="palette-grid">${palette.map(x=>
-      `<button type="button" class="palette-dot${x.c===cur?" sel":""}" data-color="${x.c}" aria-label="${x.n}" title="${x.n}"><i style="background:${x.c}"></i></button>`).join("")}
+      `<button type="button" class="palette-dot${x.c===cur?" sel":""}" data-color="${x.c}" aria-label="${esc(LANG==="en"?x.e:x.n)}" title="${esc(LANG==="en"?x.e:x.n)}"><i style="background:${x.c}"></i></button>`).join("")}
     </div>
-    <div class="modal-actions"><button class="btn-ghost" id="paletteCancel">انصراف</button></div>`);
+    <div class="modal-actions"><button class="btn-ghost" id="paletteCancel">${esc(t("cancel"))}</button></div>`);
   $("#paletteCancel").onclick=closeModal;
   document.querySelectorAll(".palette-dot").forEach(b=>{
     b.addEventListener("click",()=>{
@@ -3452,7 +4261,7 @@ function openSlotPicker(kind,index,onDone){
       syncSlotColors();saveSettings();
       closeModal();
       if(onDone)onDone(b.dataset.color);else buildContextBar();
-      toast("رنگ خانهٔ "+faNum(index+1)+" ذخیره شد");
+      toast(t("slotSaved",{n:faNum(index+1)}));
     });
   });
 }
@@ -3488,12 +4297,14 @@ function wireSlots(bar,onPick,onEditDone){
   });
 }
 function buildContextBar(){
-  const bar=$("#contextBar"),t=toolState.tool;
-  if(t==="hand"){bar.classList.remove("on");bar.innerHTML="";return;}
-  if(t==="lasso"){
+  const bar=$("#contextBar"),tool=toolState.tool;
+  const divider=$("#ctxDivider");
+  if(divider)divider.hidden=tool==="hand";
+  if(tool==="hand"){bar.classList.remove("on");bar.innerHTML="";return;}
+  if(tool==="lasso"){
     const sel=S.cur&&S.cur.selection;
     if(!sel){
-      bar.innerHTML=`<div class="ctx-row"><span class="ctx-label">دور نوشته‌ها یه حلقهٔ خط‌چین بکش تا انتخاب بشن</span></div>`;
+      bar.innerHTML=`<div class="ctx-row"><span class="ctx-label">${esc(t("lassoHint"))}</span></div>`;
       bar.classList.add("on");
       return;
     }
@@ -3511,26 +4322,30 @@ function buildContextBar(){
       color=>recolorSelection(color));
     return;
   }
-  const isPen=t==="pen",isHl=t==="hl";
+  const isPen=tool==="pen",isHl=tool==="hl";
   const kind=isPen?"pen":"hl";
   const curColor=isPen?toolState.penColor:toolState.hlColor;
   const width=isPen?toolState.penWidth:isHl?toolState.hlWidth:toolState.eraserWidth;
   const range=isPen?[1,9,0.2]:isHl?[7,30,1]:[10,46,2];
   const dotPx=isPen?clamp(width*1.7,3,24):isHl?clamp(width*0.95,8,27):clamp(width*0.72,10,28);
-  const straightBtn=isHl?`<button type="button" class="pill-toggle${toolState.hlStraight?" on":""}" id="hlStraightBtn" aria-pressed="${toolState.hlStraight}" title="هایلایتر فقط خط افقی صاف بکشد">
+  const straightBtn=isHl?`<button type="button" class="pill-toggle${toolState.hlStraight?" on":""}" id="hlStraightBtn" aria-pressed="${toolState.hlStraight}" aria-label="${esc(t("straightTitle"))}" title="${esc(t("straightTitle"))}">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 12h18"/><circle cx="3" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="21" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg>
-      فقط افقی</button>`:"";
+      <span class="pill-text">${esc(t("straightOnly"))}</span></button>`:"";
+  const eraserAutoBtn=tool==="eraser"?`<button type="button" class="pill-toggle${toolState.eraserAuto?" on":""}" id="eraserAutoBtn" aria-pressed="${toolState.eraserAuto}" title="${esc(t("eraserAutoTitle"))}">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5A5.5 5.5 0 0 1 20 14.5v.5a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>
+      ${esc(t("eraserAuto"))}</button>`:"";
   bar.innerHTML=`
     <div class="ctx-row">
-      ${t!=="eraser"?slotsHtml(kind,slotIndexOf(kind)):`<span class="ctx-label" style="white-space:nowrap">اندازهٔ پاک‌کن</span>`}
+      ${tool!=="eraser"?slotsHtml(kind,slotIndexOf(kind)):`<span class="ctx-label eraser-label" style="white-space:nowrap">${esc(t("eraserSize"))}</span>`}
+      ${eraserAutoBtn}
       ${straightBtn}
       <div class="size-wrap">
-        <span class="size-preview"><i id="sizeDot" style="width:${dotPx}px;height:${dotPx}px;${t==="eraser"?"background:transparent;border:2px solid var(--ink2)":"background:"+curColor}"></i></span>
-        <input type="range" id="sizeRange" min="${range[0]}" max="${range[1]}" step="${range[2]}" value="${width}" aria-label="ضخامت" />
+        <span class="size-preview"><i id="sizeDot" style="width:${dotPx}px;height:${dotPx}px;${tool==="eraser"?"background:transparent;border:2px solid var(--ink2)":"background:"+curColor}"></i></span>
+        <input type="range" id="sizeRange" min="${range[0]}" max="${range[1]}" step="${range[2]}" value="${width}" aria-label="${esc(t("thickness"))}" />
       </div>
     </div>`;
   bar.classList.add("on");
-  if(t!=="eraser")wireSlots(bar,
+  if(tool!=="eraser")wireSlots(bar,
     (color,index,k)=>{
       if(index===slotIndexOf(k)){openSlotPicker(k,index,()=>buildContextBar());return;}
       if(k==="hl")toolState.hlSlot=index;else toolState.penSlot=index;
@@ -3542,7 +4357,13 @@ function buildContextBar(){
     toolState.hlStraight=!toolState.hlStraight;
     saveSettings();
     buildContextBar();
-    toast(toolState.hlStraight?"هایلایتر فقط خط افقی صاف می‌کشه":"هایلایتر آزاد شد");
+    toast(toolState.hlStraight?t("hlStraightOn"):t("hlStraightOff"));
+  });
+  const eraserAutoEl=$("#eraserAutoBtn");
+  if(eraserAutoEl)eraserAutoEl.addEventListener("click",()=>{
+    toolState.eraserAuto=!toolState.eraserAuto;
+    saveSettings();
+    buildContextBar();
   });
   const rangeEl=$("#sizeRange");
   rangeEl.addEventListener("input",()=>{
@@ -3590,15 +4411,15 @@ function renderSelection(){
   box.style.display="block";
   box.style.left=x+"px";box.style.top=y+"px";
   box.style.width=bw+"px";box.style.height=bh+"px";
-  const cnt=faNum(strokes.length)+" نوشته";
+  const cnt=t("strokesCount",{n:faNum(strokes.length)});
   if(cur._selCnt!==cnt){cur._selCnt=cnt;selCountEl.textContent=cnt;}
   act.style.display="flex";
   if(!cur._selActW){cur._selActW=act.offsetWidth;cur._selActH=act.offsetHeight;}
   const aw=cur._selActW,ah=cur._selActH;
   const ax=clamp(x+bw/2-aw/2,8,Math.max(8,W-aw-8));
   let ay=y-ah-10;
-  if(ay<76)ay=y+bh+10;
-  ay=clamp(ay,8,Math.max(8,H-ah-214));
+  if(ay<64)ay=y+bh+10;
+  ay=clamp(ay,8,Math.max(8,H-ah-196));
   act.style.left=ax+"px";act.style.top=ay+"px";
 }
 function setSelection(page,ids){
@@ -3655,7 +4476,7 @@ function copySelection(){
   redrawInk(sel.page);
   setSelection(sel.page,clones.map(s=>s.id));
   scheduleSave();
-  toast("کپی شد؛ بکشش هرجا می‌خوای");
+  toast(t("copiedDrag"));
 }
 function deleteSelection(){
   const cur=S.cur;if(!cur||!cur.selection)return;
@@ -3668,7 +4489,7 @@ function deleteSelection(){
   redrawInk(sel.page);
   clearSelection();
   scheduleSave();
-  toast("انتخاب‌شده‌ها حذف شدن؛ با «برگردان» برمی‌گردن");
+  toast(t("selectionDeleted"));
 }
 function recolorSelection(color){
   const cur=S.cur;if(!cur||!cur.selection)return;
@@ -3727,6 +4548,33 @@ function applyAction(action,dir){
       const have=new Set(pageStrokes(action.page).map(s=>s.id));
       action.strokes.forEach(s=>{if(!have.has(s.id))pageStrokes(action.page).push(s);});
     }
+  }else if(action.type==="scratchAdd"||action.type==="scratchDelete"){
+    const sheets=pageScratch(action.page);
+    const exists=sheets.some(sh=>sh.id===action.scratchId);
+    const want=(action.type==="scratchAdd")===(dir==="redo");
+    if(want&&!exists)sheets.splice(clamp(action.index,0,sheets.length),0,action.sheet);
+    if(!want&&exists)cur.notes.scratch[action.page]=
+      sheets.filter(sh=>sh.id!==action.scratchId);
+  }else if(action.type==="scratchMove"||action.type==="scratchResize"){
+    const sheet=scratchById(action.page,action.scratchId);
+    if(sheet)Object.assign(sheet,dir==="undo"?action.before:action.after);
+  }else if(action.type==="scratchStroke"){
+    const sheet=scratchById(action.page,action.scratchId);
+    if(sheet){
+      if(dir==="undo")sheet.strokes=sheet.strokes.filter(st=>st.id!==action.stroke.id);
+      else if(!sheet.strokes.some(st=>st.id===action.stroke.id))sheet.strokes.push(action.stroke);
+    }
+  }else if(action.type==="scratchErase"){
+    const sheet=scratchById(action.page,action.scratchId);
+    if(sheet){
+      if(dir==="undo"){
+        [...action.items].sort((a,b)=>a.index-b.index).forEach(({stroke,index})=>
+          sheet.strokes.splice(clamp(index,0,sheet.strokes.length),0,stroke));
+      }else{
+        const ids=new Set(action.items.map(it=>it.stroke.id));
+        sheet.strokes=sheet.strokes.filter(st=>!ids.has(st.id));
+      }
+    }
   }else if(action.type==="move"||action.type==="recolor"){
     const byId=new Map(pageStrokes(action.page).map(s=>[s.id,s]));
     action.items.forEach(it=>{
@@ -3736,6 +4584,7 @@ function applyAction(action,dir){
     });
   }
   redrawInk(action.page);
+  if(action.type.startsWith("scratch"))syncScratch(action.page,true);
   if(cur.selection){
     const existing=new Set(pageStrokes(cur.selection.page).map(s=>s.id));
     cur.selection.ids=cur.selection.ids.filter(id=>existing.has(id));
@@ -3758,14 +4607,15 @@ $("#moreBtn").addEventListener("click",()=>{
   const has=pageStrokes(cur.page).length>0;
   const marked=cur.bookmarks.has(cur.page);
   openModal(`<h2>${esc(cur.meta.name)}</h2><div class="sheet-actions">
-    <button id="moreBookmark">${marked?ICONS.bookmarkFill:ICONS.bookmark}${marked?"برداشتن مارک صفحهٔ "+faNum(cur.page):"مارک کردن صفحهٔ "+faNum(cur.page)}</button>
-    ${isBlank(cur.meta)?`<button id="moreAddPage">${CAT_ICONS.plus}افزودن صفحهٔ خالی بعد از این صفحه</button>`:""}
-    <button id="moreFit">${ICONS.fit}جا شدن در عرض نمایشگر</button>
-    <button id="moreExport">${ICONS.export}خروجی PDF با حاشیه‌نویسی</button>
-    <button id="morePalm">${ICONS.fit}رد کف دست: ${toolState.palmGuard?"روشن":"خاموش"}</button>
-    <button id="moreClear" class="${has?"danger":""}" ${has?"":"disabled style=opacity:.4"}>${ICONS.clear}پاک کردن حاشیه‌های این صفحه</button>
+    <button id="moreBookmark">${marked?ICONS.bookmarkFill:ICONS.bookmark}${esc(marked?t("unbookmarkPageN",{n:faNum(cur.page)}):t("bookmarkPageN",{n:faNum(cur.page)}))}</button>
+    ${isBlank(cur.meta)?`<button id="moreAddPage">${CAT_ICONS.plus}${esc(t("addPageAfter"))}</button>`:""}
+    <button id="moreFit">${ICONS.fit}${esc(t("fitWidth"))}</button>
+    <button id="moreExport">${ICONS.export}${esc(t("exportAnnotated"))}</button>
+    <button id="morePalm">${ICONS.fit}${esc(t("palmGuard",{state:t(toolState.palmGuard?"on":"off")}))}</button>
+    <button id="moreLang">${ICONS.lang}${esc(t("langMenu"))}</button>
+    <button id="moreClear" class="${has?"danger":""}" ${has?"":"disabled style=opacity:.4"}>${ICONS.clear}${esc(t("clearPageAnnotations"))}</button>
   </div>
-  <div class="sheet-credit"><b>PDF Notes</b> — ساختهٔ <b>Ar_8</b> با کمک <b>Muse</b></div>`);
+  <div class="sheet-credit">${t("creditMainHtml")}</div>`);
   $("#moreBookmark").onclick=()=>{closeModal();toggleBookmark();};
   const addPageBtn=$("#moreAddPage");
   if(addPageBtn)addPageBtn.onclick=()=>{closeModal();openAddPageModal();};
@@ -3773,11 +4623,10 @@ $("#moreBtn").addEventListener("click",()=>{
   $("#morePalm").onclick=()=>{
     toolState.palmGuard=!toolState.palmGuard;
     saveSettings();closeModal();
-    toast(toolState.palmGuard
-      ?"رد کف دست روشن شد؛ کف دستت خط رو قطع نمی‌کنه"
-      :"رد کف دست خاموش شد؛ رفتار لمسی معمولی برگشت",3600);
+    toast(toolState.palmGuard?t("palmOnToast"):t("palmOffToast"),3600);
   };
   $("#moreExport").onclick=()=>{closeModal();exportDoc(cur.meta.id);};
+  $("#moreLang").onclick=()=>{closeModal();applyLanguage(LANG==="en"?"fa":"en");};
   $("#moreClear").onclick=()=>{
     closeModal();
     const strokes=pageStrokes(cur.page).slice();
@@ -3785,7 +4634,7 @@ $("#moreBtn").addEventListener("click",()=>{
     cur.notes.pages[cur.page]=[];
     pushUndo({type:"clear",page:cur.page,strokes});
     redrawInk(cur.page);scheduleSave();
-    toast("حاشیه‌های این صفحه پاک شد؛ با «برگردان» برمی‌گرده");
+    toast(t("annotationsCleared"));
   };
 });
 
@@ -3918,6 +4767,16 @@ function cancelGesture(){
     redrawInk(gesture.page);
   }
   if(gesture.kind==="lasso")clearLassoPath();
+  if(gesture.kind==="scratchDraw")redrawScratch(gesture.page,gesture.sheet,gesture.el);
+  if(gesture.kind==="scratchErase"&&gesture.removed.length){
+    [...gesture.removed].sort((a,b)=>a.index-b.index).forEach(({stroke,index})=>
+      gesture.sheet.strokes.splice(clamp(index,0,gesture.sheet.strokes.length),0,stroke));
+    redrawScratch(gesture.page,gesture.sheet,gesture.el);
+  }
+  if(gesture.kind==="scratchMove"){
+    gesture.sheet.x=gesture.orig.x;gesture.sheet.y=gesture.orig.y;
+    syncScratch(gesture.page,true);
+  }
   if(gesture.kind==="move"){
     const byId=new Map(gesture.orig.map(o=>[o.id,o.points]));
     selectionStrokes().forEach(s=>{
@@ -3942,20 +4801,50 @@ function startGesture(e){
     suspect:!!(toolState.palmGuard&&isLargeContact(e))};
   const t=toolState.tool;
   if(t==="hand"||spaceDown||e.button===1||e.button===2){
-    gesture={...base,kind:"pan",startX:e.clientX,startY:e.clientY,
-      panX:cur.panX,scrollY:cur.scrollY,
-      downTime:Date.now(),moved:0,
-      samples:[{t:performance.now(),y:e.clientY}]};
+    let sheet=null,sheetPage=0,sheetRec=null,sheetPoint=null;
+    if(t==="hand"&&!spaceDown&&!e.button){
+      const found=pageAtPoint(e.clientX,e.clientY);
+      sheetPoint=normPointRaw(e,found.rec);
+      sheet=scratchAt(found.page,sheetPoint);
+      sheetPage=found.page;sheetRec=found.rec;
+    }
+    if(sheet){
+      activeScratchId=sheet.id;
+      gesture={...base,kind:"scratchMove",page:sheetPage,rec:sheetRec,sheet,
+        start:sheetPoint,orig:{x:sheet.x,y:sheet.y},moved:false};
+      syncScratch(sheetPage);
+    }else{
+      gesture={...base,kind:"pan",startX:e.clientX,startY:e.clientY,
+        panX:cur.panX,scrollY:cur.scrollY,
+        downTime:Date.now(),moved:0,
+        samples:[{t:performance.now(),y:e.clientY}]};
+    }
   }else if(t==="eraser"){
     const{page,rec:pageRec}=pageAtPoint(e.clientX,e.clientY);
     refreshInk(pageRec,true);
-    gesture={...base,kind:"erase",page,rec:pageRec,removed:[],last:normPoint(e,pageRec)};
     const sp=stagePoint(e);showEraserCursor(sp.x,sp.y);
-    if(eraseAt(gesture.last,page))redrawInk(page);
+    const raw=normPointRaw(e,pageRec),sheet=scratchAt(page,raw);
+    if(sheet){
+      activeScratchId=sheet.id;syncScratch(page);
+      const el=pageRec.scratchEls&&pageRec.scratchEls.get(sheet.id);
+      gesture={...base,kind:"scratchErase",page,rec:pageRec,sheet,el,
+        removed:[],last:scratchPoint(sheet,raw)};
+      if(eraseScratchAt(gesture,gesture.last))redrawScratch(page,sheet,el);
+    }else{
+      gesture={...base,kind:"erase",page,rec:pageRec,removed:[],last:normPoint(e,pageRec)};
+      if(eraseAt(gesture.last,page))redrawInk(page);
+    }
   }else if(t==="lasso"){
     const{page,rec:pageRec}=pageAtPoint(e.clientX,e.clientY);
     refreshInk(pageRec,true);
     const p=normPointRaw(e,pageRec),sel=cur.selection;
+    const sheet=scratchAt(page,p);
+    if(sheet){
+      activeScratchId=sheet.id;syncScratch(page);
+      gesture={...base,kind:"scratchMove",page,rec:pageRec,sheet,
+        start:p,orig:{x:sheet.x,y:sheet.y},moved:false};
+      return;
+    }
     let moving=false;
     if(sel&&sel.page===page&&sel.bbox){
       const padX=14/pageCssW(),padY=14/pageCssH(page),b=sel.bbox;
@@ -3973,6 +4862,35 @@ function startGesture(e){
   }else{
     const{page,rec:pageRec}=pageAtPoint(e.clientX,e.clientY);
     const isPen=t==="pen";
+    const raw=normPointRaw(e,pageRec),sheet=scratchAt(page,raw);
+    if(sheet){
+      activeScratchId=sheet.id;syncScratch(page);
+      const el=pageRec.scratchEls&&pageRec.scratchEls.get(sheet.id);
+      const{w:cssW,h:cssH}=scratchCssSize(page,sheet);
+      const stroke={
+        id:uid(),tool:t,
+        color:isPen?toolState.penColor:toolState.hlColor,
+        width:(isPen?toolState.penWidth:toolState.hlWidth)/600/sheet.w,
+        points:[scratchPoint(sheet,raw)]
+      };
+      gesture={...base,kind:"scratchDraw",page,rec:pageRec,sheet,el,stroke,
+        straight:t==="hl"&&toolState.hlStraight,cssW,cssH,
+        last:stroke.points[0],lastMid:stroke.points[0]};
+      const canvas=el&&el.querySelector("canvas");
+      if(canvas){
+        const ctx=canvas.getContext("2d");
+        gesture.ctx=ctx;
+        const k=canvas.width/cssW;
+        ctx.setTransform(k,0,0,k,0,0);
+        ctx.globalAlpha=t==="hl"?0.38:1;
+        ctx.strokeStyle=stroke.color;ctx.fillStyle=stroke.color;
+        ctx.lineWidth=Math.max(0.6,stroke.width*cssW);
+        ctx.lineCap="round";ctx.lineJoin="round";
+        const q=stroke.points[0];
+        ctx.beginPath();ctx.arc(q.x*cssW,q.y*cssH,ctx.lineWidth/2,0,Math.PI*2);ctx.fill();
+      }
+      return;
+    }
     const stroke={
       id:uid(),tool:t,
       color:isPen?toolState.penColor:toolState.hlColor,
@@ -4019,7 +4937,7 @@ stage.addEventListener("pointerdown",e=>{
     noteContact(e,true,"extra");
     return;
   }
-  const writing=["draw","erase","lasso","move"].includes(gesture.kind);
+  const writing=["draw","erase","lasso","move","scratchDraw","scratchErase","scratchMove"].includes(gesture.kind);
   if(toolState.palmGuard&&writing&&e.pointerType!=="pen"){
     const age=performance.now()-(gesture.startTime||0);
     const moved=gesture.movedDist||0;
@@ -4159,6 +5077,69 @@ stage.addEventListener("pointermove",e=>{
       if(erased)redrawInk(gesture.page);
       gesture.last=p;
     }
+  }else if(gesture.kind==="scratchMove"){
+    const p=normPointRaw(e,gesture.rec);
+    const sheet=gesture.sheet;
+    sheet.x=clamp(gesture.orig.x+(p.x-gesture.start.x),0,1-sheet.w);
+    sheet.y=clamp(gesture.orig.y+(p.y-gesture.start.y),0,1-sheet.h);
+    if(Math.abs(sheet.x-gesture.orig.x)+Math.abs(sheet.y-gesture.orig.y)>0.001)
+      gesture.moved=true;
+    const el=gesture.rec.scratchEls&&gesture.rec.scratchEls.get(sheet.id);
+    if(el)positionScratchEl(sheet,el);
+  }else if(gesture.kind==="scratchDraw"){
+    const sheet=gesture.sheet,cssW=gesture.cssW,cssH=gesture.cssH,ctx=gesture.ctx;
+    if(gesture.straight){
+      const start=gesture.stroke.points[0];
+      const p=scratchPoint(sheet,normPointRaw(e,gesture.rec));
+      const end={x:p.x,y:start.y};
+      gesture.stroke.points=Math.abs(end.x-start.x)<0.001?[start]:[start,end];
+      gesture.last=end;gesture.lastMid=end;
+      redrawScratch(gesture.page,sheet,gesture.el);
+      if(ctx){
+        const canvas=gesture.el.querySelector("canvas");
+        const k=canvas.width/cssW;
+        ctx.setTransform(k,0,0,k,0,0);
+        ctx.globalAlpha=0.38;
+        ctx.strokeStyle=gesture.stroke.color;ctx.fillStyle=gesture.stroke.color;
+        ctx.lineWidth=Math.max(0.6,gesture.stroke.width*cssW);
+        ctx.lineCap="round";ctx.lineJoin="round";
+        ctx.beginPath();
+        if(gesture.stroke.points.length===1)
+          ctx.arc(start.x*cssW,start.y*cssH,ctx.lineWidth/2,0,Math.PI*2),ctx.fill();
+        else{
+          ctx.moveTo(start.x*cssW,start.y*cssH);
+          ctx.lineTo(end.x*cssW,end.y*cssH);ctx.stroke();
+        }
+        ctx.globalAlpha=1;ctx.setTransform(1,0,0,1,0,0);
+      }
+    }else if(ctx){
+      for(const ev of events){
+        const p=scratchPoint(sheet,normPointRaw(ev,gesture.rec));
+        if(Math.hypot((p.x-gesture.last.x)*cssW,(p.y-gesture.last.y)*cssH)<1.0)continue;
+        gesture.stroke.points.push(p);
+        const mid={x:(gesture.last.x+p.x)/2,y:(gesture.last.y+p.y)/2};
+        ctx.beginPath();
+        ctx.moveTo(gesture.lastMid.x*cssW,gesture.lastMid.y*cssH);
+        ctx.quadraticCurveTo(gesture.last.x*cssW,gesture.last.y*cssH,mid.x*cssW,mid.y*cssH);
+        ctx.stroke();
+        gesture.lastMid=mid;gesture.last=p;
+      }
+    }
+  }else if(gesture.kind==="scratchErase"){
+    const{w:cssW,h:cssH}=scratchCssSize(gesture.page,gesture.sheet);
+    const ratio=cssH/cssW;
+    for(const ev of events){
+      const p=scratchPoint(gesture.sheet,normPointRaw(ev,gesture.rec));
+      const last=gesture.last;
+      const steps=Math.max(1,Math.ceil(Math.hypot(p.x-last.x,(p.y-last.y)*ratio)/0.01));
+      let erased=false;
+      for(let i=1;i<=steps;i++)
+        if(eraseScratchAt(gesture,{x:last.x+(p.x-last.x)*i/steps,
+            y:last.y+(p.y-last.y)*i/steps}))erased=true;
+      if(erased)redrawScratch(gesture.page,gesture.sheet,gesture.el);
+      gesture.last=p;
+    }
+    const sp=stagePoint(e);showEraserCursor(sp.x,sp.y);
   }else if(gesture.kind==="pan"){
     const dx=e.clientX-gesture.startX,dy=e.clientY-gesture.startY;
     gesture.moved=Math.max(gesture.moved,Math.hypot(dx,dy));
@@ -4196,7 +5177,7 @@ function endPointer(e){
     return;
   }
   if(gesture.pointerId!==e.pointerId)return;
-  if(gesture.kind==="erase"&&e.pointerType==="touch")hideEraserCursor();
+  if((gesture.kind==="erase"||gesture.kind==="scratchErase")&&e.pointerType==="touch")hideEraserCursor();
   for(const v of pointers.values())if(v.role==="pending")v.role="ignored";
   const g=gesture;gesture=null;
   if(g.holdTimer){clearTimeout(g.holdTimer);g.holdTimer=null;}
@@ -4211,8 +5192,8 @@ function endPointer(e){
         const ids=pageStrokes(g.page).filter(s=>strokeInLasso(s,poly)).map(s=>s.id);
         if(ids.length){
           setSelection(g.page,ids);
-          toast(faNum(ids.length)+" نوشته انتخاب شد؛ بکشش تا جابه‌جا بشه");
-        }else toast("چیزی انتخاب نشد؛ دور نوشته‌ها حلقه بکش");
+          toast(t("selectedCount",{n:faNum(ids.length)}));
+        }else toast(t("nothingSelected"));
       }
     }
   }else if(g.kind==="move"){
@@ -4245,7 +5226,46 @@ function endPointer(e){
     }else if(g.removed.length){
       pushUndo({type:"erase",page:g.page,items:g.removed});
       scheduleSave();
+      maybeAutoDeselectEraser(g.removed.length);
     }
+  }else if(g.kind==="scratchDraw"){
+    if(g.ctx){g.ctx.globalAlpha=1;g.ctx.setTransform(1,0,0,1,0,0);}
+    if(shouldDiscardSuspect({suspect:g.suspect,movedDist:g.movedDist||0,duration})){
+      redrawScratch(g.page,g.sheet,g.el);
+      palmStats.discardedSuspect++;
+    }else{
+      if(!g.straight&&g.ctx&&g.stroke.points.length>1){
+        const k=g.el.querySelector("canvas").width/g.cssW;
+        g.ctx.setTransform(k,0,0,k,0,0);
+        g.ctx.globalAlpha=g.stroke.tool==="hl"?0.38:1;
+        g.ctx.beginPath();
+        g.ctx.moveTo(g.lastMid.x*g.cssW,g.lastMid.y*g.cssH);
+        g.ctx.lineTo(g.last.x*g.cssW,g.last.y*g.cssH);
+        g.ctx.stroke();
+        g.ctx.globalAlpha=1;g.ctx.setTransform(1,0,0,1,0,0);
+      }
+      g.sheet.strokes.push(g.stroke);
+      pushUndo({type:"scratchStroke",page:g.page,scratchId:g.sheet.id,stroke:g.stroke});
+      scheduleSave();
+    }
+  }else if(g.kind==="scratchErase"){
+    if(g.suspect&&(g.movedDist||0)<18&&duration>300&&g.removed.length){
+      [...g.removed].sort((a,b)=>a.index-b.index).forEach(({stroke,index})=>
+        g.sheet.strokes.splice(clamp(index,0,g.sheet.strokes.length),0,stroke));
+      redrawScratch(g.page,g.sheet,g.el);
+      palmStats.discardedSuspect++;
+    }else if(g.removed.length){
+      pushUndo({type:"scratchErase",page:g.page,scratchId:g.sheet.id,items:g.removed});
+      scheduleSave();
+      maybeAutoDeselectEraser(g.removed.length);
+    }
+  }else if(g.kind==="scratchMove"){
+    if(g.moved){
+      pushUndo({type:"scratchMove",page:g.page,scratchId:g.sheet.id,
+        before:g.orig,after:{x:g.sheet.x,y:g.sheet.y,w:g.sheet.w,h:g.sheet.h}});
+      scheduleSave();
+    }
+    syncScratch(g.page,true);
   }else if(g.kind==="pan"){
     const now=performance.now();
     let v=0;
@@ -4289,7 +5309,7 @@ stage.addEventListener("pointercancel",e=>{
       if(cur){cur.pinching=false;scheduleRenderSettle(60);}
     }
   }else if(gesture&&gesture.pointerId===e.pointerId){
-    if(gesture.kind==="erase")hideEraserCursor();
+    if(gesture.kind==="erase"||gesture.kind==="scratchErase")hideEraserCursor();
     cancelGesture();
   }
 });
@@ -4347,9 +5367,9 @@ function loadPdfLib(){
   return pdfLibPromise;
 }
 async function exportDoc(id){
-  busy(true,"در حال آماده‌کردن خروجی…");
+  busy(true,t("exporting"));
   try{await loadPdfLib();}
-  catch(e){busy(false);toast("ابزار خروجی لود نشد؛ یه بار با اینترنت برنامه رو باز کن");return;}
+  catch(e){busy(false);toast(t("exportLibFailed"));return;}
   try{
     let meta,notes,fileRec;
     if(S.cur&&S.cur.meta.id===id){
@@ -4395,7 +5415,7 @@ async function exportDoc(id){
     const out=await doc.save();
     const blob=new Blob([out],{type:"application/pdf"});
     const safeName=(meta.name.replace(/[\\/:*?"<>|]/g," ").trim()||"document");
-    const fileName=safeName+" - حاشیه‌نویسی.pdf";
+    const fileName=safeName+" - "+t("annotatedSuffix")+".pdf";
     busy(false);
     const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||
       (navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
@@ -4413,12 +5433,12 @@ async function exportDoc(id){
       a.href=url;a.download=fileName;
       document.body.appendChild(a);a.click();a.remove();
       setTimeout(()=>URL.revokeObjectURL(url),4000);
-      toast("خروجی دانلود شد");
+      toast(t("exportDownloaded"));
     }
   }catch(e){
     busy(false);
     const msg=String(e&&e.message||"");
-    toast(/encrypt/i.test(msg)?"این PDF رمز داره و خروجی گرفته نمی‌شه":"خروجی گرفته نشد؛ دوباره تلاش کن",3800);
+    toast(/encrypt/i.test(msg)?t("exportPassword"):t("exportFailed"),3800);
   }
 }
 $("#exportBtn").addEventListener("click",()=>{if(S.cur)exportDoc(S.cur.meta.id);});
@@ -4441,8 +5461,8 @@ window.addEventListener("keydown",e=>{
   if((e.ctrlKey||e.metaKey)&&e.code==="KeyD"&&S.cur.selection){e.preventDefault();copySelection();return;}
   if((e.key==="Delete"||e.key==="Backspace")&&S.cur.selection){e.preventDefault();deleteSelection();return;}
   switch(e.code){
-    case "ArrowLeft":goPage(S.cur.page+1);break;
-    case "ArrowRight":goPage(S.cur.page-1);break;
+    case "ArrowLeft":goPage(S.cur.page+(LANG==="en"?-1:1));break;
+    case "ArrowRight":goPage(S.cur.page+(LANG==="en"?1:-1));break;
     case "ArrowDown":case "PageDown":animateScrollTo(S.cur.scrollY+stageSize().H*0.85);break;
     case "ArrowUp":case "PageUp":animateScrollTo(S.cur.scrollY-stageSize().H*0.85);break;
     case "Home":goPage(1);break;
@@ -4456,6 +5476,7 @@ window.addEventListener("keydown",e=>{
     case "KeyL":setTool("lasso");break;
     case "KeyV":setTool("hand");break;
     case "KeyB":toggleBookmark();break;
+    case "KeyN":addScratch();break;
   }
 });
 window.addEventListener("keyup",e=>{
@@ -4479,8 +5500,8 @@ window.addEventListener("keyup",e=>{
       حافظهٔ جدا هستند؛ روی اندروید و کامپیوتر برنامهٔ نصب‌شده
       همان حافظهٔ مرورگر را دارد. */
 /* شمارهٔ کش جدا از شمارهٔ نسخهٔ برنامه است و با هر انتشار بالا
-   می‌رود تا پوستهٔ تازه کش شود؛ نسخهٔ فعلی برنامه ۱٫۷ است. */
-const SHELL_CACHE="pdf-notes-shell-v14";
+   می‌رود تا پوستهٔ تازه کش شود؛ نسخهٔ فعلی برنامه ۱٫۸ است. */
+const SHELL_CACHE="pdf-notes-shell-v15";
 /* فقط فایل‌های متنی‌ای که واقعاً روی هاست هستند؛ فونت‌ها و آیکن
    داخل pdf-fonts-data.js جاسازی شده‌اند و آیکن مانیفست/تب مرورگر
    فایل متنی assets/icon.svg است؛ فایل باینری جدا لازم نیست. */
@@ -4499,7 +5520,7 @@ window.addEventListener("beforeinstallprompt",e=>{
 });
 window.addEventListener("appinstalled",()=>{
   deferredInstall=null;updateOfflineUI();
-  toast("PDF Notes نصب شد؛ از آیکن خودش بازش کن",4200);
+  toast(t("installedToast"),4200);
 });
 function deviceKind(){
   const ua=navigator.userAgent||"";
@@ -4509,13 +5530,11 @@ function deviceKind(){
   return "desktop";
 }
 function installHint(){
-  if(deferredInstall)return "دکمهٔ «نصب برنامه» رو بزن تا با آیکن خودش نصب بشه";
+  if(deferredInstall)return t("installHintButton");
   const kind=deviceKind();
-  if(kind==="ios")
-    return "از دکمهٔ اشتراک‌گذاری (Share) گزینهٔ Add to Home Screen رو بزن";
-  if(kind==="android")
-    return "از منوی مرورگر (⋮) گزینهٔ «نصب برنامه» یا «افزودن به صفحهٔ اصلی» رو بزن";
-  return "از آیکن نصب توی نوار آدرس مرورگر، یا از منوی مرورگر گزینهٔ «نصب PDF Notes» رو بزن";
+  if(kind==="ios")return t("installHintIos");
+  if(kind==="android")return t("installHintAndroid");
+  return t("installHintDesktop");
 }
 function isStandalone(){
   return (window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches)||
@@ -4536,20 +5555,20 @@ function updateOfflineUI(){
   const installBtn=$("#installBtn");
   if(installBtn)installBtn.hidden=!(deferredInstall&&!standalone&&!embedded);
   $("#offlineText").textContent=storageWiped
-    ?"فایل‌هایی که قبلاً اینجا بودن از حافظهٔ مرورگر پاک شدن. اگه فایل پشتیبان داری از «بازیابی پشتیبان» برگردونشون؛ و برای اینکه دوباره پیش نیاد، برنامه رو از لینک مستقیمش باز کن، میان‌بر قدیمی رو حذف کن و از همین صفحه دوباره نصبش کن: "+installHint()+"."
+    ?t("offlineWiped",{hint:installHint()})
     :embedded
-      ?"این نما داخل یه صفحهٔ دیگه باز شده؛ اینجا فایل‌ها بعد از بستن پاک می‌شن و آفلاین هم کار نمی‌کنه. برنامه رو از لینک مستقیمش توی مرورگر دستگاهت باز کن و از همون‌جا نصبش کن یا به صفحهٔ اصلی اضافه‌اش کن."
+      ?t("offlineEmbedded")
       :!online
-        ?"آفلاین هستی و برنامه باز شده — نوشتن، ذخیره و خروجی روی همین دستگاه کار می‌کنه."
+        ?t("offlineNow")
         :swState==="failed"
-          ?"آفلاین روی این آدرس فعال نشد. برنامه رو از لینک مستقیمش توی مرورگر دستگاهت (مثل کروم، سافاری یا اج) باز کن، میان‌بر قدیمی رو حذف کن و از همین صفحه دوباره نصبش کن: "+installHint()+"؛ بعد یه بار با اینترنت از آیکن تازه بازش کن."
+          ?t("offlineFailed",{hint:installHint()})
           :offlineReady&&standalone
-            ?"آفلاین آماده‌ست و از برنامهٔ نصب‌شده باز شدی. فایل‌ها و نوشته‌ها همین‌جا می‌مونن؛ همیشه از همین آیکن باز کن. هر چند وقت یه بار هم از کتابخانه پشتیبان بگیر."
+            ?t("offlineReadyStandalone")
             :offlineReady
               ?(deviceKind()==="ios"
-                ?"آفلاین آماده‌ست، ولی الان داخل مرورگری، نه از آیکن برنامه. اگه آیکن قدیمی داری اول حذفش کن، بعد "+installHint()+" و بعدش همیشه از آیکن تازه باز کن؛ کتابخانهٔ مرورگر و آیکن جدا هستن."
-                :"آفلاین آماده‌ست و الان داخل مرورگری. برای اینکه مثل یه برنامهٔ جدا با آیکن خودش باز بشه، "+installHint()+"؛ فایل‌ها و نوشته‌هات همین‌جا می‌مونن.")
-              :"در حال آماده‌سازی برای آفلاین… یه بار با اینترنت همین صفحه رو باز نگه دار تا آماده بشه؛ بعدش برای باز شدن و نوشتن اینترنت لازم نیست.";
+                ?t("offlineReadyIos",{hint:installHint()})
+                :t("offlineReadyBrowser",{hint:installHint()}))
+              :t("offlinePreparing");
 }
 async function refreshOfflineReady(){
   if(!("caches" in window)){offlineReady=false;updateOfflineUI();return;}
@@ -4572,7 +5591,8 @@ async function setupOffline(){
     const promptEvent=deferredInstall;deferredInstall=null;
     updateOfflineUI();
     try{
-      await promptEvent.prompt();
+      const showInstall=promptEvent.prompt.bind(promptEvent);
+      await showInstall();
       const choice=await promptEvent.userChoice.catch(()=>null);
       if(choice&&choice.outcome!=="accepted")updateOfflineUI();
     }catch(e){updateOfflineUI();}
@@ -4580,7 +5600,7 @@ async function setupOffline(){
   updateOfflineUI();
   window.addEventListener("offline",()=>{
     updateOfflineUI();
-    toast("اینترنت قطع شد؛ نوشتن و ذخیره روی دستگاه ادامه داره",3400);
+    toast(t("offlineToast"),3400);
   });
   window.addEventListener("online",updateOfflineUI);
   if(navigator.storage&&navigator.storage.persist){
@@ -4594,7 +5614,7 @@ async function setupOffline(){
     navigator.serviceWorker.addEventListener("controllerchange",()=>{
       swState="active";
       refreshOfflineReady();
-      if(hadController)toast("نسخهٔ تازهٔ برنامه آماده‌ست؛ دفعهٔ بعد که بازش کنی اعمال می‌شه",4200);
+      if(hadController)toast(t("updateReadyToast"),4200);
     });
     try{
       /* سرویس‌ورکر در ریشه کنار index.html است؛ scope پیش‌فرضش پوشهٔ
@@ -4682,8 +5702,11 @@ window.addEventListener("orientationchange",()=>{
 });
 
 /* ================= Init ================= */
-window.__pdfNotes={importFiles,openDoc,closeDoc,exportDoc,exportBackup,importBackup,goPage,redrawInk,setTool,copySelection,deleteSelection,clearSelection,toggleBookmark,openAbout,openChangelog,openBlankModal,createBlankNotebook,openAddPageModal,addBlankPage,renderLibrary,cleanBookmarks,CHANGELOG,APP_VERSION,state:S,toolState,palmStats,isLargeContact,shouldRescue,shouldConvertPinch,shouldDiscardSuspect,bytesToBase64,base64ToBytes,parsePaper,paperId,isValidPaper,paperName,drawPaper,recognizeShape,shapePointsFromSpec,syncAppHeight};
+window.__pdfNotes={importFiles,openDoc,closeDoc,exportDoc,exportBackup,importBackup,goPage,redrawInk,setTool,addScratch,deleteScratch,cleanScratchData,applyLanguage,copySelection,deleteSelection,clearSelection,toggleBookmark,openAbout,openChangelog,openBlankModal,createBlankNotebook,openAddPageModal,addBlankPage,renderLibrary,cleanBookmarks,CHANGELOG,APP_VERSION,state:S,toolState,palmStats,isLargeContact,shouldRescue,shouldConvertPinch,shouldDiscardSuspect,bytesToBase64,base64ToBytes,parsePaper,paperId,isValidPaper,paperName,drawPaper,recognizeShape,shapePointsFromSpec,syncAppHeight};
 syncAppHeight();
+$("#langFaBtn").addEventListener("click",()=>applyLanguage("fa"));
+$("#langEnBtn").addEventListener("click",()=>applyLanguage("en"));
+applyLanguage(LANG,{save:false});
 loadSettings();
 loadLibrary();
 setupOffline();
