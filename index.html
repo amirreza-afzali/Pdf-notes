@@ -4,7 +4,9 @@
        index.html            خود برنامه (همین فایل)
        sw.js                 سرویس‌ورکر، کنار index.html تا scope کل برنامه باشد
        manifest.webmanifest  مانیفست، کنار index.html
-       assets/               کتابخانه‌ها، فونت، آیکن‌ها، cmaps و standard_fonts
+       assets/               کتابخانه‌ها و pdf-fonts-data.js (فونت‌های استاندارد
+                             PDF و CMapها به‌صورت base64 داخل همین فایل متنی‌اند،
+                             تا انتشار فقط با فایل‌های متنی هم کامل کار کند)
      همهٔ مسیرها نسبی‌اند؛ هیچ مسیری با / شروع نمی‌شود تا زیرمسیر کار کند.
      نسخه‌های داخل assets/ از sw.js و manifest فقط برای خروجی‌گرفتن از
      Muse نگه داشته شده‌اند؛ هنگام انتشار روی هاست مستقیم، نسخه‌های
@@ -26,10 +28,8 @@
 <title>PDF Notes</title>
 
 <style>
-  @font-face{
-    font-family:"Vazirmatn";src:url("assets/Vazirmatn.woff2") format("woff2-variations");
-    font-weight:100 900;font-style:normal;font-display:swap;
-  }
+  /* فونت رابط (Vazirmatn) از دادهٔ جاسازی‌شدهٔ assets/pdf-fonts-data.js با
+     FontFace لود می‌شود، چون روی هاست متنی فایل woff2 جدا وجود ندارد. */
   :root{
     color-scheme: light dark;
     --bg:#dde6f2;
@@ -817,6 +817,96 @@ if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc="assets/pdf.worker.min
 const STD_FONT_URL=new URL("assets/standard_fonts/",document.baseURI).href;
 const CMAP_URL=new URL("assets/cmaps/",document.baseURI).href;
 
+/* ===== فونت‌های استاندارد و CMapهای جاسازی‌شده =====
+   روی GitHub Pages فقط فایل‌های متنی منتشر شده‌اند و پوشه‌های باینری
+   standard_fonts و cmaps روی ریپازیتوری نیستند؛ برای همین PDF.js فونت
+   جایگزینِ متن‌های بدون فونت جاسازی‌شده (حروف انگلیسی، اعداد اعشاری،
+   علامت‌های ریاضی/Symbol) را پیدا نمی‌کرد و آن‌ها در صفحه دیده نمی‌شدند
+   و هر صفحه هم چند درخواست ناموفق شبکه می‌زد که آفلاین لگ می‌ساخت.
+   حالا همان فایل‌ها به‌صورت base64 داخل assets/pdf-fonts-data.js هستند
+   و با فکتوری سفارشی مستقیم از حافظه به PDF.js داده می‌شوند؛ هیچ
+   درخواستی برای فونت/CMap به شبکه نمی‌رود. فایل داده تنبل لود می‌شود
+   (اولین بازکردن PDF یا در بیکاری کتابخانه) تا شروع برنامه سنگین نشود.
+   اگر CMapی در داده نبود (CMapهای سنگین CJK)، از مسیر فایل‌ها تلاش
+   می‌شود تا جایی که فایل‌ها واقعاً هستند همان رفتار قبلی بماند. */
+let fontDataPromise=null;
+function decodeB64(b64){
+  const bin=atob(b64),bytes=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  return bytes;
+}
+function applyEmbeddedUiAssets(){
+  const d=window.__PDF_FONT_DATA__;if(!d)return;
+  try{
+    if(d.uiFont&&window.FontFace){
+      const face=new FontFace("Vazirmatn",decodeB64(d.uiFont).buffer,
+        {weight:"100 900",style:"normal"});
+      face.load().then(f=>document.fonts.add(f)).catch(()=>{});
+    }
+    if(d.uiIcon){
+      const href="data:image/png;base64,"+d.uiIcon;
+      document.querySelectorAll('link[rel="apple-touch-icon"],link[rel="icon"]')
+        .forEach(l=>{l.href=href;});
+    }
+  }catch(e){/* فونت سیستم می‌ماند */}
+}
+function loadFontData(){
+  if(window.__PDF_FONT_DATA__)return Promise.resolve(window.__PDF_FONT_DATA__);
+  if(!fontDataPromise){
+    fontDataPromise=new Promise((resolve,reject)=>{
+      const sc=document.createElement("script");
+      sc.src="assets/pdf-fonts-data.js";
+      sc.onload=()=>{applyEmbeddedUiAssets();resolve(window.__PDF_FONT_DATA__||null);};
+      sc.onerror=()=>{fontDataPromise=null;reject(new Error("font-data"));};
+      document.head.appendChild(sc);
+    });
+  }
+  return fontDataPromise;
+}
+class EmbeddedCMapFactory{
+  constructor(opts){opts=opts||{};this.baseUrl=opts.baseUrl||null;this.isCompressed=opts.isCompressed!==false;}
+  async fetch({name}){
+    const d=window.__PDF_FONT_DATA__;
+    if(d&&d.cmaps&&d.cmaps[name])
+      return{cMapData:decodeB64(d.cmaps[name]),compressionType:1};
+    if(this.baseUrl){
+      const res=await fetch(this.baseUrl+name+(this.isCompressed?".bcmap":""));
+      if(res.ok)return{cMapData:new Uint8Array(await res.arrayBuffer()),
+        compressionType:this.isCompressed?1:0};
+    }
+    throw new Error("CMap not embedded: "+name);
+  }
+}
+class EmbeddedStandardFontFactory{
+  constructor(opts){opts=opts||{};this.baseUrl=opts.baseUrl||null;}
+  async fetch({filename}){
+    const d=window.__PDF_FONT_DATA__;
+    if(d&&d.fonts&&d.fonts[filename])return decodeB64(d.fonts[filename]);
+    if(this.baseUrl){
+      const res=await fetch(this.baseUrl+filename);
+      if(res.ok)return new Uint8Array(await res.arrayBuffer());
+    }
+    throw new Error("Standard font not embedded: "+filename);
+  }
+}
+/* بازکردن سند با سقف حافظهٔ تصویر/بوم داخلی PDF.js تا PDFهای اسکن‌شدهٔ
+   سنگین روی آیپد حافظه را منفجر نکنند و برنامه بیرون نیفتد. */
+async function openPdfDocument(buf){
+  let embedded=false;
+  try{embedded=!!(await loadFontData());}catch(e){embedded=false;}
+  const params={
+    data:buf.slice(0),isEvalSupported:false,
+    standardFontDataUrl:STD_FONT_URL,cMapUrl:CMAP_URL,cMapPacked:true,
+    useSystemFonts:false,useWorkerFetch:false,disableFontFace:true,
+    maxImageSize:16777216,canvasMaxAreaInBytes:67108864
+  };
+  if(embedded){
+    params.CMapReaderFactory=EmbeddedCMapFactory;
+    params.StandardFontDataFactory=EmbeddedStandardFontFactory;
+  }
+  return pdfjsLib.getDocument(params).promise;
+}
+
 /* بندانگشتی فقط اگر data URL تصویریِ معتبر باشد رندر می‌شود؛ مقدار
    دستکاری‌شده در فایل پشتیبان نباید بتواند از attribute بیرون بزند. */
 function isSafeThumb(v){
@@ -953,22 +1043,25 @@ async function renderThumb(pdf,pageNum,targetW){
   c.width=Math.round(vp.width);c.height=Math.round(vp.height);
   const ctx=c.getContext("2d");
   ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);
-  await page.render({canvasContext:ctx,viewport:vp}).promise;
-  return c.toDataURL("image/jpeg",0.88);
+  try{await page.render({canvasContext:ctx,viewport:vp}).promise;}
+  finally{try{page.cleanup();}catch(e){}}
+  const url=c.toDataURL("image/jpeg",0.85);
+  c.width=c.height=1;
+  return url;
 }
 async function importOne(file){
   const buf=await file.arrayBuffer();
   const head=new TextDecoder("latin1").decode(buf.slice(0,1024));
   if(!head.includes("%PDF-"))throw new Error("notpdf");
   let pdf;
-  try{pdf=await pdfjsLib.getDocument({data:buf.slice(0),isEvalSupported:false,standardFontDataUrl:STD_FONT_URL,cMapUrl:CMAP_URL,cMapPacked:true,useSystemFonts:false,useWorkerFetch:false,disableFontFace:true}).promise;}
+  try{pdf=await openPdfDocument(buf);}
   catch(e){
     if(e&&e.name==="PasswordException")throw new Error("password");
     throw new Error("corrupt");
   }
   const id=uid(),now=Date.now();
   let thumb=null;
-  try{thumb=await renderThumb(pdf,1,560);}catch(e){}
+  try{thumb=await renderThumb(pdf,1,440);}catch(e){}
   const meta={
     id,name:file.name.replace(/\.pdf$/i,"")||"بدون نام",
     size:buf.byteLength,pageCount:pdf.numPages,thumb,
@@ -1153,8 +1246,9 @@ $("#backupInput").addEventListener("change",e=>{
 /* ================= Editor core: continuous vertical scroll =================
    Pages are stacked in one column (fit-width). Only the pages near the
    viewport exist in the DOM and hold canvas bitmaps; the rest are
-   virtualised away. PDF pages render oversampled (device pixels x 1.32)
-   and ink at x 1.18 so text and handwriting stay crisp on retina screens. */
+   virtualised away. PDF pages render at device pixels x 1.08 and ink at
+   x 1.0, with hard bitmap-area caps, so a few live pages stay well inside
+   iPad Safari's canvas-memory budget instead of getting the tab killed. */
 const stage=$("#stage"),column=$("#column");
 const TOP_PAD=84,BOTTOM_PAD=150,PAGE_GAP=18;
 function showView(id){
@@ -1172,7 +1266,7 @@ async function openDoc(id){
     if(!meta||!fileRec)throw new Error("missing");
     const buf=await fileBytes(fileRec);
     if(!buf.byteLength||(meta.size&&buf.byteLength!==meta.size))throw new Error("blob-lost");
-    pdf=await pdfjsLib.getDocument({data:buf.slice(0),isEvalSupported:false,standardFontDataUrl:STD_FONT_URL,cMapUrl:CMAP_URL,cMapPacked:true,useSystemFonts:false,useWorkerFetch:false,disableFontFace:true}).promise;
+    pdf=await openPdfDocument(buf);
     const first=await pdf.getPage(1);
     const fv=first.getViewport({scale:1});
     const sizes=[null];
@@ -1284,7 +1378,12 @@ function refreshLayout(){
   applyTransform();updateCurrentPage();
 }
 async function fetchPageSizes(cur){
-  if(cur.pdf.numPages>600)return;
+  /* اندازهٔ دقیق صفحه‌ها در پس‌زمینه و در دسته‌های کوچکِ بیکار خوانده
+     می‌شود، نه همه پشت سر هم هنگام بازشدن؛ وگرنه روی آیپد هم بازشدن
+     لگ می‌زد هم پروکسی همهٔ صفحه‌ها در حافظه می‌ماند. برای کتاب‌های
+     خیلی بزرگ فقط ۲۵۰ صفحهٔ اول پیش‌خوانی می‌شود و بقیه هنگام رندر
+     خودشان اصلاح می‌شوند (renderPageEl). */
+  const limit=Math.min(cur.pdf.numPages,250);
   let changed=false;
   const apply=()=>{
     if(!changed||S.cur!==cur)return;
@@ -1293,7 +1392,7 @@ async function fetchPageSizes(cur){
     cur.scrollY+=(cur.offsets[ap]||0)-before;
     positionPages();onScroll();changed=false;
   };
-  for(let i=1;i<=cur.pdf.numPages;i++){
+  for(let i=1;i<=limit;i++){
     if(S.cur!==cur)return;
     try{
       const pg=await cur.pdf.getPage(i);
@@ -1301,7 +1400,13 @@ async function fetchPageSizes(cur){
       const a=vp.width/vp.height;
       if(Math.abs(a-cur.sizes[i].aspect)>0.002){cur.sizes[i].aspect=a;changed=true;}
     }catch(e){}
-    if(i%24===0){apply();await new Promise(r=>setTimeout(r,0));}
+    if(i%6===0){
+      apply();
+      /* تا وقتی رندر صفحه یا پینچ در جریان است، مزاحم نشو */
+      while(S.cur===cur&&(cur.rendering||cur.pinching))
+        await new Promise(r=>setTimeout(r,180));
+      await new Promise(r=>setTimeout(r,30));
+    }
   }
   apply();
 }
@@ -1323,6 +1428,8 @@ function createPageEl(i){
 function removePageEl(i,rec){
   rec.token++;
   if(rec.renderTask){try{rec.renderTask.cancel();}catch(e){}rec.renderTask=null;}
+  /* آزادکردن اپراتورلیست و تصویرهای دیکدشدهٔ صفحهٔ خارج از دید */
+  if(rec.pageProxy){try{rec.pageProxy.cleanup();}catch(e){}rec.pageProxy=null;}
   rec.pdfCanvas.width=rec.pdfCanvas.height=1;
   rec.inkCanvas.width=rec.inkCanvas.height=1;
   rec.liveCanvas.width=rec.liveCanvas.height=1;
@@ -1332,7 +1439,7 @@ function removePageEl(i,rec){
 function ensureVisiblePages(){
   const cur=S.cur;if(!cur)return;
   const{H}=stageSize();
-  const margin=cur.zoom>1.05?0.38:0.55;
+  const margin=cur.zoom>1.05?0.25:0.35;
   const y0=cur.scrollY-H*margin,y1=cur.scrollY+H*(1+margin);
   let first=cur.pdf.numPages,last=1;
   for(let i=1;i<=cur.pdf.numPages;i++){
@@ -1356,10 +1463,13 @@ function ensureVisiblePages(){
 function targetBitmap(i,kind){
   const cur=S.cur,wCss=pageCssW(),aspect=cur.sizes[i].aspect;
   const dpr=Math.min(window.devicePixelRatio||1,2);
-  const over=kind==="ink"?1.18:1.32;
+  /* بیش‌نمونه‌برداری قبلی (۱٫۳۲ برابرِ پیکسل دستگاه) حافظهٔ هر صفحه را
+     حدود ۷۵٪ بیشتر می‌کرد و روی آیپد باعث بیرون‌افتادن برنامه می‌شد؛
+     پیکسل دستگاه به‌علاوهٔ حاشیهٔ کم برای زوم کافی و شارپ است. */
+  const over=kind==="ink"?1.0:1.08;
   const w=wCss*dpr*over,h=w/aspect;
-  const maxArea=kind==="ink"?10000000:13500000;
-  const shrink=Math.min(1,3400/w,4800/h,Math.sqrt(maxArea/(w*h)));
+  const maxArea=kind==="ink"?6000000:8000000;
+  const shrink=Math.min(1,2600/w,3600/h,Math.sqrt(maxArea/(w*h)));
   return{w:Math.max(50,Math.round(w*shrink)),h:Math.max(50,Math.round(h*shrink))};
 }
 function needsRender(rec){
@@ -1403,6 +1513,7 @@ async function renderPageEl(rec){
   const cur=S.cur,i=rec.page,token=++rec.token;
   let page;
   try{page=await cur.pdf.getPage(i);}catch(e){return;}
+  rec.pageProxy=page;
   if(token!==rec.token||S.cur!==cur||cur.pageEls.get(i)!==rec)return;
   const vp1=page.getViewport({scale:1});
   const aspect=vp1.width/vp1.height;
@@ -1551,9 +1662,9 @@ function updateStraightLive(g,p){
   }
 }
 function clearLive(rec){
-  const ctx=rec.liveCanvas.getContext("2d");
-  ctx.setTransform(1,0,0,1,0,0);
-  ctx.clearRect(0,0,rec.liveCanvas.width,rec.liveCanvas.height);
+  /* بوم زنده فقط هنگام کشیدن لازم است؛ بعدش به ۱×۱ برگردد تا حافظه‌اش
+     روی هر صفحهٔ باز نماند (beginLive دوباره به اندازهٔ لازم می‌سازدش). */
+  rec.liveCanvas.width=rec.liveCanvas.height=1;
   rec.liveCanvas.style.opacity="1";
 }
 function commitLive(g){
@@ -1755,8 +1866,11 @@ async function openDrawer(){
     if(token!==drawerToken||S.cur!==cur)return;
     if(cur.thumbCache.has(i))continue;
     try{
-      const url=await renderThumb(cur.pdf,i,340);
+      const url=await renderThumb(cur.pdf,i,260);
       cur.thumbCache.set(i,url);
+      /* سقف کش بندانگشتی‌ها تا کتاب بزرگ حافظه را پر نکند */
+      while(cur.thumbCache.size>72)
+        cur.thumbCache.delete(cur.thumbCache.keys().next().value);
       const box=b.querySelector(".pt-img");
       if(box&&!box.querySelector("img"))box.innerHTML=`<img src="${url}" alt="">`;
     }catch(e){}
@@ -2765,18 +2879,13 @@ window.addEventListener("keyup",e=>{
    ۲) آیکن قدیمی صفحهٔ اصلی به آدرس قبلی اشاره کند: هر بار حافظهٔ
       جدا می‌سازد. آیکن باید حذف و از همین صفحه دوباره ساخته شود.
    ۳) کتابخانهٔ تب سافاری و آیکن صفحهٔ اصلی دو حافظهٔ جدا هستند. */
-const SHELL_CACHE="pdf-notes-shell-v7";
-const STD_FONTS=[
-  "FoxitDingbats.pfb","FoxitFixed.pfb","FoxitFixedBold.pfb","FoxitFixedBoldItalic.pfb",
-  "FoxitFixedItalic.pfb","FoxitSerif.pfb","FoxitSerifBold.pfb","FoxitSerifBoldItalic.pfb",
-  "FoxitSerifItalic.pfb","FoxitSymbol.pfb","LiberationSans-Bold.ttf",
-  "LiberationSans-BoldItalic.ttf","LiberationSans-Italic.ttf","LiberationSans-Regular.ttf"
-];
+const SHELL_CACHE="pdf-notes-shell-v8";
+/* فقط فایل‌های متنی‌ای که واقعاً روی هاست هستند؛ فونت‌ها و آیکن داخل
+   pdf-fonts-data.js جاسازی شده‌اند و فایل باینری جدا لازم نیست. */
 const SHELL_URLS=[
-  "./","index.html","manifest.webmanifest","assets/Vazirmatn.woff2",
+  "./","index.html","manifest.webmanifest",
   "assets/pdf.min.js","assets/pdf.worker.min.js","assets/pdf-lib.min.js",
-  "assets/icon-180.png","assets/icon-192.png","assets/icon-512.png",
-  ...STD_FONTS.map(f=>"assets/standard_fonts/"+f)
+  "assets/pdf-fonts-data.js"
 ];
 let offlineReady=false,storagePersisted=null,swState="unknown";
 function isStandalone(){
@@ -2881,15 +2990,20 @@ async function setupOffline(){
   /* پوسته را از خود صفحه هم در کش بگذار تا اولین بازشدنِ بعدی کامل
      باشد؛ حتی اگر سرویس‌ورکر هنوز صفحه را کنترل نمی‌کند. */
   if("caches" in window&&navigator.onLine!==false){
-    try{
-      const cache=await caches.open(SHELL_CACHE);
-      await Promise.all(SHELL_URLS.map(async u=>{
-        const hit=await cache.match(u,{ignoreSearch:true}).catch(()=>null);
-        if(!hit)await cache.add(u).catch(()=>{});
-      }));
-    }catch(e){}
-  }
-  refreshOfflineReady();
+    /* پرکردن کش در بیکاری، نه رقابت با لود اولیه و رندر کتابخانه */
+    const fill=async()=>{
+      try{
+        const cache=await caches.open(SHELL_CACHE);
+        for(const u of SHELL_URLS){
+          const hit=await cache.match(u,{ignoreSearch:true}).catch(()=>null);
+          if(!hit)await cache.add(u).catch(()=>{});
+        }
+      }catch(e){}
+      refreshOfflineReady();
+    };
+    if(window.requestIdleCallback)requestIdleCallback(fill,{timeout:4000});
+    else setTimeout(fill,1200);
+  }else refreshOfflineReady();
 }
 
 /* ================= Init ================= */
@@ -2897,6 +3011,14 @@ window.__pdfNotes={importFiles,openDoc,closeDoc,exportDoc,exportBackup,importBac
 loadSettings();
 loadLibrary();
 setupOffline();
+/* دادهٔ فونت‌ها در بیکاری کتابخانه آماده شود تا بازکردن اولین PDF معطل
+   پارس فایل داده نشود و فونت رابط هم اعمال شود؛ اگر کاربر زودتر فایلی
+   باز کند، openPdfDocument روی همان Promise صبر می‌کند. */
+setTimeout(()=>{
+  const warm=()=>loadFontData().catch(()=>{});
+  if(window.requestIdleCallback)requestIdleCallback(warm,{timeout:5000});
+  else warm();
+},1800);
 </script>
 </body>
 </html>

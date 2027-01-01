@@ -1,4 +1,114 @@
-const CACHE='pdf-notes-v1';
-self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./','./index.html','./manifest.webmanifest'])).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(fetch(e.request).then(r=>{const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy));return r}).catch(()=>caches.match(e.request).then(r=>r||caches.match('./index.html'))))});
+"use strict";
+/* PDF Notes — آفلاین
+   این فایل در ریشهٔ برنامه کنار index.html است تا scope‌اش کل
+   برنامه باشد؛ روی هاست مستقیم با زیرمسیر (مثلاً GitHub Pages در
+   /Pdf-notes/) هم درست کار می‌کند، چون همهٔ مسیرها نسبت به ریشهٔ
+   برنامه حل می‌شوند و هیچ مسیری با / شروع نمی‌شود.
+   نسخهٔ داخل assets/ عین همین فایل است و فقط برای خروجی‌گرفتن از
+   Muse نگه داشته شده؛ اگر پوسته عوض شد، شمارهٔ نسخهٔ کش را بالا
+   ببر (و SHELL_CACHE در index.html را هم).
+   پوسته فقط فایل‌های متنی است: فونت‌های استاندارد PDF، CMapها، فونت
+   رابط و آیکن داخل assets/pdf-fonts-data.js جاسازی شده‌اند، پس فایل
+   باینری جدا (standard_fonts/cmaps/woff2/png) برای آفلاین لازم نیست. */
+const CACHE = "pdf-notes-shell-v8";
+/* ریشهٔ برنامه: پوشهٔ خود سرویس‌ورکر، مگر وقتی نسخهٔ داخل assets
+   ثبت شده باشد که ریشه یک پوشه بالاتر است. */
+const ROOT = new URL(
+  self.location.pathname.endsWith("/assets/sw.js") ? "../" : "./",
+  self.location.href
+);
+const SHELL = [
+  "./",
+  "index.html",
+  "manifest.webmanifest",
+  "assets/pdf.min.js",
+  "assets/pdf.worker.min.js",
+  "assets/pdf-lib.min.js",
+  "assets/pdf-fonts-data.js"
+].map((u) => new URL(u, ROOT).href);
+const APP_URL = new URL("index.html", ROOT).href;
+
+self.addEventListener("install", (e) => {
+  e.waitUntil(
+    caches.open(CACHE)
+      .then((cache) => Promise.all(SHELL.map((u) => cache.add(u).catch(() => {}))))
+      .then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener("activate", (e) => {
+  e.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
+
+/* صفحهٔ برنامه: اول شبکه با مهلت کوتاه تا نسخهٔ تازه همان بار برسد؛
+   اگر شبکه نبود یا گیر کرد، نسخهٔ کش‌شده و به‌روزرسانی در پس‌زمینه.
+   بقیهٔ فایل‌های پوسته کش‌اول و بدون درخواست شبکهٔ پس‌زمینه‌اند:
+   نسخهٔ کش با هر انتشار عوض می‌شود، پس بازبینی شبکه‌ای هر بار فقط
+   آفلاین را کند و پرمصرف می‌کرد (قبلاً برای هر فایل، حتی آفلاین،
+   یک fetch زده می‌شد). نکته: به fetch برای درخواست ناوبری نباید
+   init داد (مثل signal)، چون ساخت Request از روی درخواست navigate
+   خطا می‌دهد؛ مهلت با Promise.race اعمال می‌شود. */
+self.addEventListener("fetch", (e) => {
+  const req = e.request;
+  if (req.method !== "GET") return;
+  let url;
+  try { url = new URL(req.url); } catch (err) { return; }
+  if (url.origin !== self.location.origin) return;
+  /* بیرون از ریشهٔ برنامه (مثلاً بقیهٔ سایت روی همان دامنه) دست نخورد */
+  if (!url.pathname.startsWith(ROOT.pathname)) return;
+
+  const isAppPage = req.mode === "navigate" ||
+    url.href.split("?")[0] === APP_URL ||
+    url.pathname === ROOT.pathname;
+
+  e.respondWith((async () => {
+    const cache = await caches.open(CACHE);
+    if (isAppPage) {
+      const cached = (await cache.match(APP_URL, { ignoreSearch: true })) ||
+        (await cache.match(ROOT.href, { ignoreSearch: true })) ||
+        (await cache.match(req, { ignoreSearch: true }));
+      const network = fetch(req)
+        .then((res) => {
+          /* فقط خود صفحهٔ برنامه کش شود، نه صفحهٔ ورود/ری‌دایرکت */
+          let ok = res && res.ok;
+          try {
+            const ru = new URL(res.url);
+            ok = ok && ru.origin === self.location.origin &&
+              (ru.pathname === ROOT.pathname ||
+               ru.pathname === ROOT.pathname + "index.html");
+          } catch (err) { ok = false; }
+          if (ok) cache.put(APP_URL, res.clone()).catch(() => {});
+          return res;
+        })
+        .catch(() => null);
+      if (!cached) {
+        const res = await network;
+        if (res) return res;
+        return new Response("Offline", { status: 503, statusText: "Offline" });
+      }
+      const raced = await Promise.race([
+        network,
+        new Promise((resolve) => setTimeout(() => resolve("timeout"), 1500))
+      ]);
+      if (raced && raced !== "timeout" && raced.ok) return raced;
+      e.waitUntil(network.catch(() => {}));
+      return cached;
+    }
+    const cached = await cache.match(req, { ignoreSearch: true });
+    if (cached) return cached;
+    try {
+      const res = await fetch(req);
+      if (res && res.ok) {
+        const copy = res.clone();
+        e.waitUntil(cache.put(req, copy).catch(() => {}));
+      }
+      return res;
+    } catch (err) {
+      return new Response("Offline", { status: 503, statusText: "Offline" });
+    }
+  })());
+});
