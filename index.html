@@ -123,6 +123,7 @@
   }
   body::before{
     content:"";position:fixed;inset:0;height:var(--app-h,100dvh);pointer-events:none;
+    transform:translate3d(0,0,0);
     background:
       radial-gradient(58vw 58vw at 12% 4%,var(--blob1),transparent 62%),
       radial-gradient(52vw 52vw at 92% 12%,var(--blob2),transparent 62%),
@@ -144,7 +145,7 @@
   .view.on{display:block}
 
   /* ---------- Library ---------- */
-  #library{overflow-y:auto;-webkit-overflow-scrolling:touch}
+  #library{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
   .lib-wrap{max-width:1120px;margin:0 auto;padding:calc(30px + env(safe-area-inset-top,0px)) 22px calc(120px + var(--dock-bottom))}
   .lib-head{display:flex;align-items:center;gap:14px;margin-bottom:6px}
   .lib-head h1{font-size:30px;font-weight:800;margin:0;letter-spacing:-.2px}
@@ -378,6 +379,9 @@
   .card{
     position:relative;border-radius:24px;padding:12px 12px 14px;text-align:start;width:100%;
     transition:transform .18s ease;
+    /* کارت‌های بیرون از دید کتابخانه چیدمان و نقاشی نمی‌شوند تا
+       اسکرول صفحهٔ اول با زیادشدن یادداشت‌ها سنگین نشود. */
+    content-visibility:auto;contain-intrinsic-size:auto 330px;
   }
   .card:active{transform:scale(.98)}
   @media (hover:hover){.card:hover{transform:translateY(-3px)}}
@@ -558,11 +562,11 @@
   }
   #eraserCursor.on{display:block}
   #selBox{
-    position:absolute;z-index:16;display:none;pointer-events:none;border-radius:14px;
+    position:absolute;left:0;top:0;z-index:16;display:none;pointer-events:none;border-radius:14px;
     border:2px dashed var(--accent);background:rgba(10,132,255,.08);
   }
   #selActions{
-    position:absolute;z-index:21;display:none;align-items:center;gap:2px;
+    position:absolute;left:0;top:0;z-index:21;display:none;align-items:center;gap:2px;
     border-radius:999px;padding:5px;white-space:nowrap;
   }
   #selActions .sel-count{font-weight:700;font-size:12.5px;color:var(--ink2);padding:0 9px}
@@ -682,7 +686,8 @@
   }
   .drawer-jump button:active{transform:scale(.95)}
   .drawer-grid{
-    overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 18px calc(24px + var(--dock-bottom));
+    overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+    padding:6px 18px calc(24px + var(--dock-bottom));
     display:grid;grid-template-columns:repeat(3,1fr);gap:14px 12px;align-content:start;
   }
   .page-thumb{position:relative;text-align:center}
@@ -1120,9 +1125,9 @@
 <div class="toast" id="toast"></div>
 <div class="drop-hint" id="dropHint">PDF رو اینجا رها کن</div>
 
-<script src="assets/pdf.min.js"></script>
-<!-- pdf-lib فقط هنگام خروجی گرفتن لود می‌شود تا شروع برنامه و منوها سبک بمانند؛
-     فایلش در کش آفلاین هست، پس خروجی آفلاین هم کار می‌کند. -->
+<!-- pdf.js و pdf-lib تنبل لود می‌شوند (هنگام بازکردن/افزودن سند و خروجی،
+     یا در بیکاری کتابخانه) تا شروع برنامه و منوها سبک بمانند؛ هر دو در
+     کش آفلاین هستند، پس آفلاین هم کار می‌کنند. -->
 <script>
 "use strict";
 /* ================= Helpers ================= */
@@ -1523,7 +1528,7 @@ function applyLanguage(lang,opts){
     try{localStorage.setItem("pdf-notes-lang",LANG);}catch(e){}
     if(typeof saveSettings==="function")saveSettings();
   }
-  if(typeof renderLibrary==="function"&&typeof S!=="undefined")renderLibrary();
+  if(typeof renderLibrary==="function"&&typeof S!=="undefined"&&S.libLoaded)renderLibrary();
   if(typeof updateOfflineUI==="function")updateOfflineUI();
   if(typeof S!=="undefined"&&S.cur){
     S.cur._label=undefined;S.cur._bmShown=undefined;S.cur._selCnt=undefined;S.cur._zp=undefined;
@@ -1535,7 +1540,10 @@ function applyLanguage(lang,opts){
   }
 }
 /* عدد و شمارهٔ نسخه با رقم‌های همان زبان رابط */
-const faNum=n=>Number(n).toLocaleString(LANG==="en"?"en-US":"fa-IR");
+/* قالب‌ساز عدد کش می‌شود؛ toLocaleString در هر فراخوانی یک قالب‌ساز
+   تازه می‌ساخت و در مسیر اسکرول و ساخت کارت/کشو هزینه داشت. */
+const numFmtFa=new Intl.NumberFormat("fa-IR"),numFmtEn=new Intl.NumberFormat("en-US");
+const faNum=n=>(LANG==="en"?numFmtEn:numFmtFa).format(Number(n));
 const faVer=v=>String(v).split(".").map(x=>faNum(+x)).join(LANG==="en"?".":"٫");
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1651,6 +1659,7 @@ async function idbTx(stores,mode,work,attempt){
 const idbGet=(s,k)=>idbTx(s,"readonly",tx=>tx.objectStore(s).get(k));
 const idbAll=s=>idbTx(s,"readonly",tx=>tx.objectStore(s).getAll());
 const idbHas=(s,k)=>idbTx(s,"readonly",tx=>tx.objectStore(s).getKey(k)).then(v=>v!==undefined);
+const idbKeys=s=>idbTx(s,"readonly",tx=>tx.objectStore(s).getAllKeys());
 const idbPut=(s,v)=>idbTx(s,"readwrite",tx=>tx.objectStore(s).put(v));
 const idbDel=(s,k)=>idbTx(s,"readwrite",tx=>tx.objectStore(s).delete(k));
 /* بایت‌های PDF از رکورد فایل؛ رکوردهای قدیمیِ Blob هم خوانده و در صورت
@@ -1743,7 +1752,31 @@ async function loadSettings(){
   }catch(e){/* پیش‌فرض‌ها می‌مانند */}
 }
 const S={docs:[],cur:null,hintShown:false,missingIds:new Set(),opening:false,closing:false,filter:"all",query:"",groups:[]};
-if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc="assets/pdf.worker.min.js";
+/* pdf.js تنبل لود می‌شود: پارس‌کردن کتابخانه هنگام شروع، بازشدن
+   کتابخانه و منوها را کند می‌کرد. در بیکاری کتابخانه گرم می‌شود تا
+   بازکردن اولین سند هم معطل نماند؛ فایلش در کش آفلاین هست. */
+let pdfJsPromise=null;
+function loadPdfJs(){
+  if(window.pdfjsLib){
+    pdfjsLib.GlobalWorkerOptions.workerSrc="assets/pdf.worker.min.js";
+    return Promise.resolve(window.pdfjsLib);
+  }
+  if(!pdfJsPromise){
+    pdfJsPromise=new Promise((resolve,reject)=>{
+      const sc=document.createElement("script");
+      sc.src="assets/pdf.min.js";
+      sc.onload=()=>{
+        if(window.pdfjsLib){
+          pdfjsLib.GlobalWorkerOptions.workerSrc="assets/pdf.worker.min.js";
+          resolve(window.pdfjsLib);
+        }else{pdfJsPromise=null;reject(new Error("pdf-lib"));}
+      };
+      sc.onerror=()=>{pdfJsPromise=null;reject(new Error("pdf-lib"));};
+      document.head.appendChild(sc);
+    });
+  }
+  return pdfJsPromise;
+}
 const STD_FONT_URL=new URL("assets/standard_fonts/",document.baseURI).href;
 const CMAP_URL=new URL("assets/cmaps/",document.baseURI).href;
 
@@ -1822,8 +1855,10 @@ class EmbeddedStandardFontFactory{
 /* بازکردن سند با سقف حافظهٔ تصویر/بوم داخلی PDF.js تا PDFهای اسکن‌شدهٔ
    سنگین روی آیپد حافظه را منفجر نکنند و برنامه بیرون نیفتد. */
 async function openPdfDocument(buf){
-  let embedded=false;
-  try{embedded=!!(await loadFontData());}catch(e){embedded=false;}
+  /* کتابخانه و دادهٔ فونت‌ها موازی لود می‌شوند، نه پشت سر هم */
+  const[fontData]=await Promise.all([
+    loadFontData().catch(()=>null),loadPdfJs()]);
+  const embedded=!!fontData;
   const params={
     data:buf.slice(0),isEvalSupported:false,
     standardFontDataUrl:STD_FONT_URL,cMapUrl:CMAP_URL,cMapPacked:true,
@@ -1893,11 +1928,14 @@ async function loadLibrary(){
     /* کارتِ بدون فایل (نیمه‌ذخیره‌شده در نسخه‌های قبلی) مشخص شود،
        نه اینکه بی‌صدا باز نشود. getKey بایت‌ها را نمی‌خواند. */
     S.missingIds=new Set();
-    await Promise.all(S.docs.map(async d=>{
-      try{if(!(await idbHas("files",d.id)))S.missingIds.add(d.id);}catch(e){}
-    }));
+    /* همهٔ کلیدهای فایل‌ها در یک تراکنش، نه یک تراکنش برای هر سند */
+    try{
+      const have=new Set(await idbKeys("files"));
+      for(const d of S.docs)if(!have.has(d.id))S.missingIds.add(d.id);
+    }catch(e){}
   }
   catch(e){S.docs=[];toast(t("storageUnavailable"));}
+  S.libLoaded=true;
   renderLibrary();
 }
 /* دسته‌بندی صفحهٔ اول: فیلترهای ثابت (همه/جزوه‌ها/PDFها)
@@ -1925,20 +1963,32 @@ function renderCats(){
   const bar=$("#catBar");if(!bar)return;
   const docs=S.docs;
   if(S.filter==="marked")S.filter="all";
-  const cats=[
-    {id:"all",name:t("allNotes"),icon:CAT_ICONS.all,count:docs.length},
-    {id:"blank",name:t("notebooks"),icon:CAT_ICONS.blank,count:docs.filter(isBlank).length},
-    {id:"pdf",name:t("pdfFiles"),icon:CAT_ICONS.pdf,count:docs.filter(d=>!isBlank(d)).length}
-  ];
   const groups=allGroups();
   if(S.filter.startsWith("group:")&&!groups.includes(S.filter.slice(6)))S.filter="all";
+  /* شمارش‌ها در یک گذر و بازسازی نوار دسته‌ها فقط وقتی چیزی عوض شده؛
+     تایپ در جست‌وجو دیگر نوار دسته‌ها را از نو نمی‌سازد. */
+  let blankCount=0;const groupCounts=new Map();
+  for(const d of docs){
+    if(isBlank(d))blankCount++;
+    const g=groupOf(d);
+    if(g)groupCounts.set(g,(groupCounts.get(g)||0)+1);
+  }
+  const sig=[LANG,S.filter,docs.length,blankCount,
+    groups.map(g=>g+"="+ (groupCounts.get(g)||0)).join("|")].join(";");
+  if(bar._sig===sig&&bar.firstChild)return;
+  bar._sig=sig;
+  const cats=[
+    {id:"all",name:t("allNotes"),icon:CAT_ICONS.all,count:docs.length},
+    {id:"blank",name:t("notebooks"),icon:CAT_ICONS.blank,count:blankCount},
+    {id:"pdf",name:t("pdfFiles"),icon:CAT_ICONS.pdf,count:docs.length-blankCount}
+  ];
   let html="<h2>"+esc(t("categories"))+"</h2>";
   for(const c of cats)
     html+=`<button type="button" class="cat-btn${S.filter===c.id?" on":""}" data-filter="${c.id}">${c.icon}<span class="cat-name">${c.name}</span><span class="cat-count">${faNum(c.count)}</span></button>`;
   html+='<div class="cats-sep"></div><h2>'+esc(t("myGroups"))+"</h2>";
   for(const g of groups){
     const id="group:"+g;
-    html+=`<button type="button" class="cat-btn${S.filter===id?" on":""}" data-filter="${esc(id)}">${CAT_ICONS.group}<span class="cat-name">${esc(g)}</span><span class="cat-count">${faNum(docs.filter(d=>groupOf(d)===g).length)}</span></button>`;
+    html+=`<button type="button" class="cat-btn${S.filter===id?" on":""}" data-filter="${esc(id)}">${CAT_ICONS.group}<span class="cat-name">${esc(g)}</span><span class="cat-count">${faNum(groupCounts.get(g)||0)}</span></button>`;
   }
   html+=`<button type="button" class="cat-btn new-cat" id="newGroupBtn">${CAT_ICONS.plus}<span class="cat-name">${esc(t("newGroup"))}</span></button>`;
   bar.innerHTML=html;
@@ -2060,11 +2110,15 @@ function renderLibrary(){
   }else $("#libNote").textContent="";
   const norm=t=>String(t).toLowerCase().replace(/ي/g,"ی").replace(/ك/g,"ک").trim();
   const q=norm(S.query);
+  const normName=d=>{
+    if(d._normFor!==d.name){d._normFor=d.name;d._norm=norm(d.name);}
+    return d._norm;
+  };
   let shown=docs.filter(d=>{
     if(S.filter==="blank"&&!isBlank(d))return false;
     if(S.filter==="pdf"&&isBlank(d))return false;
     if(S.filter.startsWith("group:")&&groupOf(d)!==S.filter.slice(6))return false;
-    if(q&&!norm(d.name).includes(q))return false;
+    if(q&&!normName(d).includes(q))return false;
     return true;
   });
   const wrap=$("#docSections");wrap.innerHTML="";
@@ -2110,6 +2164,8 @@ function renderLibrary(){
     wrap.appendChild(empty);
     return;
   }
+  /* بخش‌ها یکجا به صفحه می‌چسبند تا چیدمان چند بار حساب نشود */
+  const frag=document.createDocumentFragment();
   for(const sec of sections){
     if(!sec.docs.length)continue;
     const el=document.createElement("section");
@@ -2119,8 +2175,9 @@ function renderLibrary(){
     grid.className="grid";
     for(const d of sec.docs)grid.appendChild(makeCard(d));
     el.appendChild(grid);
-    wrap.appendChild(el);
+    frag.appendChild(el);
   }
+  wrap.appendChild(frag);
 }
 const ICONS={
   export:`<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>`,
@@ -2187,8 +2244,14 @@ function docMenu(d){
    CHANGELOG.md ریپازیتوری هم هست و با هر نسخه به‌روز می‌شود. شمارهٔ
    کش آفلاین (SHELL_CACHE) جدا از شمارهٔ نسخه است و فقط برای تازه‌شدن
    کش بالا می‌رود. */
-const APP_VERSION="1.10";
+const APP_VERSION="1.11";
 const CHANGELOG=[
+  {v:"1.11",title:"روان‌سازی",items:[
+    "فقط روان‌سازی و رفع کندی و لگ؛ هیچ قابلیتی عوض نشد و ذخیره‌سازی، آفلاین و فایل‌های قبلی سر جایشان هستند.",
+    "شروع برنامه و منوها سبک‌تر شدند: کتابخانهٔ PDF تنبل لود می‌شود، کشوی صفحه‌ها و نوار دسته‌ها و پنل ابزار دیگر بی‌دلیل از نو ساخته نمی‌شوند و جست‌وجو با هر حرف فهرست را بازسازی نمی‌کند.",
+    "اسکرول، زوم و نوشتن روان‌تر شدند: بازکشیدن جوهر و پاک‌کن حداکثر یک بار در هر فریم است، تمام‌کردن هر خط فقط محدودهٔ خودش را روی صفحه می‌نشاند و محاسبات تکراری اسکرول و کادر انتخاب کش شدند.",
+    "بازشدن سند جلو افتاد و ذخیره سبک‌تر شد: خواندن اندازهٔ صفحه‌ها بعد از رندر صفحهٔ اول شروع می‌شود و هنگام ذخیره دیگر همهٔ نقطه‌های برگه‌های چرک‌نویس کپی نمی‌شوند."
+  ]},
   {v:"1.10",title:"منوی صفحهٔ اول پاپ‌آپ شد",items:[
     "پایین صفحهٔ اول فقط یک دکمهٔ «منو» هست؛ با زدنش یک پاپ‌آپ باز می‌شود و گروه‌های ظاهر و زبان، پشتیبان‌گیری و مشخصات برنامه (گزارش تغییرات، دربارهٔ برنامه و شمارهٔ نسخه) داخل همان پاپ‌آپ، هرکدام جای مشخص خودشان را دارند و دیگر همیشه روی صفحه دیده نمی‌شوند."
   ]},
@@ -2272,6 +2335,12 @@ const CHANGELOG=[
   ]}
 ];
 const CHANGELOG_EN=[
+  {v:"1.11",title:"Smoother and faster",items:[
+    "Only smoothness and lag fixes; no feature changed, and saving, offline use, and your existing files are untouched.",
+    "Startup and menus are lighter: the PDF library loads lazily, the pages drawer, category bar, and tool panel no longer rebuild without reason, and search no longer rebuilds the list on every keystroke.",
+    "Scrolling, zooming, and writing are smoother: ink and eraser redraws happen at most once per frame, finishing a stroke composites only its own area, and repeated scroll and selection calculations are cached.",
+    "Documents open sooner and saving is lighter: page-size scanning starts after the first page renders, and saving no longer copies every scratch-sheet point."
+  ]},
   {v:"1.10",title:"Home menu is now a popup",items:[
     "The bottom of the home screen now has a single \u201CMenu\u201D button; tapping it opens a popup where appearance and language, backup, and app details (what's new, about, and the version number) each have their own place, instead of always showing on the page."
   ]},
@@ -2354,7 +2423,10 @@ const CHANGELOG_EN=[
     "A glassy look, with files and writing saved only on the user's own device."
   ]}
 ];
+const changelogHtmlCache={};
 function openChangelog(){
+  if(changelogHtmlCache[LANG]){openModal(changelogHtmlCache[LANG]);
+    $("#changelogClose").onclick=closeModal;return;}
   const entries=LANG==="en"?CHANGELOG_EN:CHANGELOG;
   openModal(`<h2>${esc(t("changelogTitle"))}</h2>
     <p>${esc(t("changelogIntro"))}</p>
@@ -2365,6 +2437,7 @@ function openChangelog(){
       </div>`).join("")}
     </div>
     <div class="modal-actions"><button class="btn-primary" style="flex:1;justify-content:center" id="changelogClose">${esc(t("closeBtn"))}</button></div>`);
+  changelogHtmlCache[LANG]=$("#modalBox").innerHTML;
   $("#changelogClose").onclick=closeModal;
 }
 $("#changelogBtn").addEventListener("click",openChangelog);
@@ -2448,8 +2521,9 @@ async function importOne(file){
 async function importFiles(fileList){
   const files=[...fileList].filter(f=>/\.pdf$/i.test(f.name)||f.type==="application/pdf");
   if(!files.length){toast(t("choosePdfFile"));return;}
-  if(!window.pdfjsLib){toast(t("pdfLibNotLoaded"));return;}
   busy(true,files.length>1?t("addingFiles"):t("addingFile"));
+  try{await loadPdfJs();}
+  catch(e){busy(false);toast(t("pdfLibNotLoaded"));return;}
   let ok=0;const errors=[];
   for(const f of files){
     try{await importOne(f);ok++;}
@@ -2469,7 +2543,13 @@ async function importFiles(fileList){
 }
 $("#addBtn").addEventListener("click",()=>$("#fileInput").click());
 $("#emptyAddBtn").addEventListener("click",()=>$("#fileInput").click());
-$("#searchInput").addEventListener("input",e=>{S.query=e.target.value;renderLibrary();});
+let searchTimer=null;
+$("#searchInput").addEventListener("input",e=>{
+  S.query=e.target.value;
+  /* بازسازی فهرست حداکثر بعد از مکث کوتاه تایپ، نه با هر حرف */
+  clearTimeout(searchTimer);
+  searchTimer=setTimeout(renderLibrary,90);
+});
 $("#fileInput").addEventListener("change",e=>{
   importFiles(e.target.files);e.target.value="";
 });
@@ -2898,7 +2978,6 @@ function showView(id){
 }
 async function openDoc(id){
   if(S.opening||S.cur)return;
-  if(!window.pdfjsLib){toast(t("pdfLibFailedOpen"));return;}
   S.opening=true;
   busy(true,t("opening"));
   let pdf=null;
@@ -2936,7 +3015,10 @@ async function openDoc(id){
     updateUndoUI();setSaveState("idle");invalidateStageSize();
     computeMetrics();
     goPage(startPage,{instant:true,resetZoom:true});
-    fetchPageSizes(S.cur);
+    /* خواندن اندازهٔ صفحه‌ها کمی بعد شروع می‌شود تا رندر صفحهٔ اول
+       و بازشدن سند جلو بیفتد؛ خودش هم وسط حرکت و رندر صبر می‌کند. */
+    const opened=S.cur;
+    setTimeout(()=>{if(S.cur===opened)fetchPageSizes(opened);},550);
     if(!S.hintShown){
       S.hintShown=true;
       const h=$("#hintChip");h.classList.add("on");
@@ -2944,7 +3026,9 @@ async function openDoc(id){
     }
   }catch(e){
     if(pdf&&!S.cur){try{pdf.destroy();}catch(err){}}
-    if(e&&e.message==="blob-lost")
+    if(e&&e.message==="pdf-lib")
+      toast(t("pdfLibFailedOpen"));
+    else if(e&&e.message==="blob-lost")
       toast(t("blobLost"),5200);
     else if(e&&e.message==="missing")
       toast(t("fileMissing"),5200);
@@ -2987,15 +3071,21 @@ function computeMetrics(){
   const cur=S.cur,{W}=stageSize();
   cur.pageW0=Math.min(Math.max(240,W-(W<640?16:36)),960);
   const w=pageCssW(),gap=PAGE_GAP*Math.min(cur.zoom,1.5);
-  cur.offsets=[0];cur.heights=[0];
+  /* آرایه‌ها دوباره استفاده می‌شوند؛ ساختن آرایهٔ تازه در هر فریم
+     پینچ/زوم برای کتاب بزرگ زبالهٔ حافظه می‌ساخت. */
+  if(!cur.offsets)cur.offsets=[0];
+  if(!cur.heights)cur.heights=[0];
+  cur.offsets.length=cur.pdf.numPages+1;
+  cur.heights.length=cur.pdf.numPages+1;
+  cur.offsets[0]=0;cur.heights[0]=0;
   let y=TOP_PAD;
   for(let i=1;i<=cur.pdf.numPages;i++){
     const h=w/cur.sizes[i].aspect;
     cur.offsets[i]=y;cur.heights[i]=h;y+=h+gap;
   }
   cur.totalH=y-gap+BOTTOM_PAD;
-  column.style.width=w+"px";
-  column.style.height=cur.totalH+"px";
+  if(cur._colW!==w){cur._colW=w;column.style.width=w+"px";}
+  if(cur._colH!==cur.totalH){cur._colH=cur.totalH;column.style.height=cur.totalH+"px";}
 }
 function maxScrollY(){
   const cur=S.cur;return Math.max(0,cur.totalH-stageSize().H);
@@ -3010,11 +3100,13 @@ function clampScroll(){
 function applyTransform(){
   const cur=S.cur;if(!cur)return;
   clampScroll();
-  column.style.transform="translate3d(calc(-50% + "+cur.panX+"px),"+(-cur.scrollY)+"px,0)";
+  const tr="translate3d(calc(-50% + "+cur.panX+"px),"+(-cur.scrollY)+"px,0)";
+  if(cur._tr!==tr){cur._tr=tr;column.style.transform=tr;}
   const zp=Math.round(cur.zoom*100);
   if(cur._zp!==zp){cur._zp=zp;zoomLabelEl.textContent=faNum(zp)+(LANG==="en"?"%":"٪");}
   resizeEraserCursor();
-  renderSelection();
+  /* کادر انتخاب فقط وقتی روی صفحه است با اسکرول هم‌گام می‌شود */
+  if(selShown||(cur.selection&&toolState.tool==="lasso"))renderSelection();
 }
 /* جابه‌جایی ستون فوری است تا زیر انگشت/ماوس بچسبد؛ ساخت/حذف صفحه‌ها و
    به‌روزرسانی شمارهٔ صفحه حداکثر یک بار در هر فریم انجام می‌شود، نه به
@@ -3074,7 +3166,7 @@ async function fetchPageSizes(cur){
       const a=vp.width/vp.height;
       if(Math.abs(a-cur.sizes[i].aspect)>0.002){cur.sizes[i].aspect=a;changed=true;}
     }catch(e){}
-    if(i%4===0){
+    if(i%8===0){
       apply();
       /* تا وقتی رندر صفحه، پینچ، کشیدن یا اسکرول در جریان است مزاحم
          نشو؛ خواندن اندازهٔ صفحه‌ها نباید با تعامل کاربر رقابت کند. */
@@ -3082,7 +3174,7 @@ async function fetchPageSizes(cur){
             Date.now()<cur.motionUntil||
             (typeof gesture!=="undefined"&&gesture)))
         await new Promise(r=>setTimeout(r,220));
-      await new Promise(r=>setTimeout(r,50));
+      await new Promise(r=>setTimeout(r,24));
     }
   }
   apply();
@@ -3127,7 +3219,7 @@ function ensureVisiblePages(){
   if(cur.offsets[first]+cur.heights[first]<=y0&&first<cur.pdf.numPages)first++;
   if(first>last){first=last=cur.page;}
   const moving=cur.pinching||Date.now()<cur.motionUntil;
-  for(const[i,rec]of[...cur.pageEls])if(i<first||i>last)removePageEl(i,rec);
+  for(const[i,rec]of cur.pageEls)if(i<first||i>last)removePageEl(i,rec);
   for(let i=first;i<=last;i++){
     let rec=cur.pageEls.get(i);
     if(!rec){
@@ -3262,8 +3354,14 @@ async function processRenderQueue(){
 }
 function scheduleRenderSettle(ms){
   const cur=S.cur;if(!cur)return;
+  /* تایمر فقط وقتی عقب‌تر می‌رود از نو ساخته می‌شود؛ صدا زدنش در هر
+     فریم اسکرول/چرخ ماوس خودش هزینهٔ جدا داشت. */
+  const at=Date.now()+(ms||200);
+  if(cur.settleTimer&&cur.settleAt&&at<=cur.settleAt+30)return;
+  cur.settleAt=at;
   clearTimeout(cur.settleTimer);
   cur.settleTimer=setTimeout(()=>{
+    cur.settleTimer=null;cur.settleAt=0;
     if(S.cur!==cur)return;
     /* وسط کشیدن خط، برش جوهر/صفحه عوض نشود؛ کمی بعد دوباره تلاش کن */
     if(typeof gesture!=="undefined"&&gesture&&
@@ -3304,8 +3402,9 @@ async function renderPageEl(rec){
   canvas.width=target.w;canvas.height=target.h;
   layoutCanvas(canvas,i,crop);
   const ctx=canvas.getContext("2d");
-  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
-  ctx.fillStyle="#fff";ctx.fillRect(0,0,target.w,target.h);
+  /* پس‌زمینهٔ سفید را خود PDF.js می‌کشد و زیر بوم هم صفحه سفید است؛
+     پرکردن دوبارهٔ کل بوم و هموارسازی high فقط رندر را کند می‌کرد. */
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="medium";
   const k=target.w/cc.w;
   const vp=page.getViewport({
     scale:k*pageCssW()/vp1.width,offsetX:-cc.x*k,offsetY:-cc.y*k});
@@ -3338,11 +3437,17 @@ function strokeBBox(s){
 function drawStroke(ctx,s,W,H){
   const pts=s.points;
   if(!pts.length)return;
-  ctx.save();
-  ctx.globalAlpha=s.tool==="hl"?0.38:1;
-  ctx.strokeStyle=s.color;ctx.fillStyle=s.color;
-  ctx.lineWidth=Math.max(0.6,s.width*W);
-  ctx.lineCap="round";ctx.lineJoin="round";
+  /* استایل فقط وقتی عوض شده تنظیم می‌شود و save/restore برای هر خط
+     حذف شد؛ صدا زننده بعد از حلقه globalAlpha را به ۱ برمی‌گرداند. */
+  const lw=Math.max(0.6,s.width*W);
+  const key=s.tool+"|"+s.color+"|"+lw;
+  if(ctx._dsKey!==key){
+    ctx._dsKey=key;
+    ctx.globalAlpha=s.tool==="hl"?0.38:1;
+    ctx.strokeStyle=s.color;ctx.fillStyle=s.color;
+    ctx.lineWidth=lw;
+    ctx.lineCap="round";ctx.lineJoin="round";
+  }
   if(pts.length===1){
     ctx.beginPath();ctx.arc(pts[0].x*W,pts[0].y*H,ctx.lineWidth/2,0,Math.PI*2);ctx.fill();
   }else{
@@ -3354,7 +3459,6 @@ function drawStroke(ctx,s,W,H){
     ctx.lineTo(pts[pts.length-1].x*W,pts[pts.length-1].y*H);
     ctx.stroke();
   }
-  ctx.restore();
 }
 function pageStrokes(page){
   const cur=S.cur;if(!cur)return[];
@@ -3383,13 +3487,39 @@ function redrawInk(i){
   ctx.setTransform(k,0,0,k,-cc.x*k,-cc.y*k);
   ctx.clearRect(cc.x,cc.y,cc.w,cc.h);
   const crop=rec.inkCrop;
+  ctx._dsKey="";
   for(const s of strokes){
     const b=strokeBBox(s),pad=s.width;
     if(b.maxX<crop.x-pad||b.minX>crop.x+crop.w+pad||
        b.maxY<crop.y-pad||b.minY>crop.y+crop.h+pad)continue;
     drawStroke(ctx,s,wCss,hCss);
   }
+  ctx.globalAlpha=1;ctx._dsKey="";
   ctx.setTransform(1,0,0,1,0,0);
+}
+/* بازکشیدن جوهر حداکثر یک بار در هر فریم؛ پاک‌کن با هر رویداد
+   اشاره‌گر کل صفحه را از نو می‌کشید و نوشتن/پاک‌کردن لگ می‌زد.
+   داده همان لحظه عوض شده و این فقط نمایش است، پس اگر فریم بعد از
+   تمام‌شدن ژست برسد هم تصویر درستِ فعلی کشیده می‌شود. */
+const inkRedrawPages=new Set();let inkRedrawRaf=null;
+function scheduleInkRedraw(page){
+  inkRedrawPages.add(page);
+  if(inkRedrawRaf)return;
+  inkRedrawRaf=requestAnimationFrame(()=>{
+    inkRedrawRaf=null;
+    const pages=[...inkRedrawPages];inkRedrawPages.clear();
+    for(const pg of pages)redrawInk(pg);
+  });
+}
+let scratchRedrawRaf=null;const scratchRedrawQueue=new Map();
+function scheduleScratchRedraw(page,sheet,el){
+  scratchRedrawQueue.set(sheet.id,[page,sheet,el]);
+  if(scratchRedrawRaf)return;
+  scratchRedrawRaf=requestAnimationFrame(()=>{
+    scratchRedrawRaf=null;
+    const items=[...scratchRedrawQueue.values()];scratchRedrawQueue.clear();
+    for(const[pg,sh,el2]of items)redrawScratch(pg,sh,el2);
+  });
 }
 function refreshInk(rec,guard){
   if(!pageStrokes(rec.page).length){
@@ -3426,6 +3556,8 @@ function ensureInkCanvas(rec){
 /* Live stroke: drawn segment by segment (no full-canvas redraw per move),
    midpoint-quadratic smoothing, composited onto the ink canvas on release. */
 function liveStyle(g){
+  if(g._styled)return;
+  g._styled=true;
   const ctx=g.ctx;
   ctx.strokeStyle=g.stroke.color;ctx.fillStyle=g.stroke.color;
   ctx.lineWidth=Math.max(0.6,g.stroke.width*pageCssW());
@@ -3435,6 +3567,7 @@ function beginLive(g){
   ensureInkCanvas(g.rec);
   const rec=g.rec,w=pageCssW(),h=pageCssH(rec.page);
   const ctx=rec.liveCanvas.getContext("2d");
+  ctx._dsKey="";
   g.ctx=ctx;
   const cc=cropCss(rec.page,rec.inkCrop),k=rec.liveCanvas.width/cc.w;
   ctx.setTransform(k,0,0,k,-cc.x*k,-cc.y*k);
@@ -3719,12 +3852,28 @@ function clearLive(rec){
 }
 function commitLive(g){
   if(!g.straight&&!g.shaped)finishLive(g);
-  const ctx=g.rec.inkCanvas.getContext("2d");
+  const rec=g.rec,ctx=rec.inkCanvas.getContext("2d");
   ctx.setTransform(1,0,0,1,0,0);
   ctx.globalAlpha=g.stroke.tool==="hl"?0.38:1;
-  ctx.drawImage(g.rec.liveCanvas,0,0);
+  /* فقط محدودهٔ خود خط روی بوم جوهر می‌نشیند، نه کل بومِ هم‌اندازهٔ
+     صفحه‌نمایش؛ تمام‌کردن هر خط ارزان‌تر می‌شود. */
+  const crop=rec.inkCrop,live=rec.liveCanvas;
+  if(crop&&live.width>1&&g.stroke.points.length){
+    let minX=1,minY=1,maxX=0,maxY=0;
+    for(const q of g.stroke.points){
+      if(q.x<minX)minX=q.x;if(q.x>maxX)maxX=q.x;
+      if(q.y<minY)minY=q.y;if(q.y>maxY)maxY=q.y;
+    }
+    const cc=cropCss(rec.page,crop),k=live.width/cc.w;
+    const pad=g.stroke.width*pageCssW()*k+4;
+    const sx=Math.max(0,Math.floor((minX*pageCssW()-cc.x)*k-pad));
+    const sy=Math.max(0,Math.floor((minY*pageCssH(rec.page)-cc.y)*k-pad));
+    const ex=Math.min(live.width,Math.ceil((maxX*pageCssW()-cc.x)*k+pad));
+    const ey=Math.min(live.height,Math.ceil((maxY*pageCssH(rec.page)-cc.y)*k+pad));
+    if(ex>sx&&ey>sy)ctx.drawImage(live,sx,sy,ex-sx,ey-sy,sx,sy,ex-sx,ey-sy);
+  }else ctx.drawImage(live,0,0);
   ctx.globalAlpha=1;
-  clearLive(g.rec);
+  clearLive(rec);
 }
 
 /* ================= برگهٔ چرک‌نویس =================
@@ -3799,7 +3948,7 @@ function scratchCssSize(page,sheet){
 }
 function redrawScratch(page,sheet,el){
   if(!el)return;
-  const canvas=el.querySelector("canvas");if(!canvas)return;
+  const canvas=el._canvasEl||el.querySelector("canvas");if(!canvas)return;
   const{w:cssW,h:cssH}=scratchCssSize(page,sheet);
   const dpr=Math.min(window.devicePixelRatio||1,2);
   let bw=Math.max(40,Math.round(cssW*dpr)),bh=Math.max(40,Math.round(cssH*dpr));
@@ -3814,13 +3963,14 @@ function redrawScratch(page,sheet,el){
   const k=bw/cssW;
   ctx.setTransform(k,0,0,k,0,0);
   ctx.clearRect(0,0,cssW,cssH);
+  ctx._dsKey="";
   for(const st of sheet.strokes)drawStroke(ctx,st,cssW,cssH);
+  ctx.globalAlpha=1;ctx._dsKey="";
   ctx.setTransform(1,0,0,1,0,0);
 }
 function positionScratchEl(sheet,el){
-  const key=[sheet.x,sheet.y,sheet.w,sheet.h].map(v=>v.toFixed(4)).join(",");
-  if(el._posKey===key)return;
-  el._posKey=key;
+  if(el._px===sheet.x&&el._py===sheet.y&&el._pw===sheet.w&&el._ph===sheet.h)return;
+  el._px=sheet.x;el._py=sheet.y;el._pw=sheet.w;el._ph=sheet.h;
   el.style.left=(sheet.x*100)+"%";el.style.top=(sheet.y*100)+"%";
   el.style.width=(sheet.w*100)+"%";el.style.height=(sheet.h*100)+"%";
 }
@@ -3839,6 +3989,9 @@ function createScratchEl(page,sheet){
   const head=el.querySelector(".scratch-head");
   const del=el.querySelector(".scratch-del");
   const resize=el.querySelector(".scratch-resize");
+  el._canvasEl=el.querySelector("canvas");
+  el._titleEl=el.querySelector(".scratch-title");
+  el._delEl=del;
   el.addEventListener("pointerdown",()=>{
     activeScratchId=sheet.id;
     document.querySelectorAll(".scratch.active").forEach(x=>{
@@ -3871,7 +4024,7 @@ function createScratchEl(page,sheet){
        چپ‌چین گوشهٔ راست؛ لبهٔ روبه‌رو ثابت می‌ماند تا کشیدن
        دستگیره دقیقاً همان گوشه را جابه‌جا کند. */
     const rtl=document.documentElement.dir!=="ltr";
-    let moved=false;
+    let moved=false,resizeRaf=null;
     const onMove=ev=>{
       if(ev.pointerId!==e.pointerId)return;
       const dx=(ev.clientX-startX)/pageCssW();
@@ -3885,11 +4038,13 @@ function createScratchEl(page,sheet){
         sh.w=clamp(orig.w-dx,0.14,right);
         sh.x=right-sh.w;
         sh.h=clamp(orig.h+dy,0.10,1-sh.y);
-        redrawScratch(pg,sh,el);
+        if(!resizeRaf)resizeRaf=requestAnimationFrame(()=>{
+          resizeRaf=null;redrawScratch(pg,sh,el);});
       }else{
         sh.w=clamp(orig.w+dx,0.14,1-orig.x);
         sh.h=clamp(orig.h+dy,0.10,1-sh.y);
-        redrawScratch(pg,sh,el);
+        if(!resizeRaf)resizeRaf=requestAnimationFrame(()=>{
+          resizeRaf=null;redrawScratch(pg,sh,el);});
       }
       positionScratchEl(sh,el);
     };
@@ -3941,11 +4096,13 @@ function syncScratch(page,force){
         redrawScratch(page,sheet,el);
     }
     el.classList.toggle("active",sheet.id===activeScratchId);
-    const title=el.querySelector(".scratch-title");
-    if(title&&title.textContent!==t("scratchTitle"))title.textContent=t("scratchTitle");
-    const del=el.querySelector(".scratch-del");
-    if(del&&del.getAttribute("aria-label")!==t("scratchDelete"))
-      del.setAttribute("aria-label",t("scratchDelete"));
+    /* عنوان و برچسب فقط با عوض‌شدن زبان به‌روز می‌شوند، نه در هر
+       هم‌گام‌سازیِ اسکرول (querySelector در هر فریم هزینه داشت). */
+    if(el._lang!==LANG){
+      el._lang=LANG;
+      if(el._titleEl)el._titleEl.textContent=t("scratchTitle");
+      if(el._delEl)el._delEl.setAttribute("aria-label",t("scratchDelete"));
+    }
   }
   for(const[id,el]of[...rec.scratchEls]){
     if(!seen.has(id)){el.remove();rec.scratchEls.delete(id);}
@@ -4120,8 +4277,11 @@ function updateBookmarkBtn(){
 }
 function updatePageUI(){
   const cur=S.cur;if(!cur)return;
-  const label=t("pageOf",{page:faNum(cur.page),total:faNum(cur.pdf.numPages)});
-  if(cur._label!==label){cur._label=label;pageLabelTextEl.textContent=label;}
+  if(!cur._label||cur._labelPage!==cur.page){
+    cur._labelPage=cur.page;
+    cur._label=t("pageOf",{page:faNum(cur.page),total:faNum(cur.pdf.numPages)});
+    pageLabelTextEl.textContent=cur._label;
+  }
   updateBookmarkBtn();
   const pd=cur.page<=1&&cur.scrollY<4,nd=cur.page>=cur.pdf.numPages&&cur.scrollY>=maxScrollY()-4;
   if(cur._pd!==pd){cur._pd=pd;prevPageBtnEl.disabled=pd;}
@@ -4267,10 +4427,12 @@ async function saveNotes(curArg){
   }
   const bookmarks=cleanBookmarks([...cur.bookmarks],cur.pdf.numPages);
   cur.notes.bookmarks=bookmarks;
-  /* نسخهٔ تمیزشده فقط برای رکورد ذخیره است و جای شیءهای زندهٔ
-     حافظه را نمی‌گیرد؛ وگرنه هندلرهای برگهٔ چرک‌نویس روی نسخهٔ
-     کهنه کار می‌کردند و برگه بعد از جابه‌جایی به جای اولش برمی‌گشت. */
-  const scratch=cleanScratchData(cur.notes.scratch,cur.pdf.numPages);
+  /* برگه‌های زنده همان‌طور که هستند ذخیره می‌شوند: IndexedDB هنگام
+     put خودش کپی ساخت‌یافته می‌گیرد، پس کپی عمیق دستی همهٔ نقطه‌ها
+     در هر ذخیره فقط هزینه بود. مقادیر زنده همیشه داخل بازه‌اند
+     (ساخت/جابه‌جایی/نوشتن همه clamp می‌کنند) و هنگام بازکردن سند
+     باز هم cleanScratchData رویشان اجرا می‌شود. */
+  const scratch=cur.notes.scratch||{};
   const notesRec={id:cur.meta.id,pages,lastPage:cur.page,bookmarks,scratch};
   try{
     if(wasDirty||wasBookmark){
@@ -4339,26 +4501,20 @@ async function openDrawer(){
   $("#jumpOf").textContent=t("ofTotal",{total:faNum(cur.pdf.numPages)});
   $("#drawerMarkCount").textContent=faNum(cur.bookmarks.size);
   $("#drawerAddPage").classList.toggle("on",isBlank(cur.meta));
-  const grid=$("#drawerGrid");grid.innerHTML="";
+  const grid=$("#drawerGrid");
   const token=++drawerToken;
-  const cells=[];
+  /* خانه‌ها با یک رشتهٔ HTML ساخته می‌شوند، نه ساخت و چسباندن تک‌تک
+     عنصرها و شنوندهٔ جدا برای هر صفحه؛ کلیک با یک شنوندهٔ کلی روی
+     خود شبکه گرفته می‌شود. بازشدن کشوی کتاب بزرگ سبک‌تر شد. */
+  let html="";
   for(let i=1;i<=cur.pdf.numPages;i++){
-    const b=document.createElement("button");
     const marked=cur.bookmarks.has(i);
-    b.className="page-thumb"+(i===cur.page?" cur":"");
-    b.dataset.page=i;
-    b.setAttribute("aria-label",marked?t("pageAriaMarked",{n:faNum(i)}):t("pageAria",{n:faNum(i)}));
     const has=(cur.notes.pages[i]||[]).length>0||((cur.notes.scratch||{})[i]||[]).length>0;
-    b.innerHTML=`<span class="pt-img">${cur.thumbCache.has(i)?`<img src="${cur.thumbCache.get(i)}" alt="">`:""}</span>
-      ${marked?'<span class="pt-bookmark"><svg width="17" height="21" viewBox="0 0 24 28" fill="currentColor" stroke="rgba(255,255,255,.9)" stroke-width="1.4" stroke-linejoin="round"><path d="M5 2.5h14V26l-7-4.6L5 26z"/></svg></span>':""}
-      ${has?'<span class="pt-dot"></span>':""}<span class="pt-num">${faNum(i)}</span>`;
-    b.addEventListener("click",()=>{closeDrawer();goPage(i);});
-    grid.appendChild(b);cells.push([i,b]);
+    html+=`<button type="button" class="page-thumb${i===cur.page?" cur":""}" data-page="${i}" aria-label="${esc(marked?t("pageAriaMarked",{n:faNum(i)}):t("pageAria",{n:faNum(i)}))}"><span class="pt-img">${cur.thumbCache.has(i)?`<img src="${cur.thumbCache.get(i)}" alt="">`:""}</span>${marked?'<span class="pt-bookmark"><svg width="17" height="21" viewBox="0 0 24 28" fill="currentColor" stroke="rgba(255,255,255,.9)" stroke-width="1.4" stroke-linejoin="round"><path d="M5 2.5h14V26l-7-4.6L5 26z"/></svg></span>':""}${has?'<span class="pt-dot"></span>':""}<span class="pt-num">${faNum(i)}</span></button>`;
   }
-  const empty=document.createElement("div");
-  empty.className="drawer-empty";empty.id="drawerEmpty";empty.hidden=true;
-  empty.innerHTML=t("noMarkedPagesHtml");
-  grid.appendChild(empty);
+  html+=`<div class="drawer-empty" id="drawerEmpty" hidden>${t("noMarkedPagesHtml")}</div>`;
+  grid.innerHTML=html;
+  const cells=[...grid.querySelectorAll(".page-thumb")].map(b=>[+b.dataset.page,b]);
   setDrawerFilter(drawerFilter);
   const curCell=cells[cur.page-1];
   if(curCell&&!curCell[1].hidden)curCell[1].scrollIntoView({block:"center"});
@@ -4399,6 +4555,10 @@ function closeDrawer(){
   if(drawerObserver){drawerObserver.disconnect();drawerObserver=null;}
   $("#scrim").classList.remove("on");$("#drawer").classList.remove("on");
 }
+$("#drawerGrid").addEventListener("click",e=>{
+  const b=e.target.closest(".page-thumb");
+  if(b&&S.cur){closeDrawer();goPage(+b.dataset.page);}
+});
 $("#pageLabel").addEventListener("click",openDrawer);
 $("#drawerTabAll").addEventListener("click",()=>setDrawerFilter("all"));
 $("#drawerTabMarks").addEventListener("click",()=>setDrawerFilter("marks"));
@@ -4461,15 +4621,17 @@ const eraserCursorEl=$("#eraserCursor");
 function showEraserCursor(x,y){
   const el=eraserCursorEl;if(!el)return;
   const d=Math.max(10,eraserDiameter());
-  el.style.width=d+"px";el.style.height=d+"px";
-  el.style.left=x+"px";el.style.top=y+"px";
-  el.classList.add("on");
+  if(el._d!==d){el._d=d;el.style.width=d+"px";el.style.height=d+"px";}
+  /* جابه‌جایی با transform، نه left/top، تا هر حرکت قلم چیدمان
+     صفحه را از نو حساب نکند. */
+  el.style.transform="translate("+x+"px,"+y+"px) translate(-50%,-50%)";
+  if(!el.classList.contains("on"))el.classList.add("on");
 }
 function resizeEraserCursor(){
   const el=eraserCursorEl;
   if(!el||!el.classList.contains("on"))return;
   const d=Math.max(10,eraserDiameter());
-  el.style.width=d+"px";el.style.height=d+"px";
+  if(el._d!==d){el._d=d;el.style.width=d+"px";el.style.height=d+"px";}
 }
 function hideEraserCursor(){
   const el=eraserCursorEl;
@@ -4558,6 +4720,17 @@ function wireSlots(bar,onPick,onEditDone){
 }
 function buildContextBar(){
   const bar=$("#contextBar"),tool=toolState.tool;
+  /* پنل فقط وقتی ورودی‌هایش عوض شده از نو ساخته می‌شود؛ انتخاب دوبارهٔ
+     همان ابزار یا صدا زدن تکراری دیگر DOM و شنونده‌ها را بازسازی نمی‌کند. */
+  const sel=S.cur&&S.cur.selection;
+  const sig=[tool,LANG,toolState.penSlot,toolState.hlSlot,
+    toolState.penSlots.join(","),toolState.hlSlots.join(","),
+    toolState.penWidth,toolState.hlWidth,toolState.eraserWidth,
+    toolState.hlStraight,toolState.eraserAuto,
+    tool==="lasso"?(sel?sel.page+":"+sel.ids.join(",")+":"+
+      selectionStrokes().map(x=>x.tool+x.color).join(","):"none"):""].join(";");
+  if(bar._sig===sig)return;
+  bar._sig=sig;
   const divider=$("#ctxDivider");
   if(divider)divider.hidden=tool==="hand";
   if(tool==="hand"){bar.classList.remove("on");bar.innerHTML="";return;}
@@ -4660,27 +4833,30 @@ function renderSelection(){
     return;
   }
   selShown=true;
-  const strokes=selectionStrokes();
-  if(!strokes.length){box.style.display="none";act.style.display="none";return;}
-  const b=strokesBBox(strokes);cur.selection.bbox=b;
+  if(!cur.selection.ids.length){box.style.display="none";act.style.display="none";return;}
+  /* محدودهٔ انتخاب کش می‌شود؛ قبلاً در هر رویداد اسکرول همهٔ خط‌های
+     صفحه فیلتر و همهٔ نقطه‌ها دوباره پیموده می‌شدند. جابه‌جایی و
+     برگردان/دوباره کش را باطل می‌کنند. */
+  const b=cur.selection.bbox||(cur.selection.bbox=strokesBBox(selectionStrokes()));
   const{W,H}=stageSize(),w=pageCssW(),h=pageCssH(cur.selection.page);
   const colLeft=(W-w)/2+cur.panX,top=cur.offsets[cur.selection.page]-cur.scrollY;
   const pad=10;
   const x=colLeft+b.minX*w-pad,y=top+b.minY*h-pad;
   const bw=Math.max(24,(b.maxX-b.minX)*w+pad*2),bh=Math.max(24,(b.maxY-b.minY)*h+pad*2);
-  box.style.display="block";
-  box.style.left=x+"px";box.style.top=y+"px";
-  box.style.width=bw+"px";box.style.height=bh+"px";
-  const cnt=t("strokesCount",{n:faNum(strokes.length)});
+  if(box.style.display!=="block")box.style.display="block";
+  box.style.transform="translate("+x+"px,"+y+"px)";
+  if(cur._selBW!==bw){cur._selBW=bw;box.style.width=bw+"px";}
+  if(cur._selBH!==bh){cur._selBH=bh;box.style.height=bh+"px";}
+  const cnt=t("strokesCount",{n:faNum(cur.selection.ids.length)});
   if(cur._selCnt!==cnt){cur._selCnt=cnt;selCountEl.textContent=cnt;}
-  act.style.display="flex";
+  if(act.style.display!=="flex")act.style.display="flex";
   if(!cur._selActW){cur._selActW=act.offsetWidth;cur._selActH=act.offsetHeight;}
   const aw=cur._selActW,ah=cur._selActH;
   const ax=clamp(x+bw/2-aw/2,8,Math.max(8,W-aw-8));
   let ay=y-ah-10;
   if(ay<64)ay=y+bh+10;
   ay=clamp(ay,8,Math.max(8,H-ah-196));
-  act.style.left=ax+"px";act.style.top=ay+"px";
+  act.style.transform="translate("+ax+"px,"+ay+"px)";
 }
 function setSelection(page,ids){
   const cur=S.cur;if(!cur)return;
@@ -4844,6 +5020,7 @@ function applyAction(action,dir){
     });
   }
   redrawInk(action.page);
+  if(cur.selection)cur.selection.bbox=null;
   if(action.type.startsWith("scratch"))syncScratch(action.page,true);
   if(cur.selection){
     const existing=new Set(pageStrokes(cur.selection.page).map(s=>s.id));
@@ -5300,6 +5477,7 @@ stage.addEventListener("pointermove",e=>{
     const dx=clamp(p.x-gesture.start.x,-gesture.bbox.minX,1-gesture.bbox.maxX);
     const dy=clamp(p.y-gesture.start.y,-gesture.bbox.minY,1-gesture.bbox.maxY);
     gesture.dx=dx;gesture.dy=dy;
+    if(cur.selection)cur.selection.bbox=null;
     if(Math.abs(dx)>0.0005||Math.abs(dy)>0.0005)gesture.moved=true;
     const byId=new Map(gesture.orig.map(o=>[o.id,o.points]));
     selectionStrokes().forEach(s=>{
@@ -5336,7 +5514,7 @@ stage.addEventListener("pointermove",e=>{
       for(let i=1;i<=steps;i++)
         if(eraseAt({x:last.x+(p.x-last.x)*i/steps,y:last.y+(p.y-last.y)*i/steps},gesture.page))
           erased=true;
-      if(erased)redrawInk(gesture.page);
+      if(erased)scheduleInkRedraw(gesture.page);
       gesture.last=p;
     }
   }else if(gesture.kind==="scratchMove"){
@@ -5356,23 +5534,33 @@ stage.addEventListener("pointermove",e=>{
       const end={x:p.x,y:start.y};
       gesture.stroke.points=Math.abs(end.x-start.x)<0.001?[start]:[start,end];
       gesture.last=end;gesture.lastMid=end;
-      redrawScratch(gesture.page,sheet,gesture.el);
-      if(ctx){
-        const canvas=gesture.el.querySelector("canvas");
-        const k=canvas.width/cssW;
-        ctx.setTransform(k,0,0,k,0,0);
-        ctx.globalAlpha=0.38;
-        ctx.strokeStyle=gesture.stroke.color;ctx.fillStyle=gesture.stroke.color;
-        ctx.lineWidth=Math.max(0.6,gesture.stroke.width*cssW);
-        ctx.lineCap="round";ctx.lineJoin="round";
-        ctx.beginPath();
-        if(gesture.stroke.points.length===1)
-          ctx.arc(start.x*cssW,start.y*cssH,ctx.lineWidth/2,0,Math.PI*2),ctx.fill();
-        else{
-          ctx.moveTo(start.x*cssW,start.y*cssH);
-          ctx.lineTo(end.x*cssW,end.y*cssH);ctx.stroke();
-        }
-        ctx.globalAlpha=1;ctx.setTransform(1,0,0,1,0,0);
+      /* بازکشیدن همهٔ خط‌های برگه حداکثر یک بار در هر فریم */
+      if(!gesture._raf){
+        const g=gesture;
+        g._raf=requestAnimationFrame(()=>{g._raf=null;
+          redrawScratch(g.page,g.sheet,g.el);
+          /* اگر خط تمام و به برگه اضافه شده، در بازکشیدن بالا هست و
+             دوباره کشیدنش پررنگش می‌کند؛ اگر ژست لغو شده هم نباید
+             خط برگردد. خط موقت فقط وسط کشیدن کشیده می‌شود. */
+          if(gesture!==g)return;
+          const c2=g.ctx;if(!c2)return;
+          const canvas2=g.el.querySelector("canvas");
+          const k2=canvas2.width/g.cssW,st2=g.stroke.points[0];
+          const en2=g.stroke.points[g.stroke.points.length-1];
+          c2.setTransform(k2,0,0,k2,0,0);
+          c2.globalAlpha=0.38;
+          c2.strokeStyle=g.stroke.color;c2.fillStyle=g.stroke.color;
+          c2.lineWidth=Math.max(0.6,g.stroke.width*g.cssW);
+          c2.lineCap="round";c2.lineJoin="round";
+          c2.beginPath();
+          if(g.stroke.points.length===1)
+            c2.arc(st2.x*g.cssW,st2.y*g.cssH,c2.lineWidth/2,0,Math.PI*2),c2.fill();
+          else{
+            c2.moveTo(st2.x*g.cssW,st2.y*g.cssH);
+            c2.lineTo(en2.x*g.cssW,en2.y*g.cssH);c2.stroke();
+          }
+          c2.globalAlpha=1;c2.setTransform(1,0,0,1,0,0);
+        });
       }
     }else if(ctx){
       for(const ev of events){
@@ -5398,7 +5586,7 @@ stage.addEventListener("pointermove",e=>{
       for(let i=1;i<=steps;i++)
         if(eraseScratchAt(gesture,{x:last.x+(p.x-last.x)*i/steps,
             y:last.y+(p.y-last.y)*i/steps}))erased=true;
-      if(erased)redrawScratch(gesture.page,gesture.sheet,gesture.el);
+      if(erased)scheduleScratchRedraw(gesture.page,gesture.sheet,gesture.el);
       gesture.last=p;
     }
     const sp=stagePoint(e);showEraserCursor(sp.x,sp.y);
@@ -5575,12 +5763,21 @@ stage.addEventListener("pointercancel",e=>{
     cancelGesture();
   }
 });
+let wheelZoomFactor=1,wheelZoomX=0,wheelZoomY=0,wheelZoomRaf=null;
 stage.addEventListener("wheel",e=>{
   const cur=S.cur;if(!cur)return;
   e.preventDefault();
   cancelScrollMotion();
   if(e.ctrlKey||e.metaKey){
-    setZoom(cur.zoom*Math.exp(-e.deltaY*0.0016),e.clientX,e.clientY);
+    /* زوم ترک‌پد/چرخ حداکثر یک بار در هر فریم اعمال می‌شود؛ رویدادها
+       خیلی بیشتر از نرخ فریم‌اند و هرکدام چیدمان را از نو می‌ساخت. */
+    wheelZoomFactor*=Math.exp(-e.deltaY*0.0016);
+    wheelZoomX=e.clientX;wheelZoomY=e.clientY;
+    if(!wheelZoomRaf)wheelZoomRaf=requestAnimationFrame(()=>{
+      wheelZoomRaf=null;
+      const f=wheelZoomFactor;wheelZoomFactor=1;
+      if(S.cur)setZoom(S.cur.zoom*f,wheelZoomX,wheelZoomY);
+    });
   }else{
     const f=e.deltaMode===1?33:e.deltaMode===2?stageSize().H:1;
     cur.scrollY+=e.deltaY*f;
@@ -5763,8 +5960,8 @@ window.addEventListener("keyup",e=>{
       حافظهٔ جدا هستند؛ روی اندروید و کامپیوتر برنامهٔ نصب‌شده
       همان حافظهٔ مرورگر را دارد. */
 /* شمارهٔ کش جدا از شمارهٔ نسخهٔ برنامه است و با هر انتشار بالا
-   می‌رود تا پوستهٔ تازه کش شود؛ نسخهٔ فعلی برنامه ۱٫۱۰ است. */
-const SHELL_CACHE="pdf-notes-shell-v17";
+   می‌رود تا پوستهٔ تازه کش شود؛ نسخهٔ فعلی برنامه ۱٫۱۱ است. */
+const SHELL_CACHE="pdf-notes-shell-v18";
 /* فقط فایل‌های متنی‌ای که واقعاً روی هاست هستند؛ فونت‌ها و آیکن
    داخل pdf-fonts-data.js جاسازی شده‌اند و آیکن مانیفست/تب مرورگر
    فایل متنی assets/icon.svg است؛ فایل باینری جدا لازم نیست. */
@@ -5979,10 +6176,10 @@ setupOffline();
    پارس فایل داده نشود و فونت رابط هم اعمال شود؛ اگر کاربر زودتر فایلی
    باز کند، openPdfDocument روی همان Promise صبر می‌کند. */
 setTimeout(()=>{
-  const warm=()=>loadFontData().catch(()=>{});
-  if(window.requestIdleCallback)requestIdleCallback(warm);
+  const warm=()=>{loadFontData().catch(()=>{});loadPdfJs().catch(()=>{});};
+  if(window.requestIdleCallback)requestIdleCallback(warm,{timeout:4000});
   else warm();
-},1800);
+},1200);
 </script>
 </body>
 </html>
